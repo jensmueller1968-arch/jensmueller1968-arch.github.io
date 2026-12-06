@@ -24,6 +24,11 @@
 </form>
 <h3 class="gold">Freigegebene Grüße</h3><div id="guest-entries" aria-live="polite">Einträge werden geladen …</div>
 </section>
+  <section class="panel" style="text-align:center">
+<h2>🍺 Der Bierzähler 🍺</h2>
+<div id="bier-liter" style="font-size:2.5rem;font-weight:900;color:#ffc857">–</div>
+<p>So viel Bier habt ihr mir bereits ausgegeben!</p>
+</section>
 <section class="panel"><h2>🏆 Die Spender-Wand</h2><p>Hier bekommen später ausschließlich bestätigte Unterstützer einen Platz – auf Wunsch auch anonym.</p><p class="note">Noch keine Zahlungen möglich. Keine echten Spenderdaten vorhanden.</p></section>
 <section class="panel"><h2>🎥 Mein persönliches Prost</h2><p>Später gibt es hier nach bestätigter Unterstützung ein Dankeschön-Video von mir mit erhobenem Bierglas!</p></section>
 <footer>Ein privates Spaßprojekt in Vorbereitung. Keine Zahlungsabwicklung aktiv. 🍺</footer>
@@ -72,7 +77,22 @@
   body: '{}'
 }).catch(() => {});
 
-loadEntries();
+loadEntries();fetch(API.replace(/\/gaestebuch$/, '/bierzaehler?id=eq.1&select=liter'), {headers})
+  .then(response => {
+    if (!response.ok) throw new Error('Ladefehler');
+    return response.json();
+  })
+  .then(data => {
+    if (!data.length) throw new Error('Keine Daten');
+    document.getElementById('bier-liter').textContent =
+      Number(data[0].liter).toLocaleString('de-DE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' Liter';
+  })
+  .catch(() => {
+    document.getElementById('bier-liter').textContent = '–';
+  });
 })();
 </script>
 </body></html>
