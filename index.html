@@ -15,15 +15,63 @@
 <div class="beer" role="img" aria-label="Großes volles Bierglas">🍺</div>
 <p>Du hast meinen QR-Code entdeckt!<br>Das allein ist schon fast ein Bier wert. 😁</p>
 <section class="panel"><h2>🍻 Spendier mir ein Bier</h2><p>Ein kleiner Gruß, ein großes Prost – du entscheidest!</p><button class="button" disabled>🍺 PayPal – folgt demnächst</button><p class="note">Die Zahlungsfunktion ist noch nicht eingerichtet. Hier kann derzeit kein Geld gesendet werden.</p></section>
+
 <section class="panel" id="gaestebuch-live">
-<h2>✍️ Das Bier-Gästebuch</h2><p>Hinterlasse einen Gruß – auch ohne etwas zu bezahlen! Dein Eintrag wird erst nach meiner Freigabe öffentlich sichtbar.</p>
+<h2>✍️ Das Bier-Gästebuch</h2>
+
+<p>Hinterlasse mir einen Gruß – auch ohne etwas zu bezahlen!</p>
+
+<p>Schreib mir gerne, woher du kommst und welches Bier du am liebsten trinkst.</p>
+
+<p>Ob Pils, Alt oder Weizen – hier sind alle Bierfreunde willkommen. Kölschtrinker dürfen sich selbstverständlich auch eintragen. Wir sind ja tolerant! 😉</p>
+
+<p class="note">Dein Eintrag wird erst nach meiner Freigabe öffentlich sichtbar. Wohnort und Lieblingsbier sind freiwillige Angaben.</p>
+
 <form id="guest-form" class="guest-form">
-<label for="guest-name">Dein Name oder Spitzname</label><input id="guest-name" maxlength="60" required>
-<label for="guest-message">Dein Gruß</label><textarea id="guest-message" maxlength="500" required rows="4"></textarea>
-<button class="button" type="submit">🍻 Gruß eintragen</button><p id="guest-status" class="note" role="status"></p>
+
+<label for="guest-name">Dein Name oder Spitzname</label>
+<input id="guest-name" maxlength="60" required>
+
+<label for="guest-ort">Woher kommst du? (freiwillig)</label>
+<input id="guest-ort" maxlength="80">
+
+<label for="guest-bier">Dein Lieblingsbier (freiwillig)</label>
+<input id="guest-bier" maxlength="80">
+
+<label for="guest-message">Dein persönlicher Gruß</label>
+<textarea id="guest-message" maxlength="500" required rows="4"></textarea>
+
+<button class="button" type="submit">🍻 Gruß eintragen</button>
+<p id="guest-status" class="note" role="status"></p>
 </form>
-<h3 class="gold">Freigegebene Grüße</h3><div id="guest-entries" aria-live="polite">Einträge werden geladen …</div>
+
+<h3 class="gold">Freigegebene Grüße</h3>
+
+<div class="guest-form">
+<label for="guest-search">🔍 Gästebuch durchsuchen</label>
+<input id="guest-search" placeholder="Name, Wohnort, Bier oder Gruß">
+
+<label for="guest-sort">Sortieren nach:</label>
+<select id="guest-sort">
+<option value="new">Neueste zuerst</option>
+<option value="old">Älteste zuerst</option>
+<option value="name">Name A–Z</option>
+<option value="ort">Wohnort A–Z</option>
+<option value="bier">Lieblingsbier A–Z</option>
+</select>
+</div>
+
+<p id="guest-count" class="note"></p>
+<div id="guest-entries" aria-live="polite">Einträge werden geladen …</div>
+
+<div style="text-align:center;margin-top:15px">
+<button id="guest-prev" class="button" type="button">◀ Zurück</button>
+<p id="guest-page"></p>
+<button id="guest-next" class="button" type="button">Weiter ▶</button>
+</div>
+
 </section>
+
   <section class="panel" style="text-align:center">
 <h2>🍺 Der Bierzähler 🍺</h2>
 <div id="bier-liter" style="font-size:2.5rem;font-weight:900;color:#ffc857">–</div>
@@ -40,21 +88,160 @@
   const headers = { apikey: KEY, 'Content-Type': 'application/json' };
   const status = document.getElementById('guest-status');
   const entries = document.getElementById('guest-entries');
-  async function loadEntries() {
+  
+let page = 1;
+const pageSize = 20;
+let requestId = 0;
+let searchTimer;
+
+const search = document.getElementById('guest-search');
+const sort = document.getElementById('guest-sort');
+const prev = document.getElementById('guest-prev');
+const next = document.getElementById('guest-next');
+const count = document.getElementById('guest-count');
+const pageInfo = document.getElementById('guest-page');
+
+async function loadEntries() {
+    const currentRequest = ++requestId;
+    prev.disabled = true;
+    next.disabled = true;
+
     try {
-      const response = await fetch(API + '?select=name,message,created_at&order=created_at.desc&limit=50', {headers});
-      if (!response.ok) throw new Error('Einträge konnten nicht geladen werden (' + response.status + ').');
-      const data = await response.json();
-      entries.replaceChildren();
-      if (!data.length) { entries.textContent = 'Noch keine freigegebenen Grüße – mach den Anfang!'; return; }
-      for (const item of data) {
-        const box = document.createElement('div'); box.className = 'sample';
-        const name = document.createElement('strong'); name.textContent = item.name || 'Bierfreund';
-        const message = document.createElement('p'); message.textContent = item.message || '';
-        box.append(name, message); entries.append(box);
-      }
-    } catch (error) { entries.textContent = 'Das Gästebuch konnte gerade nicht geladen werden. Bitte später erneut versuchen.'; console.error(error); }
-  }
+        const orders = {
+            new: 'created_at.desc,id.desc',
+            old: 'created_at.asc,id.asc',
+            name: 'name.asc,id.asc',
+            ort: 'wohnort.asc.nullslast,id.asc',
+            bier: 'lieblingsbier.asc.nullslast,id.asc'
+        };
+
+        const params = new URLSearchParams({
+            select: 'name,message,created_at,wohnort,lieblingsbier',
+            freigegeben: 'eq.true',
+            order: orders[sort.value] || orders.new,
+            limit: String(pageSize),
+            offset: String((page - 1) * pageSize)
+        });
+
+        const term = search.value.trim()
+            .replace(/[(),."\\%_*]/g, ' ')
+            .trim();
+
+        if (term) {
+            params.set('or', '(' + 
+                ['name', 'wohnort', 'lieblingsbier', 'message']
+                .map(field => field + '.ilike.*' + term + '*')
+                .join(',') + ')');
+        }
+
+        const response = await fetch(API + '?' + params.toString(), {
+            headers: {...headers, Prefer: 'count=exact'}
+        });
+
+        if (!response.ok) throw new Error('Ladefehler');
+
+        const data = await response.json();
+
+        if (currentRequest !== requestId) return;
+
+        const range = response.headers.get('Content-Range');
+        const total = range ? Number(range.split('/')[1]) : NaN;
+
+        if (!Number.isFinite(total)) {
+            throw new Error('Anzahl nicht verfügbar');
+        }
+
+        const pages = Math.max(1, Math.ceil(total / pageSize));
+
+        if (page > pages) {
+            page = pages;
+            return loadEntries();
+        }
+
+        count.textContent = total + ' freigegebene Grüße gefunden';
+        pageInfo.textContent = 'Seite ' + page + ' von ' + pages;
+
+        prev.disabled = page <= 1;
+        next.disabled = page >= pages;
+
+        entries.replaceChildren();
+
+        if (!data.length) {
+            entries.textContent = 'Keine passenden Grüße gefunden.';
+            return;
+        }
+
+        for (const item of data) {
+            const box = document.createElement('div');
+            box.className = 'sample';
+
+            const name = document.createElement('strong');
+            name.textContent = item.name || 'Bierfreund';
+
+            const details = document.createElement('p');
+            details.className = 'note';
+
+            const info = [];
+
+            if (item.wohnort) {
+                info.push('📍 ' + item.wohnort);
+            }
+
+            if (item.lieblingsbier) {
+                info.push('🍺 ' + item.lieblingsbier);
+            }
+
+            if (item.created_at) {
+                info.push(new Date(item.created_at)
+                    .toLocaleString('de-DE', {
+                        timeZone: 'Europe/Berlin',
+                        dateStyle: 'medium',
+                        timeStyle: 'short'
+                    }));
+            }
+
+            details.textContent = info.join(' · ');
+
+            const message = document.createElement('p');
+            message.textContent = item.message || '';
+
+            box.append(name, details, message);
+            entries.append(box);
+        }
+
+    } catch (error) {
+        if (currentRequest !== requestId) return;
+        entries.textContent = 'Das Gästebuch konnte gerade nicht geladen werden.';
+        count.textContent = '';
+        pageInfo.textContent = '';
+        console.error(error);
+    }
+}
+
+search.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    ++requestId;
+    page = 1;
+    searchTimer = setTimeout(loadEntries, 300);
+});
+
+sort.addEventListener('change', () => {
+    page = 1;
+    loadEntries();
+});
+
+prev.addEventListener('click', () => {
+    if (page > 1) {
+        page--;
+        loadEntries();
+    }
+});
+
+next.addEventListener('click', () => {
+    page++;
+    loadEntries();
+});
+
   document.getElementById('guest-form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -64,7 +251,21 @@
     if (!name || !message) { status.textContent = 'Bitte Name und Gruß eingeben.'; return; }
     button.disabled = true; status.textContent = 'Dein Gruß wird gespeichert …';
     try {
-      const response = await fetch(API, {method:'POST', headers:{...headers,Prefer:'return=minimal'}, body:JSON.stringify({name,message})});
+     
+const wohnort = document.getElementById('guest-ort').value.trim();
+const lieblingsbier = document.getElementById('guest-bier').value.trim();
+
+const response = await fetch(API, {
+    method: 'POST',
+    headers: {...headers, Prefer: 'return=minimal'},
+    body: JSON.stringify({
+        name,
+        message,
+        wohnort: wohnort || null,
+        lieblingsbier: lieblingsbier || null
+    })
+});
+
       if (!response.ok) throw new Error('Speichern fehlgeschlagen (' + response.status + ').');
       form.reset(); status.textContent = '🍻 Prost! Dein Gruß wurde gespeichert und wartet auf meine Freigabe.';
       await loadEntries();
