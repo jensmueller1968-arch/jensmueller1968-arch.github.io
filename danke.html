@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vielen Dank – Prost!</title>
+<style>
+body {
+    background: #18120c;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 25px;
+}
+h1 {
+    color: #ffc857;
+    font-size: 32px;
+}
+.container {
+    max-width: 700px;
+    margin: auto;
+}
+.beer {
+    font-size: 85px;
+}
+video {
+    width: 100%;
+    border-radius: 15px;
+    margin: 20px 0;
+}
+.placeholder {
+    background: #302419;
+    border: 2px solid #ffc857;
+    border-radius: 15px;
+    padding: 30px 15px;
+    margin: 25px 0;
+}
+.button {
+    display: inline-block;
+    background: #ffc857;
+    color: #18120c;
+    padding: 15px 25px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="beer">🍻</div>
+
+<h1>DU BIST SPITZE!</h1>
+
+<h2>Ein herzliches Dankeschön!</h2>
+
+<p>Der nächste Schluck geht auf dein Wohl!</p>
+
+<div id="placeholder" class="placeholder">
+    <h2>🎬 Film ab!</h2>
+    <p>Hier erscheint bald mein persönlicher Videogruß.</p>
+    <p>Die Dreharbeiten sind in Vorbereitung.</p>
+</div>
+
+<video id="dankesvideo" controls playsinline hidden></video>
+
+<p>Prost und vielen Dank!</p>
+
+<a class="button" href="index.html">
+Zurück zur Bierseite
+</a>
+
+</div>
+
+<script>
+const videos = {
+    standard: [],
+    spezial: [],
+    premium: []
+};
+
+// Bis zur sicheren PayPal-Anbindung
+// bleibt Standard die Voreinstellung.
+const kategorie = "standard";
+
+const auswahl = videos[kategorie];
+
+if (auswahl.length > 0) {
+    const zufall = Math.floor(Math.random() * auswahl.length);
+    const video = document.getElementById("dankesvideo");
+
+    video.src = auswahl[zufall];
+    video.hidden = false;
+
+    document.getElementById("placeholder").hidden = true;
+}
+</script>
+
+</body>
+</html>
