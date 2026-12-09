@@ -119,7 +119,7 @@ async function loadEntries() {
         };
 
         const params = new URLSearchParams({
-            select: 'name,message,created_at,wohnort,lieblingsbier',
+            select: 'name,message,created_at,wohnort,lieblingsbier,foto_oeffentlich',
             freigegeben: 'eq.true',
             order: orders[sort.value] || orders.new,
             limit: String(pageSize),
@@ -209,7 +209,18 @@ async function loadEntries() {
             message.textContent = item.message || '';
 
             box.append(name, details, message);
-            entries.append(box);
+
+if (item.foto_oeffentlich &&
+    /^[a-f0-9-]{36}\.jpg$/i.test(item.foto_oeffentlich)) {
+    const foto = document.createElement('img');
+    foto.src = 'https://ipvgikposcbwpbwehpbw.supabase.co/storage/v1/object/public/gaestebuch-freigegeben/' + item.foto_oeffentlich;
+    foto.alt = 'Gästebuchfoto';
+    foto.loading = 'lazy';
+    foto.style.cssText = 'display:block;width:100%;max-width:400px;height:auto;border-radius:12px;margin:12px auto;';
+    box.append(foto);
+}
+
+entries.append(box);
         }
 
     } catch (error) {
