@@ -41,10 +41,10 @@
 <label for="guest-message">Dein persönlicher Gruß</label>
 <textarea id="guest-message" maxlength="500" required rows="4"></textarea>
 <label for="guest-photo">📷 Dein Foto (freiwillig)</label>
-<input type="file" id="guest-photo" accept="image/jpeg,image/png" disabled>
+<input type="file" id="guest-photo" accept="image/jpeg,image/png" >
 <p class="note">Erlaubt sind JPG- und PNG-Bilder bis 5 MB. Dein Foto wird erst nach meiner persönlichen Prüfung veröffentlicht.</p>
 <label class="note">
-  <input type="checkbox" id="guest-photo-consent" disabled>
+  <input type="checkbox" id="guest-photo-consent" >
   Ich besitze die erforderlichen Bildrechte, habe die Zustimmung der abgebildeten Personen und bin mit der Veröffentlichung meines Fotos im Gästebuch einverstanden.
 </label>
 <img id="guest-photo-preview" alt="Fotovorschau" style="display:none;max-width:100%;max-height:300px;border-radius:12px;margin:10px auto;">
@@ -286,7 +286,23 @@ daten.append('message', message);
 daten.append('wohnort', wohnort);
 daten.append('lieblingsbier', lieblingsbier);
 daten.append('cf-turnstile-response', token);
+const foto = document.getElementById('guest-photo').files[0];
+const zustimmung = document.getElementById('guest-photo-consent').checked;
 
+if (foto) {
+  if (!zustimmung) {
+    status.textContent = 'Bitte bestätige die Bildrechte.';
+    return;
+  }
+
+  if (foto.size > 5 * 1024 * 1024) {
+    status.textContent = 'Das Foto ist größer als 5 MB.';
+    return;
+  }
+
+  daten.append('foto', foto);
+  daten.append('foto_zustimmung', 'ja');
+}
 const uploadHeaders = new Headers(headers);
 uploadHeaders.delete('Content-Type');
 
