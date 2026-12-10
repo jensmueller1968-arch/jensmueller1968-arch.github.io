@@ -8,7 +8,7 @@
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff5d8;background:#1d1209}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#64400e 0,#24160a 55%,#160f0b 100%);min-height:100vh}.wrap{max-width:760px;margin:auto;padding:32px 18px 70px;text-align:center}h1{font-size:clamp(2.5rem,9vw,5rem);margin:10px 0;color:#ffc83e;text-shadow:3px 4px #6a260a;line-height:1.06}h2{color:#ffd16b}p{line-height:1.55}.subtitle{font-size:clamp(1.35rem,5vw,2.2rem);font-weight:800;margin:15px 0}.beer{font-size:clamp(110px,32vw,220px);filter:drop-shadow(0 12px 20px #0009);margin:12px 0;line-height:1.2;animation:cheers 3s ease-in-out infinite}@keyframes cheers{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}.panel{background:#392613;border:2px solid #90611e;border-radius:22px;padding:23px 18px;margin:24px 0;box-shadow:0 12px 30px #0004}.gold{color:#ffcf4b}.button{display:inline-block;background:#ffcb37;color:#261704;padding:15px 24px;border-radius:14px;font-weight:900;text-decoration:none;border:0;font-size:1.1rem;cursor:pointer}.button:disabled{opacity:.7;cursor:not-allowed}.note{font-size:.93rem;color:#e7d2ac}.sample{background:#4a311b;padding:15px;border-radius:14px;text-align:left;margin:12px 0;overflow-wrap:anywhere}.sample strong{color:#ffcf4b}footer{color:#c5af8c;font-size:.85rem;margin-top:36px}.guest-form{display:grid;gap:12px;text-align:left}.guest-form input,.guest-form textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #90611e;font:inherit;background:#fff9ec;color:#211407}.guest-form label{font-weight:700}
 </style>
-</head>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></head>
 <body><main class="wrap">
 <div style="font-size:1.1rem;letter-spacing:.16em;font-weight:900">🍻 WILLKOMMEN BEIM BIER-PROJEKT 🍻</div>
 <h1>GIB EINEN AUS!</h1><div class="subtitle">Und ich trinke auf dich!</div>
@@ -42,9 +42,13 @@
 <textarea id="guest-message" maxlength="500" required rows="4"></textarea>
 <label for="guest-photo">📷 Dein Foto (freiwillig)</label>
 <input type="file" id="guest-photo" accept="image/jpeg,image/png" disabled>
-<p class="note">Die Fotofunktion ist noch in Vorbereitung.</p>
+<p class="note">Erlaubt sind JPG- und PNG-Bilder bis 5 MB. Dein Foto wird erst nach meiner persönlichen Prüfung veröffentlicht.</p>
+<label class="note">
+  <input type="checkbox" id="guest-photo-consent" disabled>
+  Ich besitze die erforderlichen Bildrechte, habe die Zustimmung der abgebildeten Personen und bin mit der Veröffentlichung meines Fotos im Gästebuch einverstanden.
+</label>
 <img id="guest-photo-preview" alt="Fotovorschau" style="display:none;max-width:100%;max-height:300px;border-radius:12px;margin:10px auto;">
-<button class="button" type="submit">🍻 Gruß eintragen</button>
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGprCeroKX1WB9iG" data-theme="dark"></div><button class="button" type="submit">🍻 Gruß eintragen</button>
 <p id="guest-status" class="note" role="status"></p>
 </form>
 
@@ -269,22 +273,42 @@ next.addEventListener('click', () => {
 const wohnort = document.getElementById('guest-ort').value.trim();
 const lieblingsbier = document.getElementById('guest-bier').value.trim();
 
-const response = await fetch(API, {
+const token = form.querySelector('[name="cf-turnstile-response"]')?.value;
+
+if (!token) {
+  status.textContent = 'Bitte warte auf die Sicherheitsprüfung.';
+  return;
+}
+
+const daten = new FormData();
+daten.append('name', name);
+daten.append('message', message);
+daten.append('wohnort', wohnort);
+daten.append('lieblingsbier', lieblingsbier);
+daten.append('cf-turnstile-response', token);
+
+const uploadHeaders = new Headers(headers);
+uploadHeaders.delete('Content-Type');
+
+const response = await fetch(
+  'https://ipvgikposcbwpbwehpbw.supabase.co/functions/v1/gaestebuch-foto-upload',
+  {
     method: 'POST',
-    headers: {...headers, Prefer: 'return=minimal'},
-    body: JSON.stringify({
-        name,
-        message,
-        wohnort: wohnort || null,
-        lieblingsbier: lieblingsbier || null
-    })
-});
+    headers: uploadHeaders,
+    body: daten
+  }
+);
 
       if (!response.ok) throw new Error('Speichern fehlgeschlagen (' + response.status + ').');
       form.reset(); status.textContent = '🍻 Prost! Dein Gruß wurde gespeichert und wartet auf meine Freigabe.';
       await loadEntries();
     } catch(error) { status.textContent = 'Das Speichern hat leider nicht geklappt. Bitte versuche es später erneut.'; console.error(error); }
-    finally { button.disabled = false; }
+    finally {
+  button.disabled = false;
+  if (window.turnstile) {
+    window.turnstile.reset();
+  }
+}
   });
   fetch(API.replace(/\/gaestebuch$/, '/rpc/besuch_zaehlen'), {
   method: 'POST',
