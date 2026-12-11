@@ -43,9 +43,13 @@
 <label for="guest-photo">📷 Dein Foto (freiwillig)</label>
 <input type="file" id="guest-photo" accept="image/jpeg,image/png" >
 <p class="note">Erlaubt sind JPG- und PNG-Bilder bis 5 MB. Dein Foto wird erst nach meiner persönlichen Prüfung veröffentlicht.</p>
-<label class="note">
-  <input type="checkbox" id="guest-photo-consent" >
-  Ich besitze die erforderlichen Bildrechte, habe die Zustimmung der abgebildeten Personen und bin mit der Veröffentlichung meines Fotos im Gästebuch einverstanden.
+<label for="guest-photo-consent" style="display:flex;align-items:center;gap:14px;border:2px solid #d4af37;border-radius:12px;padding:14px;margin:15px 0;cursor:pointer;text-align:left;">
+  <input type="checkbox" id="guest-photo-consent" style="width:30px;height:30px;min-width:30px;flex-shrink:0;margin:0;padding:0;accent-color:#d4af37;cursor:pointer;">
+  <span style="font-size:15px;line-height:1.5;">
+    <strong style="display:block;color:#ffdb83;font-size:19px;margin-bottom:6px;">Bildrechte bestätigen</strong>
+    Ich besitze die erforderlichen Bildrechte, habe die Zustimmung der abgebildeten Personen und bin mit der Veröffentlichung meines Fotos im Gästebuch einverstanden.
+    <span style="display:block;color:#ffdb83;margin-top:8px;font-size:14px;">Nur erforderlich, wenn du ein Foto hochlädst.</span>
+  </span>
 </label>
 <img id="guest-photo-preview" alt="Fotovorschau" style="display:none;max-width:100%;max-height:300px;border-radius:12px;margin:10px auto;">
 <div class="cf-turnstile" data-sitekey="0x4AAAAAAGprCeroKX1WB9iG" data-theme="dark"></div><button class="button" type="submit">🍻 Gruß eintragen</button>
