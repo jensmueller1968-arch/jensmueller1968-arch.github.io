@@ -352,6 +352,34 @@ loadEntries();fetch(API.replace(/\/gaestebuch$/, '/bierzaehler?id=eq.1&select=li
   .catch(() => {
     document.getElementById('bier-liter').textContent = '–';
   });
-})();
+const fotoAuswahl = document.getElementById('guest-photo');
+const fotoVorschau = document.getElementById('guest-photo-preview');
+let vorschauUrl = null;
+
+function vorschauEntfernen() {
+  fotoVorschau.style.display = 'none';
+  fotoVorschau.removeAttribute('src');
+
+  if (vorschauUrl) {
+    URL.revokeObjectURL(vorschauUrl);
+    vorschauUrl = null;
+  }
+}
+
+fotoAuswahl.addEventListener('change', () => {
+  vorschauEntfernen();
+
+  const datei = fotoAuswahl.files[0];
+
+  if (!datei) return;
+  if (!['image/jpeg', 'image/png'].includes(datei.type)) return;
+  if (datei.size > 5 * 1024 * 1024) return;
+
+  vorschauUrl = URL.createObjectURL(datei);
+  fotoVorschau.src = vorschauUrl;
+  fotoVorschau.style.display = 'block';
+});
+
+fotoAuswahl.form.addEventListener('reset', vorschauEntfernen);})();
 </script>
 </body></html>
