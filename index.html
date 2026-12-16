@@ -226,6 +226,74 @@ if (item.foto_oeffentlich &&
     foto.loading = 'lazy';
     foto.style.cssText = 'display:block;width:100%;max-width:400px;height:auto;border-radius:12px;margin:12px auto;';
     box.append(foto);
+
+const melden = document.createElement('button');
+melden.type = 'button';
+melden.textContent = '🚩 Foto melden';
+melden.style.cssText = 'display:block;margin:8px auto;background:transparent;color:#d4b86a;border:0;font-size:13px;cursor:pointer;';
+
+melden.addEventListener('click', () => {
+  const grund = prompt('Warum möchtest du dieses Foto melden?');
+
+  if (grund === null) return;
+
+  if (grund.trim().length < 3 || grund.length > 1000) {
+    alert('Bitte gib einen Grund mit 3 bis 1000 Zeichen ein.');
+    return;
+  }
+
+  melden.disabled = true;
+
+  const pruefung = document.createElement('div');
+  box.append(pruefung);
+
+  try {
+    window.turnstile.render(pruefung, {
+      sitekey: document.querySelector('[data-sitekey]').dataset.sitekey,
+      theme: 'dark',
+      callback: async (token) => {
+        try {
+          const response = await fetch(
+            'https://ipvgikposcbwpbwehpbw.supabase.co/functions/v1/foto-melden',
+            {
+              method: 'POST',
+              headers: {...headers, 'Content-Type': 'application/json'},
+              body: JSON.stringify({
+                gaestebuch_id: Number(item.id),
+                grund: grund.trim(),
+                token: token
+              })
+            }
+          );
+
+          if (!response.ok) throw new Error();
+
+          alert('Vielen Dank! Deine Meldung wird persönlich geprüft.');
+        } catch {
+          alert('Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut.');
+        } finally {
+          window.turnstile.remove(pruefung);
+          pruefung.remove();
+          melden.disabled = false;
+        }
+      },
+      'error-callback': () => {
+        pruefung.remove();
+        melden.disabled = false;
+      },
+      'expired-callback': () => {
+        pruefung.remove();
+        melden.disabled = false;
+      }
+    });
+  } catch {
+    pruefung.remove();
+    melden.disabled = false;
+    alert('Sicherheitsprüfung nicht verfügbar.');
+  }
+});
+
+box.append(melden);
 }
 
 entries.append(box);
