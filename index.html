@@ -127,7 +127,8 @@ async function loadEntries() {
         };
 
         const params = new URLSearchParams({
-            select: 'name,message,created_at,wohnort,lieblingsbier,foto_oeffentlich',
+            select: 'id,name,message,created_at,wohnort,lieblingsbier,foto_oeffentlich',
+          
             freigegeben: 'eq.true',
             order: orders[sort.value] || orders.new,
             limit: String(pageSize),
