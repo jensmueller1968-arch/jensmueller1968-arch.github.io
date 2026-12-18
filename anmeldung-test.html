@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerstengruss – Anmeldung</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  background: #211407;
+  color: #fff5d8;
+  font-family: system-ui, sans-serif;
+  padding: 20px;
+}
+main {
+  max-width: 450px;
+  margin: 30px auto;
+  padding: 25px;
+  background: #382714;
+  border: 2px solid #a87b28;
+  border-radius: 20px;
+}
+h1 { color: #ffc857; text-align: center; }
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: 10px;
+  font-size: 16px;
+}
+input {
+  background: #fff5d8;
+  color: #211407;
+  border: 1px solid #a87b28;
+}
+button {
+  background: #ffc857;
+  color: #211407;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; }
+#status {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+a { color: #ffc857; }
+</style>
+</head>
+<body>
+<main>
+<h1>🍻 Gerstengruss</h1>
+<p>Willkommen am virtuellen Stammtisch!</p>
+<p>Registrierung und Anmeldung – Testseite</p>
+
+<form id="login-form">
+<input id="email" type="email"
+placeholder="E-Mail-Adresse"
+autocomplete="email" required>
+
+<input id="password" type="password"
+placeholder="Passwort (mind. 8 Zeichen)"
+autocomplete="current-password"
+minlength="8" required>
+
+<button type="submit">Anmelden</button>
+<button type="button" id="register">
+Registrieren
+</button>
+</form>
+
+<button id="logout" hidden>Abmelden</button>
+<p id="status" role="status"></p>
+<a href="/">Zurück zur Bierseite</a>
+</main>
+
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const URL = 'https://ipvgikposcbwpbwehpbw.supabase.co';
+const KEY = 'sb_publishable_9_cje1CsYa1WjgByeiLolQ_tablDBPZ';
+
+const supabase = createClient(URL, KEY);
+
+const form = document.getElementById('login-form');
+const email = document.getElementById('email');
+const password = document.getElementById('password');
+const status = document.getElementById('status');
+const register = document.getElementById('register');
+const logout = document.getElementById('logout');
+
+function anzeigen(session) {
+  form.hidden = !!session;
+  logout.hidden = !session;
+  if (session) {
+    password.value = '';
+    status.textContent =
+      '🍻 Du bist angemeldet als:\n' +
+      session.user.email;
+  }
+}
+
+async function ausfuehren(aktion) {
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+  try {
+    await aktion();
+  } catch (error) {
+    status.textContent = 'Fehler: ' + error.message;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+register.addEventListener('click', () => {
+  if (!form.reportValidity()) return;
+
+  ausfuehren(async () => {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.value.trim(),
+      password: password.value,
+      options: {
+        emailRedirectTo:
+          window.location.origin + '/anmeldung-test.html'
+      }
+    });
+
+    if (error) throw error;
+
+    password.value = '';
+
+    if (data.session) {
+      anzeigen(data.session);
+    } else {
+      status.textContent =
+        'Bitte prüfe dein Postfach und bestätige deine Anmeldung.';
+    }
+  });
+});
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+
+  ausfuehren(async () => {
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email: email.value.trim(),
+        password: password.value
+      });
+
+    if (error) throw error;
+    anzeigen(data.session);
+  });
+});
+
+logout.addEventListener('click', () => {
+  ausfuehren(async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+    anzeigen(null);
+    status.textContent = 'Du bist abgemeldet. Bis bald! 🍻';
+  });
+});
+
+supabase.auth.onAuthStateChange((event, session) => {
+  anzeigen(session);
+});
+</script>
+</body>
+</html>
