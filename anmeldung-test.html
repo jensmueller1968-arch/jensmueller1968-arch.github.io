@@ -69,6 +69,7 @@ minlength="15" required>
 <button type="button" id="register">
 Registrieren
 </button>
+  <button type="button" id="forgot">Passwort vergessen?</button>
 </form>
 
 <button id="logout" hidden>Abmelden</button>
@@ -117,7 +118,24 @@ if (window.turnstile) {
 }
   }
 }
+document.getElementById('forgot').addEventListener('click', () => {
+  if (!email.reportValidity()) return;
 
+  ausfuehren(async () => {
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.value.trim(),
+      {
+        redirectTo: window.location.origin + '/passwort-reset.html',
+        captchaToken: form.querySelector('[name="cf-turnstile-response"]')?.value
+      }
+    );
+
+    if (error) throw error;
+
+    document.getElementById('status').textContent =
+      'Falls ein Konto existiert, erhältst du eine E-Mail zum Zurücksetzen deines Passworts.';
+  });
+});
 register.addEventListener('click', () => {
   if (!form.reportValidity()) return;
 
