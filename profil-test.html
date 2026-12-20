@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerstengruss – Mein Profil</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  background: radial-gradient(circle, #79432b, #321b12);
+  color: #fff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+main {
+  width: 100%;
+  max-width: 440px;
+  padding: 25px;
+  border: 2px solid #ffd65a;
+  border-radius: 18px;
+  background: #59321f;
+  text-align: center;
+}
+h1 { color: #ffd65a; }
+label {
+  display: block;
+  text-align: left;
+  margin-top: 15px;
+}
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 16px;
+}
+button {
+  background: #ffd65a;
+  color: #321b12;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; }
+a { color: #ffd65a; }
+#status { line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+<h1>🍻 Gerstengruss</h1>
+<h2>Mein Profil</h2>
+<p>Dein Platz an unserem virtuellen Stammtisch!</p>
+
+<form id="profil-form" hidden>
+  <label for="spitzname">Spitzname *</label>
+  <input id="spitzname" minlength="3" maxlength="30" required>
+
+  <label for="wohnort">Wohnort (freiwillig)</label>
+  <input id="wohnort" maxlength="100">
+
+  <label for="lieblingsbier">Lieblingsbier (freiwillig)</label>
+  <input id="lieblingsbier" maxlength="100">
+
+  <p>Diese Profilangaben sind für andere angemeldete Mitglieder sichtbar.</p>
+
+  <button type="submit" id="speichern">Profil speichern</button>
+</form>
+
+<p id="status" role="status">Anmeldung wird geprüft ...</p>
+<a href="anmeldung-test.html">Zurück zur Anmeldung</a>
+</main>
+
+<script type="module">
+
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const URL = 'https://ipvgikposcbwpbwehpbw.supabase.co';
+const KEY = 'sb_publishable_9_cje1CsYa1WjgByeiLolQ_tablDBPZ';
+
+const supabase = createClient(URL, KEY);
+  
+const form = document.getElementById('profil-form');
+const spitzname = document.getElementById('spitzname');
+const wohnort = document.getElementById('wohnort');
+const lieblingsbier = document.getElementById('lieblingsbier');
+const status = document.getElementById('status');
+const speichern = document.getElementById('speichern');
+
+let user = null;
+let profilVorhanden = false;
+
+async function profilLaden() {
+  try {
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error || !data.user) {
+      status.textContent = 'Bitte melde dich zuerst an.';
+      return;
+    }
+
+    user = data.user;
+
+    const { data: profil, error: profilError } = await supabase
+      .from('profile')
+      .select('spitzname, wohnort, lieblingsbier')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (profilError) throw profilError;
+
+    if (profil) {
+      profilVorhanden = true;
+      spitzname.value = profil.spitzname;
+      wohnort.value = profil.wohnort || '';
+      lieblingsbier.value = profil.lieblingsbier || '';
+      status.textContent = 'Willkommen zurück am Stammtisch!';
+    } else {
+      status.textContent = 'Erstelle jetzt dein persönliches Profil.';
+    }
+
+    form.hidden = false;
+
+  } catch (error) {
+    status.textContent = 'Dein Profil konnte nicht geladen werden.';
+  }
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  if (!user) return;
+
+  const name = spitzname.value.trim();
+
+  if (name.length < 3 || name.length > 30) {
+    status.textContent = 'Dein Spitzname muss 3 bis 30 Zeichen lang sein.';
+    return;
+  }
+
+  speichern.disabled = true;
+
+  try {
+    const profil = {
+      spitzname: name,
+      wohnort: wohnort.value.trim() || null,
+      lieblingsbier: lieblingsbier.value.trim() || null
+    };
+
+    let ergebnis;
+
+    if (profilVorhanden) {
+      ergebnis = await supabase
+        .from('profile')
+        .update(profil)
+        .eq('id', user.id)
+        .select('id')
+        .single();
+    } else {
+      ergebnis = await supabase
+        .from('profile')
+        .insert({ id: user.id, ...profil })
+        .select('id')
+        .single();
+    }
+
+    if (ergebnis.error) throw ergebnis.error;
+
+    profilVorhanden = true;
+    spitzname.value = name;
+    status.textContent = 'Dein Profil wurde gespeichert. Prost! 🍻';
+
+  } catch (error) {
+    if (error.code === '23505') {
+      status.textContent = 'Dieser Spitzname ist bereits vergeben oder dein Profil existiert schon. Bitte prüfe deine Angaben oder lade die Seite neu.';
+    } else {
+      status.textContent = 'Dein Profil konnte nicht gespeichert werden. Bitte versuche es erneut.';
+    }
+  } finally {
+    speichern.disabled = false;
+  }
+});
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_OUT') {
+    user = null;
+    form.hidden = true;
+    form.reset();
+    status.textContent = 'Bitte melde dich zuerst an.';
+  }
+});
+
+profilLaden();
+</script>
+</body>
+</html>
