@@ -146,7 +146,20 @@ form.addEventListener('submit', async (event) => {
       : 'Passwort erfolgreich geändert! Du kannst dich jetzt wieder anmelden. Prost!';
 
   } catch (error) {
-    status.textContent = error.message;
+    if (error.code === 'same_password') {
+  status.textContent =
+    'Bitte wähle ein anderes Passwort als dein bisheriges.';
+} else if (error.code === 'weak_password') {
+  status.textContent =
+    'Dein Passwort erfüllt die Sicherheitsanforderungen nicht.';
+} else if (error.code === 'session_not_found' ||
+           error.code === 'session_expired') {
+  status.textContent =
+    'Deine Sitzung ist abgelaufen. Bitte fordere einen neuen Wiederherstellungslink an.';
+} else {
+  status.textContent =
+    'Das Passwort konnte nicht geändert werden. Bitte versuche es erneut.';
+}
   } finally {
     save.disabled = false;
   }
