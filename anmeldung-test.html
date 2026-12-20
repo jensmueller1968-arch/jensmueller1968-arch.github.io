@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gerstengruss – Anmeldung</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -63,7 +64,7 @@ autocomplete="email" required>
 placeholder="Passwort (mind. 8 Zeichen)"
 autocomplete="current-password"
 minlength="8" required>
-
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGprCeroKX1WB9iG" data-theme="dark"></div>
 <button type="submit">Anmelden</button>
 <button type="button" id="register">
 Registrieren
@@ -111,6 +112,9 @@ async function ausfuehren(aktion) {
     status.textContent = 'Fehler: ' + error.message;
   } finally {
     buttons.forEach(b => b.disabled = false);
+if (window.turnstile) {
+  window.turnstile.reset();
+}
   }
 }
 
@@ -122,9 +126,10 @@ register.addEventListener('click', () => {
       email: email.value.trim(),
       password: password.value,
       options: {
-        emailRedirectTo:
-          window.location.origin + '/anmeldung-test.html'
-      }
+  captchaToken: form.querySelector('[name="cf-turnstile-response"]')?.value,
+  emailRedirectTo:
+    window.location.origin + '/anmeldung-test.html'
+}
     });
 
     if (error) throw error;
@@ -147,7 +152,10 @@ form.addEventListener('submit', event => {
     const { data, error } =
       await supabase.auth.signInWithPassword({
         email: email.value.trim(),
-        password: password.value
+        password: password.value,
+options: {
+  captchaToken: form.querySelector('[name="cf-turnstile-response"]')?.value
+}
       });
 
     if (error) throw error;
