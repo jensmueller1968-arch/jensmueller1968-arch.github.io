@@ -73,6 +73,7 @@ Registrieren
 </form>
 
 <button id="profil" type="button" hidden>Mein Profil</button>
+  <button id="mitglieder" type="button" hidden>Unsere Stammtischrunde</button>
 <button id="logout" hidden>Abmelden</button>
 <p id="status" role="status"></p>
 <a href="/">Zurück zur Bierseite</a>
@@ -100,6 +101,10 @@ function anzeigen(session) {
 document.getElementById('profil').hidden = !session;
 document.getElementById('profil').onclick = () => {
   window.location.href = 'profil-test.html';
+};
+  document.getElementById('mitglieder').hidden = !session;
+document.getElementById('mitglieder').onclick = () => {
+  window.location.href = 'mitglieder-test.html';
 };
   if (session) {
     password.value = '';
