@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerstengruss – Mitglieder</title>
+<style>
+body {
+  background: linear-gradient(135deg, #391b10, #8b451f);
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+  box-sizing: border-box;
+}
+main {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 20px;
+  border: 2px solid #e8c66a;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.2);
+}
+h1, h2 {
+  text-align: center;
+  color: #ffe08a;
+}
+input {
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  font-size: 16px;
+  margin-bottom: 15px;
+}
+.mitglied {
+  border: 1px solid #e8c66a;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 12px;
+}
+.mitglied h3 {
+  color: #ffe08a;
+  margin-top: 0;
+}
+a {
+  color: #ffe08a;
+}
+#status {
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>🍻 Gerstengruss</h1>
+<h2>Unsere Stammtischrunde</h2>
+<p id="status" role="status">Anmeldung wird geprüft ...</p>
+<section id="mitgliederbereich" hidden>
+<input id="suche" type="search"
+aria-label="Mitglieder suchen"
+placeholder="Mitglieder suchen ...">
+<div id="mitglieder"></div>
+</section>
+<p><a href="anmeldung-test.html">Zurück zur Anmeldung</a></p>
+</main>
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const URL = 'https://ipvgikposcbwpbwehpbw.supabase.co';
+const KEY = 'sb_publishable_9_cje1CsYa1WjgByeiLolQ_tablDBPZ';
+
+const supabase = createClient(URL, KEY);
+  const status = document.getElementById('status');
+const bereich = document.getElementById('mitgliederbereich');
+const liste = document.getElementById('mitglieder');
+const suche = document.getElementById('suche');
+
+let mitglieder = [];
+let generation = 0;
+
+function anzeigen() {
+  const suchwort = suche.value.trim().toLowerCase();
+
+  const treffer = mitglieder.filter(m =>
+    [m.spitzname, m.wohnort, m.lieblingsbier]
+      .some(wert => (wert || '').toLowerCase().includes(suchwort))
+  );
+
+  liste.replaceChildren();
+
+  status.textContent =
+    treffer.length + ' von ' + mitglieder.length + ' Mitgliedern';
+
+  for (const m of treffer) {
+    const box = document.createElement('article');
+    box.className = 'mitglied';
+
+    const name = document.createElement('h3');
+    name.textContent = m.spitzname;
+
+    const ort = document.createElement('p');
+    ort.textContent = '📍 Wohnort: ' + (m.wohnort || 'Keine Angabe');
+
+    const bier = document.createElement('p');
+    bier.textContent = '🍺 Lieblingsbier: ' + (m.lieblingsbier || 'Keine Angabe');
+
+    const datum = document.createElement('p');
+    datum.textContent = 'Mitglied seit: ' +
+      new Date(m.mitglied_seit).toLocaleDateString('de-DE');
+
+    box.append(name, ort, bier, datum);
+    liste.append(box);
+  }
+}
+
+async function laden() {
+  const aktuell = ++generation;
+
+  try {
+    const { data: auth, error: authFehler } =
+      await supabase.auth.getUser();
+
+    if (aktuell !== generation) return;
+
+    if (authFehler || !auth.user) {
+      status.textContent = 'Bitte melde dich zuerst an.';
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('profile')
+      .select('spitzname, wohnort, lieblingsbier, mitglied_seit')
+      .order('spitzname')
+      .limit(1000);
+
+    if (aktuell !== generation) return;
+
+    if (error) throw error;
+
+    mitglieder = data || [];
+    bereich.hidden = false;
+    anzeigen();
+
+  } catch {
+    if (aktuell !== generation) return;
+    status.textContent = 'Mitglieder konnten nicht geladen werden.';
+  }
+}
+
+suche.addEventListener('input', anzeigen);
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_OUT') {
+    generation++;
+    mitglieder = [];
+    liste.replaceChildren();
+    suche.value = '';
+    bereich.hidden = true;
+    status.textContent = 'Bitte melde dich zuerst an.';
+  }
+});
+
+laden();
+</script>
+</body>
+</html>
