@@ -103,14 +103,49 @@ function anzeigen(session) {
       session.user.email;
   }
 }
+function fehlerDeutsch(error) {
+  const meldung = String(error.message || '').toLowerCase();
+  const code = error.code || '';
 
+  if (code === 'invalid_credentials' ||
+      meldung.includes('invalid login credentials')) {
+    return 'E-Mail-Adresse oder Passwort falsch.';
+  }
+
+  if (code === 'email_not_confirmed' ||
+      meldung.includes('email not confirmed')) {
+    return 'Bitte bestätige zuerst deine E-Mail-Adresse.';
+  }
+
+  if (code === 'weak_password' ||
+      meldung.includes('password should be')) {
+    return 'Dein Passwort erfüllt die Sicherheitsanforderungen nicht.';
+  }
+
+  if (code === 'captcha_failed' ||
+      meldung.includes('captcha')) {
+    return 'Sicherheitsprüfung fehlgeschlagen. Bitte versuche es erneut.';
+  }
+
+  if (error.status === 429 ||
+      meldung.includes('rate limit') ||
+      meldung.includes('after')) {
+    return 'Bitte warte einen Moment und versuche es erneut.';
+  }
+
+  if (meldung.includes('failed to fetch')) {
+    return 'Verbindungsfehler. Bitte überprüfe deine Internetverbindung.';
+  }
+
+  return 'Ein Fehler ist aufgetreten. Bitte versuche es erneut.';
+}
 async function ausfuehren(aktion) {
   const buttons = document.querySelectorAll('button');
   buttons.forEach(b => b.disabled = true);
   try {
     await aktion();
   } catch (error) {
-    status.textContent = 'Fehler: ' + error.message;
+    status.textContent = 'Fehler: ' + fehlerDeutsch(error);
   } finally {
     buttons.forEach(b => b.disabled = false);
 if (window.turnstile) {
