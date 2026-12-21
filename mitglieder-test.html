@@ -97,7 +97,25 @@ function anzeigen() {
   for (const m of treffer) {
     const box = document.createElement('article');
     box.className = 'mitglied';
+if (m.profilbild) {
+  const foto = document.createElement('img');
+  foto.alt = 'Profilbild';
+  foto.hidden = true;
+  foto.loading = 'lazy';
+  foto.style.cssText = 'width:80px;height:80px;object-fit:cover;border-radius:50%;border:3px solid #ffd700;margin:0 auto 10px;';
+  box.append(foto);
 
+  supabase.storage
+    .from('profilbilder-freigegeben')
+    .createSignedUrl(m.profilbild, 300)
+    .then(({ data, error }) => {
+      if (!error && data?.signedUrl && box.isConnected) {
+        foto.src = data.signedUrl;
+        foto.hidden = false;
+        foto.style.display = 'block';
+      }
+    });
+}
     const name = document.createElement('h3');
     name.textContent = m.spitzname;
 
@@ -132,7 +150,7 @@ async function laden() {
 
     const { data, error } = await supabase
       .from('profile')
-      .select('spitzname, wohnort, lieblingsbier, mitglied_seit')
+      .select('spitzname, wohnort, lieblingsbier, mitglied_seit, profilbild')
       .order('spitzname')
       .limit(1000);
 
