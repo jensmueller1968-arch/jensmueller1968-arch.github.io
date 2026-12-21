@@ -71,7 +71,7 @@ a { color: #ffd65a; }
   <p>Diese Profilangaben sind für andere angemeldete Mitglieder sichtbar.</p>
 
   <button type="submit" id="speichern">Profil speichern</button>
-</form>
+<button type="button" id="upload-test">Anmeldung testen</button></form>
 
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
 <a href="anmeldung-test.html">Zurück zur Anmeldung</a>
@@ -197,7 +197,38 @@ supabase.auth.onAuthStateChange((event) => {
   }
 });
 
-profilLaden();
+document.getElementById('upload-test').addEventListener('click', async () => {
+  status.textContent = 'Anmeldung wird getestet ...';
+
+  try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error || !data.session) {
+      status.textContent = 'Keine aktive Anmeldung.';
+      return;
+    }
+
+    const response = await fetch(
+      `${URL}/functions/v1/profilbild-upload`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${data.session.access_token}`,
+          'Content-Type': 'application/json'
+        },
+        body: '{}'
+      }
+    );
+
+    const ergebnis = await response.json();
+
+    status.textContent =
+      'HTTP ' + response.status + ': ' + ergebnis.message;
+
+  } catch {
+    status.textContent = 'Anmeldungstest fehlgeschlagen.';
+  }
+});profilLaden();
 </script>
 </body>
 </html>
