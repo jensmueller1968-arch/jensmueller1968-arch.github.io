@@ -59,6 +59,10 @@ a { color: #ffd65a; }
 <p>Dein Platz an unserem virtuellen Stammtisch!</p>
 
 <form id="profil-form" hidden>
+  <img id="profilbild-anzeige"
+     alt="Dein Profilbild"
+     hidden
+     style="width:140px;height:140px;object-fit:cover;border-radius:50%;border:3px solid #ffd700;margin:0 auto 20px;">
   <label for="spitzname">Spitzname *</label>
   <input id="spitzname" minlength="3" maxlength="30" required>
 
@@ -114,7 +118,7 @@ async function profilLaden() {
 
     const { data: profil, error: profilError } = await supabase
       .from('profile')
-      .select('spitzname, wohnort, lieblingsbier')
+      .select('spitzname, wohnort, lieblingsbier, profilbild')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -125,6 +129,21 @@ async function profilLaden() {
       spitzname.value = profil.spitzname;
       wohnort.value = profil.wohnort || '';
       lieblingsbier.value = profil.lieblingsbier || '';
+      const profilbild = document.getElementById('profilbild-anzeige');
+profilbild.hidden = true;
+profilbild.removeAttribute('src');
+
+if (profil.profilbild) {
+  const { data: bildData, error: bildError } = await supabase.storage
+    .from('profilbilder-freigegeben')
+    .createSignedUrl(profil.profilbild, 300);
+
+  if (!bildError && bildData?.signedUrl) {
+    profilbild.src = bildData.signedUrl;
+    profilbild.style.display = 'block';
+    profilbild.hidden = false;
+  }
+}
       status.textContent = 'Willkommen zurück am Stammtisch!';
     } else {
       status.textContent = 'Erstelle jetzt dein persönliches Profil.';
