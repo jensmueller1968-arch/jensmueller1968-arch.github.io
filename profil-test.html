@@ -71,7 +71,11 @@ a { color: #ffd65a; }
   <p>Diese Profilangaben sind für andere angemeldete Mitglieder sichtbar.</p>
 
   <button type="submit" id="speichern">Profil speichern</button>
-<button type="button" id="upload-test">Anmeldung testen</button></form>
+<label for="profilbild">Profilbild (freiwillig)</label>
+<input type="file" id="profilbild" accept="image/jpeg,image/png">
+<p>JPEG oder PNG, maximal 5 MB.</p>
+<button type="button" id="upload-test">Profilbild testen</button>
+</form>
 
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
 <a href="anmeldung-test.html">Zurück zur Anmeldung</a>
@@ -208,17 +212,31 @@ document.getElementById('upload-test').addEventListener('click', async () => {
       return;
     }
 
-    const response = await fetch(
-      `${URL}/functions/v1/profilbild-upload`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${data.session.access_token}`,
-          'Content-Type': 'application/json'
-        },
-        body: '{}'
-      }
-    );
+    const foto = document.getElementById('profilbild').files[0];
+
+if (!foto) {
+  status.textContent = 'Bitte zuerst ein Bild auswählen.';
+  return;
+}
+
+if (foto.size > 5 * 1024 * 1024) {
+  status.textContent = 'Das Bild ist zu groß. Maximal 5 MB.';
+  return;
+}
+
+const daten = new FormData();
+daten.append('foto', foto);
+
+const response = await fetch(
+  `${URL}/functions/v1/profilbild-upload`,
+  {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${data.session.access_token}`
+    },
+    body: daten
+  }
+);
 
     const ergebnis = await response.json();
 
