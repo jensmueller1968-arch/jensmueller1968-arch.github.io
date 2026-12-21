@@ -80,7 +80,8 @@ const suche = document.getElementById('suche');
 
 let mitglieder = [];
 let generation = 0;
-
+let eigeneId = null;
+let freundschaften = [];
 function anzeigen() {
   const suchwort = suche.value.trim().toLowerCase();
 
@@ -130,10 +131,118 @@ if (m.profilbild) {
       new Date(m.mitglied_seit).toLocaleDateString('de-DE');
 
     box.append(name, ort, bier, datum);
+    freundschaftAnzeigen(box, m);
     liste.append(box);
   }
 }
+function freundschaftAnzeigen(box, m) {
+  if (m.id === eigeneId) return;
 
+  const f = freundschaften.find(e =>
+    (e.absender === eigeneId && e.empfaenger === m.id) ||
+    (e.empfaenger === eigeneId && e.absender === m.id)
+  );
+
+  const info = document.createElement('p');
+
+  if (!f) {
+    info.textContent = 'Noch nicht befreundet';
+  } else if (f.status === 'angenommen') {
+    info.textContent = '🤝 Freunde';
+  } else if (f.status === 'offen') {
+    info.textContent = f.absender === eigeneId
+      ? '⏳ Anfrage gesendet'
+      : '📩 Freundschaftsanfrage erhalten';
+  } else {
+    info.textContent = 'Keine aktive Freundschaft';
+  }
+
+  box.append(info);
+  if (!f) {
+  const button = document.createElement('button');
+  button.textContent = '🤝 Freundschaft anfragen';
+  button.onclick = async () => {
+    button.disabled = true;
+
+    const { error } = await supabase
+      .from('freundschaften')
+      .insert({
+        absender: eigeneId,
+        empfaenger: m.id,
+        status: 'offen'
+      });
+
+    if (error) {
+      alert('Anfrage konnte nicht gesendet werden.');
+      button.disabled = false;
+      return;
+    }
+
+    await laden();
+  };
+
+  box.append(button);
+}
+  if (f && f.status === 'offen' && f.empfaenger === eigeneId) {
+  for (const annehmen of [true, false]) {
+    const button = document.createElement('button');
+    button.textContent = annehmen
+      ? '🤝 Annehmen'
+      : '❌ Ablehnen';
+
+    button.onclick = async () => {
+      button.disabled = true;
+
+      const { data, error } = await supabase.rpc(
+        'freundschaft_beantworten',
+        {
+          anfrage_id: f.id,
+          annehmen: annehmen
+        }
+      );
+
+      if (error || data !== true) {
+        alert('Aktion fehlgeschlagen.');
+        button.disabled = false;
+        return;
+      }
+
+      await laden();
+    };
+
+    box.append(button);
+  }
+}
+  if (f && f.status === 'angenommen') {
+  const button = document.createElement('button');
+  button.textContent = 'Freundschaft beenden';
+
+  button.onclick = async () => {
+    if (!confirm('Möchtest du diese Freundschaft wirklich beenden?')) {
+      return;
+    }
+
+    button.disabled = true;
+
+    const { data, error } = await supabase.rpc(
+      'freundschaft_beenden',
+      {
+        freundschaft_id: f.id
+      }
+    );
+
+    if (error || data !== true) {
+      alert('Freundschaft konnte nicht beendet werden.');
+      button.disabled = false;
+      return;
+    }
+
+    await laden();
+  };
+
+  box.append(button);
+}
+}
 async function laden() {
   const aktuell = ++generation;
 
@@ -150,14 +259,22 @@ async function laden() {
 
     const { data, error } = await supabase
       .from('profile')
-      .select('spitzname, wohnort, lieblingsbier, mitglied_seit, profilbild')
+      .select('id, spitzname, wohnort, lieblingsbier, mitglied_seit, profilbild')
       .order('spitzname')
       .limit(1000);
 
     if (aktuell !== generation) return;
 
     if (error) throw error;
+const { data: freundDaten, error: freundFehler } =
+  await supabase
+    .from('freundschaften')
+    .select('id, absender, empfaenger, status');
 
+if (aktuell !== generation) return;
+if (freundFehler) throw freundFehler;
+    eigeneId = auth.user.id;
+freundschaften = freundDaten || [];
     mitglieder = data || [];
     bereich.hidden = false;
     anzeigen();
@@ -174,6 +291,8 @@ supabase.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT') {
     generation++;
     mitglieder = [];
+    eigeneId = null;
+freundschaften = [];
     liste.replaceChildren();
     suche.value = '';
     bereich.hidden = true;
