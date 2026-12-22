@@ -123,7 +123,16 @@ onlinePunkt.style.cssText =
   'position:absolute;top:12px;right:12px;width:12px;height:12px;border-radius:50%;background:#32cd32;box-shadow:0 0 6px #32cd32;';
 onlinePunkt.title = 'Online';
 onlinePunkt.setAttribute('aria-label', 'Online');
-onlinePunkt.hidden = !onlineMitglieder.has(m.id);
+onlinePunkt.style.background =
+  onlineMitglieder.has(m.id) ? '#32cd32' : '#808080';
+
+onlinePunkt.style.boxShadow =
+  onlineMitglieder.has(m.id) ? '0 0 6px #32cd32' : 'none';
+
+onlinePunkt.title =
+  onlineMitglieder.has(m.id) ? 'Online' : 'Offline';
+
+onlinePunkt.setAttribute('aria-label', onlinePunkt.title);
 box.append(onlinePunkt);
 if (m.profilbild) {
   const foto = document.createElement('img');
@@ -378,9 +387,18 @@ async function onlineAktualisieren() {
 
   liste.querySelectorAll('[data-mitglied-id]')
     .forEach(punkt => {
-      punkt.hidden = !onlineMitglieder.has(
-        punkt.dataset.mitgliedId
-      );
+      const istOnline = onlineMitglieder.has(
+  punkt.dataset.mitgliedId
+);
+
+punkt.style.background =
+  istOnline ? '#32cd32' : '#808080';
+
+punkt.style.boxShadow =
+  istOnline ? '0 0 6px #32cd32' : 'none';
+
+punkt.title = istOnline ? 'Online' : 'Offline';
+punkt.setAttribute('aria-label', punkt.title);
     });
 }
   
