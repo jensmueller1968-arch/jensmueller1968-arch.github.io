@@ -58,6 +58,9 @@ a {
 <h2>Unsere Stammtischrunde</h2>
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
 <section id="mitgliederbereich" hidden>
+  <p id="angemeldet-als"
+   style="text-align:center;color:#ffd700;font-weight:bold;">
+</p>
   <div id="bierguthaben" role="status" hidden
      style="border:2px solid #ffd700;
      border-radius:12px;padding:15px;
@@ -315,6 +318,11 @@ if (freundFehler) throw freundFehler;
     eigeneId = auth.user.id;
 freundschaften = freundDaten || [];
     mitglieder = data || [];
+    const eigenesProfil = mitglieder.find(m => m.id === eigeneId);
+
+document.getElementById('angemeldet-als').textContent =
+  '👤 Angemeldet als: ' +
+  (eigenesProfil?.spitzname || 'Profil noch nicht erstellt');
     bereich.hidden = false;
     anzeigen();
 
@@ -338,6 +346,7 @@ freundschaften = [];
     document.getElementById('bierguthaben').hidden = true;
 document.getElementById('freibier-anzeige').textContent = '';
 document.getElementById('kaufbier-anzeige').textContent = '';
+    document.getElementById('angemeldet-als').textContent = '';
     status.textContent = 'Bitte melde dich zuerst an.';
   }
 });
