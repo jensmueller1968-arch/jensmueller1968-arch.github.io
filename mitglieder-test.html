@@ -268,25 +268,22 @@ function freundschaftAnzeigen(box, m) {
   }
 
   box.append(info);
-  if (!f) {
+  if (!f || f.status === 'abgelehnt') {
   const button = document.createElement('button');
   button.textContent = '🤝 Freundschaft anfragen';
   button.onclick = async () => {
     button.disabled = true;
 
-    const { error } = await supabase
-      .from('freundschaften')
-      .insert({
-        absender: eigeneId,
-        empfaenger: m.id,
-        status: 'offen'
-      });
+    const { data, error } = await supabase.rpc(
+  'freundschaft_anfragen',
+  { zielmitglied: m.id }
+);
 
-    if (error) {
-      alert('Anfrage konnte nicht gesendet werden.');
-      button.disabled = false;
-      return;
-    }
+if (error || data !== true) {
+  alert('Anfrage derzeit nicht möglich. Nach einer Ablehnung gilt eine Wartezeit von 24 Stunden.');
+  button.disabled = false;
+  return;
+}
 
     await laden();
   };
