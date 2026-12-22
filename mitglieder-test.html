@@ -99,6 +99,9 @@ let freundschaften = [];
   let zuprosten = [];
   let onlineMitglieder = new Set();
 let onlineTimer = null;
+  let aktualisierungsTimer = null;
+let aktualisierungLaeuft = false;
+let ladevorgangLaeuft = false;
 function anzeigen() {
   const suchwort = suche.value.trim().toLowerCase();
 
@@ -402,7 +405,72 @@ punkt.setAttribute('aria-label', punkt.title);
     });
 }
   
+  async function automatischAktualisieren() {
+  if (!eigeneId || aktualisierungLaeuft ||
+      ladevorgangLaeuft) return;
+
+  aktualisierungLaeuft = true;
+  const aktuell = generation;
+  const mitgliedId = eigeneId;
+
+  try {
+    const [freunde, einladungen, konto] =
+      await Promise.all([
+        supabase
+          .from('freundschaften')
+          .select('id, absender, empfaenger, status')
+          .order('id'),
+
+        supabase
+          .from('zuprosten')
+          .select('id, absender, empfaenger, status, erstellt_am, beantwortet_am')
+          .order('erstellt_am', { ascending: false }),
+
+        supabase
+          .from('bierkonten')
+          .select('freibier, kaufbier')
+          .eq('mitglied_id', mitgliedId)
+          .maybeSingle()
+      ]);
+
+    if (aktuell !== generation) return;
+
+    if (freunde.error || einladungen.error ||
+        konto.error) return;
+
+    const neueFreunde = freunde.data || [];
+    const neueEinladungen = einladungen.data || [];
+
+    const sortieren = daten =>
+      [...daten].sort((a, b) => a.id - b.id);
+
+    const geaendert =
+      JSON.stringify(sortieren(neueFreunde)) !==
+      JSON.stringify(sortieren(freundschaften)) ||
+      JSON.stringify(sortieren(neueEinladungen)) !==
+      JSON.stringify(sortieren(zuprosten));
+
+    freundschaften = neueFreunde;
+    zuprosten = neueEinladungen;
+
+    if (konto.data) {
+      document.getElementById('freibier-anzeige')
+        .textContent = '🍺 ' + konto.data.freibier + ' Freibier';
+
+      document.getElementById('kaufbier-anzeige')
+        .textContent = konto.data.kaufbier + ' Kaufbier';
+    }
+
+    if (geaendert) anzeigen();
+
+  } catch (fehler) {
+    console.warn('Aktualisierung fehlgeschlagen', fehler);
+  } finally {
+    aktualisierungLaeuft = false;
+  }
+}
   async function laden() {
+    ladevorgangLaeuft = true;
   const aktuell = ++generation;
 
   try {
@@ -483,10 +551,16 @@ document.getElementById('angemeldet-als').textContent =
     clearInterval(onlineTimer);
 onlineAktualisieren();
 onlineTimer = setInterval(onlineAktualisieren, 30000);
+    clearInterval(aktualisierungsTimer);
+aktualisierungsTimer = setInterval(automatischAktualisieren, 15000);
 
-  } catch {
+    } catch {
     if (aktuell !== generation) return;
     status.textContent = 'Mitglieder konnten nicht geladen werden.';
+  } finally {
+    if (aktuell === generation) {
+      ladevorgangLaeuft = false;
+    }
   }
 }
 
@@ -497,6 +571,11 @@ supabase.auth.onAuthStateChange((event) => {
     generation++;
     clearInterval(onlineTimer);
 onlineTimer = null;
+
+clearInterval(aktualisierungsTimer);
+aktualisierungsTimer = null;
+ladevorgangLaeuft = false;
+
 onlineMitglieder.clear();
     mitglieder = [];
     eigeneId = null;
