@@ -96,6 +96,7 @@ let mitglieder = [];
 let generation = 0;
 let eigeneId = null;
 let freundschaften = [];
+  let zuprosten = [];
   let onlineMitglieder = new Set();
 let onlineTimer = null;
 function anzeigen() {
@@ -158,8 +159,91 @@ if (m.profilbild) {
 
     box.append(name, ort, bier, datum);
     freundschaftAnzeigen(box, m);
+    zuprostenAnzeigen(box, m);
     liste.append(box);
   }
+}
+  function zuprostenAnzeigen(box, m) {
+  if (m.id === eigeneId) return;
+
+  const offen = zuprosten.find(e =>
+    e.status === 'offen' &&
+    ((e.absender === eigeneId && e.empfaenger === m.id) ||
+     (e.empfaenger === eigeneId && e.absender === m.id))
+  );
+
+  const info = document.createElement('p');
+
+  if (offen) {
+    if (offen.absender === eigeneId) {
+      info.textContent = '🍺 Zuprosten gesendet';
+      box.append(info);
+    } else {
+      info.textContent = '🍻 Möchte dir zuprosten!';
+      box.append(info);
+
+      const annehmen = document.createElement('button');
+      annehmen.textContent = '🍻 Prost!';
+      annehmen.onclick = () =>
+        prostBeantworten(offen.id, true);
+
+      const ablehnen = document.createElement('button');
+      ablehnen.textContent = 'Nein, danke';
+      ablehnen.onclick = () =>
+        prostBeantworten(offen.id, false);
+
+      box.append(annehmen, ablehnen);
+    }
+    return;
+  }
+
+  const befreundet = freundschaften.some(f =>
+    f.status === 'angenommen' &&
+    ((f.absender === eigeneId && f.empfaenger === m.id) ||
+     (f.empfaenger === eigeneId && f.absender === m.id))
+  );
+
+  if (!befreundet) return;
+
+  const button = document.createElement('button');
+  button.textContent = '🍺 Zuprosten (1 Bier)';
+  button.onclick = () => prostSenden(m.id);
+  box.append(button);
+}
+  async function prostSenden(zielId) {
+  if (!confirm('Möchtest du für 1 virtuelles Bier zuprosten?')) return;
+
+  const { data, error } = await supabase.rpc(
+    'bier_zuprosten',
+    { zielmitglied: zielId }
+  );
+
+  if (error || data == null) {
+    alert('Zuprosten nicht möglich: ' +
+      (error?.message || 'Unbekannter Fehler'));
+    return;
+  }
+
+  alert('🍻 Du hast erfolgreich zugeprostet!');
+  await laden();
+}
+  async function prostBeantworten(id, annehmen) {
+  const { data, error } = await supabase.rpc(
+    'zuprosten_beantworten',
+    { einladung_id: id, annehmen: annehmen }
+  );
+
+  if (error || data !== true) {
+    alert('Antwort nicht möglich: ' +
+      (error?.message || 'Einladung nicht mehr offen'));
+    return;
+  }
+
+  alert(annehmen
+    ? '🍻 Prost!'
+    : 'Einladung abgelehnt.');
+
+  await laden();
 }
 function freundschaftAnzeigen(box, m) {
   if (m.id === eigeneId) return;
@@ -363,6 +447,16 @@ if (aktuell !== generation) return;
 if (freundFehler) throw freundFehler;
     eigeneId = auth.user.id;
 freundschaften = freundDaten || [];
+    const { data: prostDaten, error: prostFehler } =
+  await supabase
+    .from('zuprosten')
+    .select('id, absender, empfaenger, status, erstellt_am, beantwortet_am')
+    .order('erstellt_am', { ascending: false });
+
+if (aktuell !== generation) return;
+if (prostFehler) throw prostFehler;
+
+zuprosten = prostDaten || [];
     mitglieder = data || [];
     const eigenesProfil = mitglieder.find(m => m.id === eigeneId);
 
@@ -392,6 +486,7 @@ onlineMitglieder.clear();
     mitglieder = [];
     eigeneId = null;
 freundschaften = [];
+    zuprosten = [];
     liste.replaceChildren();
     suche.value = '';
     bereich.hidden = true;
