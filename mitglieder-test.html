@@ -172,8 +172,31 @@ if (m.profilbild) {
     box.append(name, ort, bier, datum);
     freundschaftAnzeigen(box, m);
     zuprostenAnzeigen(box, m);
-    liste.append(box);
+        liste.append(box);
   }
+
+  countdownAktualisieren();
+}
+  function countdownAktualisieren() {
+  const jetzt = Date.now();
+
+  liste.querySelectorAll('[data-ablauf]')
+    .forEach(element => {
+      const rest = Number(element.dataset.ablauf) - jetzt;
+
+      if (rest <= 0) {
+        element.textContent = '⌛ Einladung abgelaufen';
+        return;
+      }
+
+      const minuten = Math.ceil(rest / 60000);
+      const stunden = Math.floor(minuten / 60);
+      const restMinuten = minuten % 60;
+
+      element.textContent =
+        '⏳ Noch ' + stunden + ' Std. ' +
+        restMinuten + ' Min. gültig';
+    });
 }
   function zuprostenAnzeigen(box, m) {
   if (m.id === eigeneId) return;
@@ -187,6 +210,15 @@ if (m.profilbild) {
   const info = document.createElement('p');
 
   if (offen) {
+    const countdown = document.createElement('p');
+countdown.dataset.ablauf =
+  new Date(offen.erstellt_am).getTime() +
+  48 * 60 * 60 * 1000;
+
+countdown.style.cssText =
+  'color:#ffe08a;font-size:14px;';
+
+box.append(countdown);
     if (offen.absender === eigeneId) {
       info.textContent = '🍺 Zuprosten gesendet';
       box.append(info);
@@ -406,6 +438,7 @@ punkt.setAttribute('aria-label', punkt.title);
 }
   
   async function automatischAktualisieren() {
+    countdownAktualisieren();
   if (!eigeneId || aktualisierungLaeuft ||
       ladevorgangLaeuft) return;
 
