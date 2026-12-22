@@ -58,6 +58,49 @@ a {
 <h2>Unsere Stammtischrunde</h2>
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
 <section id="mitgliederbereich" hidden>
+  <div style="text-align:right;margin-bottom:15px;">
+  <button id="benachrichtigung-glocke"
+          type="button"
+          aria-label="Benachrichtigungen"
+          aria-expanded="false"
+          aria-controls="benachrichtigung-panel"
+          style="position:relative;
+          background:#391b10;
+          color:#ffe08a;
+          border:1px solid #e8c66a;
+          border-radius:12px;
+          padding:10px 16px;
+          font-size:26px;
+          cursor:pointer;">
+    🔔
+    <span id="benachrichtigung-anzahl"
+          hidden
+          style="position:absolute;
+          top:-8px;right:-8px;
+          background:#d00000;
+          color:white;
+          border-radius:20px;
+          min-width:22px;
+          padding:3px 6px;
+          font-size:13px;
+          font-weight:bold;">
+      0
+    </span>
+  </button>
+</div>
+
+<div id="benachrichtigung-panel" hidden
+     style="border:1px solid #e8c66a;
+     border-radius:12px;
+     padding:15px;
+     margin-bottom:20px;
+     background:#391b10;">
+  <h2>🔔 Benachrichtigungen</h2>
+  <div id="benachrichtigung-liste"
+       aria-live="polite">
+    Keine Benachrichtigungen vorhanden.
+  </div>
+</div>
   <p id="angemeldet-als"
    style="text-align:center;color:#ffd700;font-weight:bold;">
 </p>
