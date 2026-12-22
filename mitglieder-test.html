@@ -58,6 +58,17 @@ a {
 <h2>Unsere Stammtischrunde</h2>
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
 <section id="mitgliederbereich" hidden>
+  <div id="bierguthaben" role="status" hidden
+     style="border:2px solid #ffd700;
+     border-radius:12px;padding:15px;
+     margin-bottom:20px;text-align:center;">
+  <div>Dein Bierguthaben</div>
+  <div id="freibier-anzeige"
+       style="font-size:28px;font-weight:bold;color:#ffd700;">
+    🍺 Wird geladen ...
+  </div>
+  <div id="kaufbier-anzeige"></div>
+</div>
 <input id="suche" type="search"
 aria-label="Mitglieder suchen"
 placeholder="Mitglieder suchen ...">
@@ -256,7 +267,35 @@ async function laden() {
       status.textContent = 'Bitte melde dich zuerst an.';
       return;
     }
+const guthabenBox = document.getElementById('bierguthaben');
+const freibierAnzeige = document.getElementById('freibier-anzeige');
+const kaufbierAnzeige = document.getElementById('kaufbier-anzeige');
 
+guthabenBox.hidden = true;
+freibierAnzeige.textContent = '🍺 Wird geladen ...';
+kaufbierAnzeige.textContent = '';
+
+const { data: bierkonto, error: bierFehler } =
+    await supabase
+        .from('bierkonten')
+        .select('freibier, kaufbier')
+        .eq('mitglied_id', auth.user.id)
+        .maybeSingle();
+
+if (aktuell !== generation) return;
+
+if (bierFehler) {
+    freibierAnzeige.textContent = 'Guthaben nicht verfügbar';
+} else if (!bierkonto) {
+    freibierAnzeige.textContent = 'Noch kein Bierkonto';
+} else {
+    freibierAnzeige.textContent =
+        '🍺 ' + bierkonto.freibier + ' Freibier';
+    kaufbierAnzeige.textContent =
+        bierkonto.kaufbier + ' Kaufbier';
+}
+
+guthabenBox.hidden = false;
     const { data, error } = await supabase
       .from('profile')
       .select('id, spitzname, wohnort, lieblingsbier, mitglied_seit, profilbild')
@@ -296,6 +335,9 @@ freundschaften = [];
     liste.replaceChildren();
     suche.value = '';
     bereich.hidden = true;
+    document.getElementById('bierguthaben').hidden = true;
+document.getElementById('freibier-anzeige').textContent = '';
+document.getElementById('kaufbier-anzeige').textContent = '';
     status.textContent = 'Bitte melde dich zuerst an.';
   }
 });
