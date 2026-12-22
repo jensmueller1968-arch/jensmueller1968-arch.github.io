@@ -134,7 +134,19 @@ const supabase = createClient(URL, KEY);
 const bereich = document.getElementById('mitgliederbereich');
 const liste = document.getElementById('mitglieder');
 const suche = document.getElementById('suche');
+const glocke = document.getElementById('benachrichtigung-glocke');
+const meldungsPanel = document.getElementById('benachrichtigung-panel');
+const meldungsListe = document.getElementById('benachrichtigung-liste');
+const meldungsAnzahl = document.getElementById('benachrichtigung-anzahl');
 
+glocke.addEventListener('click', () => {
+  meldungsPanel.hidden = !meldungsPanel.hidden;
+
+  glocke.setAttribute(
+    'aria-expanded',
+    String(!meldungsPanel.hidden)
+  );
+});
 let mitglieder = [];
 let generation = 0;
 let eigeneId = null;
