@@ -449,7 +449,81 @@ if (error || data !== true) {
   box.append(button);
 }
 }
-async function onlineAktualisieren() {
+async function benachrichtigungenLaden() {
+  if (!eigeneId) return;
+
+  const aktuell = generation;
+  const mitgliedId = eigeneId;
+
+  const { data, error, count } = await supabase
+    .from('benachrichtigungen')
+    .select(
+      'id, absender, art, bezug_id, erstellt_am, gelesen_am',
+      { count: 'exact' }
+    )
+    .eq('empfaenger', mitgliedId)
+    .is('gelesen_am', null)
+    .order('erstellt_am', { ascending: false })
+    .limit(50);
+
+  if (aktuell !== generation || eigeneId !== mitgliedId) return;
+
+  if (error) {
+    console.warn('Benachrichtigungen:', error);
+    meldungsListe.textContent =
+      'Benachrichtigungen konnten nicht geladen werden.';
+    return;
+  }
+
+  meldungsAnzahl.textContent = count > 99 ? '99+' : String(count || 0);
+  meldungsAnzahl.hidden = !count;
+
+  meldungsListe.replaceChildren();
+
+  if (!data.length) {
+    meldungsListe.textContent =
+      'Keine ungelesenen Benachrichtigungen vorhanden.';
+    return;
+  }
+
+  for (const meldung of data) {
+    const name = mitglieder.find(
+      m => m.id === meldung.absender
+    )?.spitzname || 'Ein Mitglied';
+
+    const texte = {
+      bier_einladung:
+        '🍺 ' + name + ' möchte dir zuprosten!',
+      bier_angenommen:
+        '🍻 ' + name + ' hat dein Bier angenommen.',
+      bier_abgelehnt:
+        '❌ ' + name + ' hat dein Bier abgelehnt.',
+      bier_abgelaufen:
+        '⌛ Deine Biereinladung an ' + name + ' ist abgelaufen.',
+      freundschaft_anfrage:
+        '👤 ' + name + ' möchte mit dir befreundet sein.',
+      freundschaft_angenommen:
+        '🤝 ' + name + ' hat deine Freundschaftsanfrage angenommen.'
+    };
+
+    const box = document.createElement('div');
+    box.style.cssText =
+      'border-bottom:1px solid #90611e;padding:12px 0;';
+
+    const text = document.createElement('div');
+    text.textContent =
+      texte[meldung.art] || 'Neue Benachrichtigung';
+
+    const datum = document.createElement('small');
+    datum.style.color = '#e8c66a';
+    datum.textContent = new Date(meldung.erstellt_am)
+      .toLocaleString('de-DE');
+
+    box.append(text, datum);
+    meldungsListe.append(box);
+  }
+}
+  async function onlineAktualisieren() {
   if (!eigeneId) return;
 
   const aktuell = generation;
@@ -635,6 +709,7 @@ document.getElementById('angemeldet-als').textContent =
   '👤 Angemeldet als: ' +
   (eigenesProfil?.spitzname || 'Profil noch nicht erstellt');
     bereich.hidden = false;
+    benachrichtigungenLaden();
     anzeigen();
     clearInterval(onlineTimer);
 onlineAktualisieren();
