@@ -519,7 +519,33 @@ async function benachrichtigungenLaden() {
     datum.textContent = new Date(meldung.erstellt_am)
       .toLocaleString('de-DE');
 
-    box.append(text, datum);
+    const gelesenButton = document.createElement('button');
+gelesenButton.type = 'button';
+gelesenButton.textContent = '✓ Gelesen';
+
+gelesenButton.style.cssText =
+  'display:block;margin-top:10px;padding:8px 14px;' +
+  'background:#ffe08a;color:#391b10;' +
+  'border:0;border-radius:8px;cursor:pointer;';
+
+gelesenButton.onclick = async () => {
+  gelesenButton.disabled = true;
+
+  const { data, error } = await supabase.rpc(
+    'benachrichtigung_gelesen',
+    { nachricht_id: meldung.id }
+  );
+
+  if (error || data !== true) {
+    alert('Benachrichtigung konnte nicht als gelesen markiert werden.');
+    gelesenButton.disabled = false;
+    return;
+  }
+
+  await benachrichtigungenLaden();
+};
+
+box.append(text, datum, gelesenButton);
     meldungsListe.append(box);
   }
 }
