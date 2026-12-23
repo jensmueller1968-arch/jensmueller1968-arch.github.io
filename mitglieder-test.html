@@ -419,12 +419,17 @@ if (error || data !== true) {
     box.append(button);
   }
 }
-  if (f && f.status === 'angenommen') {
+  if (f && (f.status === 'angenommen' ||
+    (f.status === 'offen' && f.absender === eigeneId))) {
   const button = document.createElement('button');
-  button.textContent = 'Freundschaft beenden';
+  button.textContent = f.status === 'offen'
+    ? '❌ Anfrage zurückziehen'
+    : 'Freundschaft beenden';
 
   button.onclick = async () => {
-    if (!confirm('Möchtest du diese Freundschaft wirklich beenden?')) {
+    if (!confirm(f.status === 'offen'
+    ? 'Möchtest du diese Freundschaftsanfrage wirklich zurückziehen?'
+    : 'Möchtest du diese Freundschaft wirklich beenden?')) {
       return;
     }
 
