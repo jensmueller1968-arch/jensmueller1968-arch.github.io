@@ -449,9 +449,10 @@ if (error || data !== true) {
   box.append(button);
 }
 }
-async function benachrichtigungenLaden() {
+let meldungsAbfrage = 0;
+  async function benachrichtigungenLaden() {
   if (!eigeneId) return;
-
+const abfrage = ++meldungsAbfrage;
   const aktuell = generation;
   const mitgliedId = eigeneId;
 
@@ -466,7 +467,11 @@ async function benachrichtigungenLaden() {
     .order('erstellt_am', { ascending: false })
     .limit(50);
 
-  if (aktuell !== generation || eigeneId !== mitgliedId) return;
+  if (
+  aktuell !== generation ||
+  eigeneId !== mitgliedId ||
+  abfrage !== meldungsAbfrage
+) return;
 
   if (error) {
     console.warn('Benachrichtigungen:', error);
