@@ -650,7 +650,7 @@ punkt.setAttribute('aria-label', punkt.title);
     }
 
     if (geaendert) anzeigen();
-
+await benachrichtigungenLaden();
   } catch (fehler) {
     console.warn('Aktualisierung fehlgeschlagen', fehler);
   } finally {
