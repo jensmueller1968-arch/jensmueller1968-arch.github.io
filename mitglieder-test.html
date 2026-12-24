@@ -115,6 +115,30 @@ a {
   </div>
   <div id="kaufbier-anzeige"></div>
 </div>
+  <div id="betreiberbereich" hidden
+     style="border:2px solid #ffd700;
+            border-radius:12px;padding:15px;
+            margin-bottom:20px;text-align:center;">
+
+    <h3>👑 Betreiberbereich</h3>
+
+    <p>Eigenes Bierguthaben auffüllen</p>
+
+    <input id="betreiber-biermenge"
+           type="number"
+           min="1"
+           max="10000"
+           step="1"
+           value="1000"
+           aria-label="Biermenge">
+
+    <button id="betreiber-auffuellen" type="button">
+        🍺 Guthaben auffüllen
+    </button>
+
+    <p id="betreiber-meldung" role="status"></p>
+
+</div>
 <input id="suche" type="search"
 aria-label="Mitglieder suchen"
 placeholder="Mitglieder suchen ...">
@@ -309,6 +333,54 @@ box.append(countdown);
   button.onclick = () => prostSenden(m.id);
   box.append(button);
 }
+  document.getElementById('betreiber-auffuellen')
+    .addEventListener('click', async () => {
+
+    const button = document.getElementById('betreiber-auffuellen');
+    const meldung = document.getElementById('betreiber-meldung');
+    const anzahl = Number(
+        document.getElementById('betreiber-biermenge').value
+    );
+
+    const kontoId = eigeneId;
+
+    if (kontoId !== '486adbf1-49f8-4468-9c91-7ed6308a88d5') {
+        return;
+    }
+
+    if (!Number.isInteger(anzahl) || anzahl < 1 || anzahl > 10000) {
+        meldung.textContent = 'Bitte 1 bis 10000 Bier eingeben.';
+        return;
+    }
+
+    if (!confirm(anzahl + ' Freibier gutschreiben?')) return;
+
+    button.disabled = true;
+    meldung.textContent = 'Gutschrift wird verarbeitet ...';
+
+    try {
+        const { data, error } = await supabase.rpc(
+            'betreiber_freibier_auffuellen',
+            { anzahl: anzahl }
+        );
+
+        if (error) throw error;
+
+        if (eigeneId !== kontoId) return;
+
+        meldung.textContent =
+            '🍺 ' + anzahl + ' Freibier erfolgreich gutgeschrieben!';
+
+        await laden();
+
+    } catch (error) {
+        if (eigeneId === kontoId) {
+            meldung.textContent = 'Fehler: ' + error.message;
+        }
+    } finally {
+        button.disabled = false;
+    }
+});
   async function prostSenden(zielId) {
   if (!confirm('Möchtest du für 1 virtuelles Bier zuprosten?')) return;
 
@@ -726,6 +798,8 @@ const { data: freundDaten, error: freundFehler } =
 if (aktuell !== generation) return;
 if (freundFehler) throw freundFehler;
     eigeneId = auth.user.id;
+    document.getElementById('betreiberbereich').hidden =
+    eigeneId !== '486adbf1-49f8-4468-9c91-7ed6308a88d5';
 freundschaften = freundDaten || [];
     const { data: prostDaten, error: prostFehler } =
   await supabase
@@ -788,6 +862,8 @@ meldungsListe.replaceChildren();
 glocke.setAttribute('aria-expanded', 'false');
     bereich.hidden = true;
     document.getElementById('bierguthaben').hidden = true;
+    document.getElementById('betreiberbereich').hidden = true;
+document.getElementById('betreiber-meldung').textContent = '';
 document.getElementById('freibier-anzeige').textContent = '';
 document.getElementById('kaufbier-anzeige').textContent = '';
     document.getElementById('angemeldet-als').textContent = '';
