@@ -652,12 +652,12 @@ punkt.setAttribute('aria-label', punkt.title);
     zuprosten = neueEinladungen;
 
     if (konto.data) {
-      document.getElementById('freibier-anzeige')
-        .textContent = '🍺 ' + konto.data.freibier + ' Freibier';
+    document.getElementById('freibier-anzeige')
+        .textContent = '🍺 ' + (Number(konto.data.freibier) + Number(konto.data.kaufbier)) + ' Bier';
 
-      document.getElementById('kaufbier-anzeige')
-        .textContent = konto.data.kaufbier + ' Kaufbier';
-    }
+    document.getElementById('kaufbier-anzeige')
+        .textContent = '';
+}
 
     if (geaendert) anzeigen();
 await benachrichtigungenLaden();
@@ -704,9 +704,8 @@ if (bierFehler) {
     freibierAnzeige.textContent = 'Noch kein Bierkonto';
 } else {
     freibierAnzeige.textContent =
-        '🍺 ' + bierkonto.freibier + ' Freibier';
-    kaufbierAnzeige.textContent =
-        bierkonto.kaufbier + ' Kaufbier';
+    '🍺 ' + (Number(bierkonto.freibier) + Number(bierkonto.kaufbier)) + ' Bier';
+kaufbierAnzeige.textContent = '';
 }
 
 guthabenBox.hidden = false;
