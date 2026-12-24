@@ -237,7 +237,27 @@ if (m.profilbild) {
 }
     const name = document.createElement('h3');
     name.textContent = m.spitzname;
+const teamrolle = Array.isArray(m.teamrollen)
+    ? m.teamrollen[0]?.rolle
+    : m.teamrollen?.rolle;
 
+if (teamrolle === 'betreiber' || teamrolle === 'ki_team') {
+    const abzeichen = document.createElement('span');
+    abzeichen.style.cssText =
+        'display:block;font-size:12px;font-weight:bold;margin-top:5px;';
+
+    if (teamrolle === 'betreiber') {
+        name.textContent += ' 👑';
+        abzeichen.textContent = 'Betreiber & Gründer';
+        abzeichen.style.color = '#ffd700';
+    } else {
+        name.textContent += ' 🤖';
+        abzeichen.textContent = 'KI · Gerstengruss-Team';
+        abzeichen.style.color = '#60a5fa';
+    }
+
+    name.append(abzeichen);
+}
     const ort = document.createElement('p');
     ort.textContent = '📍 Wohnort: ' + (m.wohnort || 'Keine Angabe');
 
@@ -783,7 +803,7 @@ kaufbierAnzeige.textContent = '';
 guthabenBox.hidden = false;
     const { data, error } = await supabase
       .from('profile')
-      .select('id, spitzname, wohnort, lieblingsbier, mitglied_seit, profilbild')
+      .select('id, spitzname, wohnort, lieblingsbier, mitglied_seit, profilbild, teamrollen(rolle)')
       .order('spitzname')
       .limit(1000);
 
