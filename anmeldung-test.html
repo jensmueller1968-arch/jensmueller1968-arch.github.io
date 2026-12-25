@@ -116,7 +116,9 @@ document.getElementById('mitglieder').onclick = () => {
 function fehlerDeutsch(error) {
   const meldung = String(error.message || '').toLowerCase();
   const code = error.code || '';
-
+if (meldung.includes('geschlossenen alphatest')) {
+    return 'Gerstengruss befindet sich im geschlossenen Alphatest. Eine Registrierung ist momentan nur auf Einladung möglich.';
+}
   if (code === 'invalid_credentials' ||
       meldung.includes('invalid login credentials')) {
     return 'E-Mail-Adresse oder Passwort falsch.';
