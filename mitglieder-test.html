@@ -101,6 +101,49 @@ a {
     Keine Benachrichtigungen vorhanden.
   </div>
 </div>
+  <div id="chat-panel" hidden
+     style="border:1px solid #e8c66a;
+            border-radius:12px;
+            padding:15px;
+            margin-bottom:20px;
+            background:#391b10;">
+
+  <h2 id="chat-titel">💬 Privater Chat</h2>
+
+  <button id="chat-schliessen" type="button">
+    ✖ Chat schließen
+  </button>
+
+  <div id="chat-verlauf"
+       role="log"
+       aria-live="polite"
+       style="height:300px;
+              overflow-y:auto;
+              padding:10px;
+              margin:15px 0;
+              background:rgba(0,0,0,0.2);
+              border-radius:10px;">
+  </div>
+
+  <textarea id="chat-eingabe"
+            maxlength="2000"
+            rows="3"
+            placeholder="Nachricht schreiben..."
+            style="width:100%;
+                   box-sizing:border-box;
+                   padding:10px;
+                   border-radius:10px;
+                   font-size:16px;
+                   resize:vertical;">
+  </textarea>
+
+  <button id="chat-senden" type="button">
+    📨 Senden
+  </button>
+
+  <p id="chat-status" role="status"></p>
+
+</div>
   <p id="angemeldet-als"
    style="text-align:center;color:#ffd700;font-weight:bold;">
 </p>
@@ -299,7 +342,27 @@ if (teamrolle === 'betreiber' || teamrolle === 'ki_team') {
 }
   function zuprostenAnzeigen(box, m) {
   if (m.id === eigeneId) return;
+const istChatFreund = freundschaften.some(f =>
+    f.status === 'angenommen' &&
+    (
+        (f.absender === eigeneId && f.empfaenger === m.id) ||
+        (f.empfaenger === eigeneId && f.absender === m.id)
+    )
+);
 
+if (istChatFreund) {
+    const chatKnopf = document.createElement('button');
+    chatKnopf.type = 'button';
+    chatKnopf.textContent = '💬 Chat';
+    chatKnopf.dataset.chatPartner = m.id;
+    chatKnopf.style.marginBottom = '10px';
+
+    chatKnopf.addEventListener('click', () => {
+        chatOeffnen(m.id, m.spitzname);
+    });
+
+    box.appendChild(chatKnopf);
+}
   const offen = zuprosten.find(e =>
     e.status === 'offen' &&
     ((e.absender === eigeneId && e.empfaenger === m.id) ||
@@ -546,7 +609,247 @@ if (error || data !== true) {
   box.append(button);
 }
 }
-let meldungsAbfrage = 0;
+let chatPartner = null;
+let chatAbfrage = 0;
+let chatSendevorgang = false;
+
+const chatPanel = document.getElementById('chat-panel');
+const chatTitel = document.getElementById('chat-titel');
+const chatVerlauf = document.getElementById('chat-verlauf');
+const chatEingabe = document.getElementById('chat-eingabe');
+const chatSenden = document.getElementById('chat-senden');
+const chatStatus = document.getElementById('chat-status');
+const chatSchliessen = document.getElementById('chat-schliessen');
+  function chatFensterSchliessen() {
+    chatPartner = null;
+    chatAbfrage++;
+    chatPanel.hidden = true;
+    chatVerlauf.replaceChildren();
+    chatEingabe.value = '';
+    chatStatus.textContent = '';
+    chatTitel.textContent = '💬 Privater Chat';
+}
+
+function chatOeffnen(mitgliedId, spitzname) {
+    if (!eigeneId || mitgliedId === eigeneId) return;
+
+    chatFensterSchliessen();
+
+    chatPartner = mitgliedId;
+    chatTitel.textContent = '💬 Chat mit ' + spitzname;
+    chatPanel.hidden = false;
+
+    chatPanel.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+
+    chatNachrichtenLaden();
+}
+
+chatSchliessen.addEventListener(
+    'click',
+    chatFensterSchliessen
+);
+  async function chatNachrichtenLaden() {
+    if (!eigeneId || !chatPartner || chatPanel.hidden) return;
+
+    const ich = eigeneId;
+    const partner = chatPartner;
+    const aktuell = generation;
+    const abfrage = ++chatAbfrage;
+
+    const { data, error } = await supabase
+        .from('chatnachrichten')
+        .select('id,absender,empfaenger,nachricht,erstellt_am,gelesen_am')
+        .or(
+            'and(absender.eq.' + ich + ',empfaenger.eq.' + partner + '),' +
+            'and(absender.eq.' + partner + ',empfaenger.eq.' + ich + ')'
+        )
+        .order('id', { ascending: false })
+        .limit(100);
+
+    if (aktuell !== generation ||
+        ich !== eigeneId ||
+        partner !== chatPartner ||
+        abfrage !== chatAbfrage ||
+        chatPanel.hidden) return;
+
+    if (error) {
+        chatStatus.textContent = 'Nachrichten konnten nicht geladen werden.';
+        return;
+    }
+
+    chatVerlauf.replaceChildren();
+
+    for (const n of data.reverse()) {
+        const blase = document.createElement('div');
+        const vonMir = n.absender === ich;
+
+        blase.style.background = vonMir ? '#315b32' : '#69432b';
+        blase.style.borderRadius = '12px';
+        blase.style.padding = '10px';
+        blase.style.marginBottom = '10px';
+        blase.style.maxWidth = '80%';
+        blase.style.width = 'fit-content';
+        blase.style.overflowWrap = 'anywhere';
+
+        if (vonMir) blase.style.marginLeft = 'auto';
+
+        const inhalt = document.createElement('div');
+        inhalt.textContent = n.nachricht;
+        inhalt.style.whiteSpace = 'pre-wrap';
+
+        const zeit = document.createElement('div');
+        zeit.style.fontSize = '11px';
+        zeit.style.opacity = '0.8';
+        zeit.style.marginTop = '5px';
+
+        zeit.textContent =
+            new Date(n.erstellt_am).toLocaleString('de-DE') +
+            (vonMir ? (n.gelesen_am ? ' ✓✓' : ' ✓') : '');
+
+        blase.append(inhalt, zeit);
+        chatVerlauf.appendChild(blase);
+    }
+
+    chatVerlauf.scrollTop = chatVerlauf.scrollHeight;
+        if (!document.hidden &&
+        data.some(n => n.empfaenger === ich && !n.gelesen_am)) {
+
+        const { error: leseFehler } = await supabase.rpc(
+            'chat_gelesen_markieren',
+            { gespraechspartner: partner }
+        );
+
+        if (leseFehler &&
+            aktuell === generation &&
+            ich === eigeneId &&
+            partner === chatPartner &&
+            abfrage === chatAbfrage &&
+            !chatPanel.hidden) {
+            chatStatus.textContent =
+                'Lesebestätigung fehlgeschlagen.';
+        }
+    }
+}
+ chatSenden.addEventListener('click', async () => {
+    if (!eigeneId || !chatPartner || chatSendevorgang) return;
+
+    const text = chatEingabe.value.trim();
+
+    if (!text || text.length > 2000) {
+        chatStatus.textContent = 'Bitte eine gültige Nachricht eingeben.';
+        return;
+    }
+
+    const ich = eigeneId;
+    const partner = chatPartner;
+    const aktuell = generation;
+
+    chatSendevorgang = true;
+    chatSenden.disabled = true;
+    chatStatus.textContent = 'Nachricht wird gesendet...';
+
+    try {
+        const { error } = await supabase.rpc(
+            'chat_nachricht_senden',
+            {
+                zielmitglied: partner,
+                nachrichtentext: text
+            }
+        );
+
+        if (aktuell !== generation ||
+            ich !== eigeneId ||
+            partner !== chatPartner ||
+            chatPanel.hidden) return;
+
+        if (error) {
+            chatStatus.textContent = 'Nachricht konnte nicht gesendet werden.';
+            return;
+        }
+
+        if (chatEingabe.value.trim() === text) {
+            chatEingabe.value = '';
+        }
+
+        chatStatus.textContent = '';
+        await chatNachrichtenLaden();
+
+    } catch (error) {
+        if (aktuell === generation &&
+            ich === eigeneId &&
+            partner === chatPartner &&
+            !chatPanel.hidden) {
+            chatStatus.textContent = 'Fehler beim Nachrichtenversand.';
+        }
+    } finally {
+        chatSendevorgang = false;
+        chatSenden.disabled = false;
+    }
+});
+  let chatAktualisierungLaeuft = false;
+
+setInterval(async () => {
+    if (!eigeneId ||
+        !chatPartner ||
+        chatPanel.hidden ||
+        document.hidden ||
+        chatAktualisierungLaeuft ||
+        chatSendevorgang) return;
+
+    chatAktualisierungLaeuft = true;
+
+    try {
+        await chatNachrichtenLaden();
+    } finally {
+        chatAktualisierungLaeuft = false;
+    }
+}, 3000);
+  let chatUngelesenAbfrage = 0;
+
+async function chatUngelesenAktualisieren() {
+    if (!eigeneId || document.hidden) return;
+
+    const ich = eigeneId;
+    const aktuell = generation;
+    const abfrage = ++chatUngelesenAbfrage;
+
+    const knoepfe = document.querySelectorAll(
+        'button[data-chat-partner]'
+    );
+
+    for (const knopf of knoepfe) {
+        const { count, error } = await supabase
+            .from('chatnachrichten')
+            .select('id', { count: 'exact', head: true })
+            .eq('empfaenger', ich)
+            .eq('absender', knopf.dataset.chatPartner)
+            .is('gelesen_am', null);
+
+        if (aktuell !== generation ||
+            ich !== eigeneId ||
+            abfrage !== chatUngelesenAbfrage) return;
+
+        if (error || !knopf.isConnected) continue;
+
+        knopf.textContent = count > 0
+            ? '💬 Chat (' + count + ')'
+            : '💬 Chat';
+
+        knopf.style.background = count > 0
+            ? '#c62828'
+            : '';
+
+        knopf.style.color = count > 0
+            ? 'white'
+            : '';
+    }
+}
+
+setInterval(chatUngelesenAktualisieren, 5000);
+  let meldungsAbfrage = 0;
   async function benachrichtigungenLaden() {
   if (!eigeneId) return;
 const abfrage = ++meldungsAbfrage;
@@ -871,6 +1174,8 @@ ladevorgangLaeuft = false;
 onlineMitglieder.clear();
     mitglieder = [];
     eigeneId = null;
+    chatFensterSchliessen();
+chatUngelesenAbfrage++;
 freundschaften = [];
     zuprosten = [];
     liste.replaceChildren();
