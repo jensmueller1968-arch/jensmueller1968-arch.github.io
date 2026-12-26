@@ -50,6 +50,30 @@ a {
 #status {
   text-align: center;
 }
+.blockier-knopf {
+  color: #ffe08a;
+  background: #391b10;
+  border: 1px solid #e8c66a;
+  border-radius: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.blockier-knopf:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.mitglied .blockier-knopf {
+  display: block;
+  margin-top: 12px;
+}
+#chat-blockieren {
+  margin-left: 6px;
+  margin-top: 6px;
+}
+#chat-sperrhinweis {
+  color: #ffe08a;
+  margin: 8px 0;
+}
 </style>
 </head>
 <body>
@@ -113,6 +137,11 @@ a {
   <button id="chat-schliessen" type="button">
     ✖ Chat schließen
   </button>
+
+  <button id="chat-blockieren" class="blockier-knopf" type="button">
+    🚫 Mitglied blockieren
+  </button>
+  <p id="chat-sperrhinweis" role="status" hidden></p>
 
   <div id="chat-verlauf"
        role="log"
@@ -213,11 +242,14 @@ glocke.addEventListener('click', () => {
     'aria-expanded',
     String(!meldungsPanel.hidden)
   );
+  if (!meldungsPanel.hidden) benachrichtigungenLaden();
 });
 let mitglieder = [];
 let generation = 0;
 let eigeneId = null;
 let freundschaften = [];
+let eigeneBlockierungen = new Set();
+const blockierVorgaenge = new Set();
   let zuprosten = [];
   let onlineMitglieder = new Set();
 let onlineTimer = null;
@@ -314,10 +346,13 @@ if (teamrolle === 'betreiber' || teamrolle === 'ki_team') {
     box.append(name, ort, bier, datum);
     freundschaftAnzeigen(box, m);
     zuprostenAnzeigen(box, m);
-        liste.append(box);
+    blockierungAnzeigen(box, m);
+    liste.append(box);
   }
 
   countdownAktualisieren();
+  chatKnopfZaehlerAktualisieren();
+  chatBedienungAktualisieren();
 }
   function countdownAktualisieren() {
   const jetzt = Date.now();
@@ -363,6 +398,8 @@ if (istChatFreund) {
 
     box.appendChild(chatKnopf);
 }
+  if (eigeneBlockierungen.has(m.id)) return;
+
   const offen = zuprosten.find(e =>
     e.status === 'offen' &&
     ((e.absender === eigeneId && e.empfaenger === m.id) ||
@@ -501,6 +538,12 @@ box.append(countdown);
 }
 function freundschaftAnzeigen(box, m) {
   if (m.id === eigeneId) return;
+  if (eigeneBlockierungen.has(m.id)) {
+    const info = document.createElement('p');
+    info.textContent = '🚫 Von dir blockiert';
+    box.append(info);
+    return;
+  }
 
   const f = freundschaften.find(e =>
     (e.absender === eigeneId && e.empfaenger === m.id) ||
@@ -534,7 +577,7 @@ function freundschaftAnzeigen(box, m) {
 );
 
 if (error || data !== true) {
-  alert('Anfrage derzeit nicht möglich. Nach einer Ablehnung gilt eine Wartezeit von 24 Stunden.');
+  alert('Freundschaftsanfrage derzeit nicht möglich. Nach einer Ablehnung gilt eine Wartezeit von 24 Stunden.');
   button.disabled = false;
   return;
 }
@@ -609,6 +652,83 @@ if (error || data !== true) {
   box.append(button);
 }
 }
+function istBefreundet(mitgliedId) {
+  return freundschaften.some(f =>
+    f.status === 'angenommen' &&
+    ((f.absender === eigeneId && f.empfaenger === mitgliedId) ||
+     (f.empfaenger === eigeneId && f.absender === mitgliedId))
+  );
+}
+
+function blockierKnopfBeschriften(knopf, mitgliedId) {
+  knopf.textContent = eigeneBlockierungen.has(mitgliedId)
+    ? '🔓 Blockierung aufheben'
+    : '🚫 Mitglied blockieren';
+  knopf.disabled = blockierVorgaenge.has(mitgliedId);
+}
+
+function blockierungAnzeigen(box, m) {
+  if (m.id === eigeneId) return;
+  const knopf = document.createElement('button');
+  knopf.type = 'button';
+  knopf.className = 'blockier-knopf';
+  knopf.dataset.blockierPartner = m.id;
+  blockierKnopfBeschriften(knopf, m.id);
+  knopf.onclick = () => blockierungAendern(m.id, m.spitzname);
+  box.append(knopf);
+}
+
+function blockierKnoepfeAktualisieren() {
+  liste.querySelectorAll('button[data-blockier-partner]')
+    .forEach(knopf => blockierKnopfBeschriften(
+      knopf, knopf.dataset.blockierPartner
+    ));
+  chatBedienungAktualisieren();
+}
+
+async function blockierungAendern(zielId, name) {
+  if (!eigeneId || !zielId || zielId === eigeneId ||
+      blockierVorgaenge.has(zielId)) return;
+
+  const ich = eigeneId;
+  const sollBlockieren = !eigeneBlockierungen.has(zielId);
+  const frage = sollBlockieren
+    ? name + ' wirklich blockieren? Nachrichten, Freundschaftsanfragen und Zuprosten sind danach nicht möglich. Der bisherige Chatverlauf bleibt erhalten.'
+    : 'Blockierung von ' + name + ' wirklich aufheben?';
+  if (!confirm(frage)) return;
+
+  blockierVorgaenge.add(zielId);
+  blockierKnoepfeAktualisieren();
+
+  try {
+    const { data, error } = await supabase.rpc(
+      sollBlockieren ? 'mitglied_blockieren' : 'mitglied_entblockieren',
+      { zielmitglied: zielId }
+    );
+
+    if (eigeneId !== ich) return;
+    if (error || data !== true) {
+      alert('Blockierung konnte nicht geändert werden.');
+      return;
+    }
+
+    if (sollBlockieren) {
+      eigeneBlockierungen.add(zielId);
+    } else {
+      eigeneBlockierungen.delete(zielId);
+    }
+    anzeigen();
+    await laden();
+  } catch (error) {
+    if (eigeneId === ich) {
+      alert('Blockierung konnte nicht geändert werden.');
+    }
+  } finally {
+    blockierVorgaenge.delete(zielId);
+    if (eigeneId === ich) blockierKnoepfeAktualisieren();
+  }
+}
+
 let chatPartner = null;
 let chatAbfrage = 0;
 let chatSendevorgang = false;
@@ -620,6 +740,35 @@ const chatEingabe = document.getElementById('chat-eingabe');
 const chatSenden = document.getElementById('chat-senden');
 const chatStatus = document.getElementById('chat-status');
 const chatSchliessen = document.getElementById('chat-schliessen');
+const chatBlockieren = document.getElementById('chat-blockieren');
+const chatSperrhinweis = document.getElementById('chat-sperrhinweis');
+
+function chatBedienungAktualisieren() {
+  const blockiert = !!chatPartner && eigeneBlockierungen.has(chatPartner);
+  const befreundet = !!chatPartner && istBefreundet(chatPartner);
+  const blockierungLaeuft = !!chatPartner && blockierVorgaenge.has(chatPartner);
+  const erlaubt = !!eigeneId && !!chatPartner && befreundet &&
+    !blockiert && !blockierungLaeuft;
+
+  chatEingabe.disabled = !erlaubt;
+  chatSenden.disabled = !erlaubt || chatSendevorgang;
+  chatBlockieren.disabled = !chatPartner || blockierungLaeuft;
+  if (chatPartner) blockierKnopfBeschriften(chatBlockieren, chatPartner);
+
+  chatSperrhinweis.textContent = blockiert
+    ? 'Dieses Mitglied ist von dir blockiert. Du kannst den Chatverlauf weiterhin lesen.'
+    : (!befreundet && chatPartner
+      ? 'Du kannst nur mit Freunden neue Nachrichten austauschen.'
+      : '');
+  chatSperrhinweis.hidden = !chatSperrhinweis.textContent;
+}
+
+chatBlockieren.addEventListener('click', () => {
+  if (!chatPartner) return;
+  const name = mitglieder.find(m => m.id === chatPartner)?.spitzname || 'Dieses Mitglied';
+  blockierungAendern(chatPartner, name);
+});
+
   function chatFensterSchliessen() {
     chatPartner = null;
     chatAbfrage++;
@@ -628,6 +777,7 @@ const chatSchliessen = document.getElementById('chat-schliessen');
     chatEingabe.value = '';
     chatStatus.textContent = '';
     chatTitel.textContent = '💬 Privater Chat';
+    chatBedienungAktualisieren();
 }
 
 function chatOeffnen(mitgliedId, spitzname) {
@@ -638,6 +788,7 @@ function chatOeffnen(mitgliedId, spitzname) {
     chatPartner = mitgliedId;
     chatTitel.textContent = '💬 Chat mit ' + spitzname;
     chatPanel.hidden = false;
+    chatBedienungAktualisieren();
 
     chatPanel.scrollIntoView({
         behavior: 'smooth',
@@ -722,6 +873,11 @@ chatSchliessen.addEventListener(
             { gespraechspartner: partner }
         );
 
+        if (!leseFehler && aktuell === generation && ich === eigeneId) {
+            // Der gemeinsame Zähler wird aus der Datenbank aktualisiert.
+            benachrichtigungenLaden();
+        }
+
         if (leseFehler &&
             aktuell === generation &&
             ich === eigeneId &&
@@ -734,7 +890,9 @@ chatSchliessen.addEventListener(
     }
 }
  chatSenden.addEventListener('click', async () => {
-    if (!eigeneId || !chatPartner || chatSendevorgang) return;
+    if (!eigeneId || !chatPartner || chatSendevorgang ||
+        !istBefreundet(chatPartner) || eigeneBlockierungen.has(chatPartner) ||
+        blockierVorgaenge.has(chatPartner)) return;
 
     const text = chatEingabe.value.trim();
 
@@ -766,7 +924,9 @@ chatSchliessen.addEventListener(
             chatPanel.hidden) return;
 
         if (error) {
-            chatStatus.textContent = 'Nachricht konnte nicht gesendet werden.';
+            chatStatus.textContent = error.message === 'Nachricht nicht moeglich'
+                ? 'Nachricht derzeit nicht möglich.'
+                : 'Nachricht konnte nicht gesendet werden.';
             return;
         }
 
@@ -786,7 +946,7 @@ chatSchliessen.addEventListener(
         }
     } finally {
         chatSendevorgang = false;
-        chatSenden.disabled = false;
+        chatBedienungAktualisieren();
     }
 });
   let chatAktualisierungLaeuft = false;
@@ -807,95 +967,114 @@ setInterval(async () => {
         chatAktualisierungLaeuft = false;
     }
 }, 3000);
-  let chatUngelesenAbfrage = 0;
+// Chatbuttons und Glocke verwenden dieselben ungelesenen Nachrichten.
+// Es werden nur Absender, Zeit und ID geladen, keine Nachrichtentexte.
+let ungeleseneChats = new Map();
+let sonstigeMeldungen = [];
+let sonstigeAnzahl = 0;
+let meldungsAbfrage = 0;
+let meldungsIntervallLaeuft = false;
+let meldungsSignatur = '';
 
-async function chatUngelesenAktualisieren() {
-    if (!eigeneId || document.hidden) return;
-
-    const ich = eigeneId;
-    const aktuell = generation;
-    const abfrage = ++chatUngelesenAbfrage;
-
-    const knoepfe = document.querySelectorAll(
-        'button[data-chat-partner]'
-    );
-
-    for (const knopf of knoepfe) {
-        const { count, error } = await supabase
-            .from('chatnachrichten')
-            .select('id', { count: 'exact', head: true })
-            .eq('empfaenger', ich)
-            .eq('absender', knopf.dataset.chatPartner)
-            .is('gelesen_am', null);
-
-        if (aktuell !== generation ||
-            ich !== eigeneId ||
-            abfrage !== chatUngelesenAbfrage) return;
-
-        if (error || !knopf.isConnected) continue;
-
-        knopf.textContent = count > 0
-            ? '💬 Chat (' + count + ')'
-            : '💬 Chat';
-
-        knopf.style.background = count > 0
-            ? '#c62828'
-            : '';
-
-        knopf.style.color = count > 0
-            ? 'white'
-            : '';
-    }
+function chatKnopfZaehlerAktualisieren() {
+  document.querySelectorAll('button[data-chat-partner]').forEach(knopf => {
+    const count = ungeleseneChats.get(knopf.dataset.chatPartner)?.anzahl || 0;
+    knopf.textContent = count > 0 ? '💬 Chat (' + count + ')' : '💬 Chat';
+    knopf.style.background = count > 0 ? '#c62828' : '';
+    knopf.style.color = count > 0 ? 'white' : '';
+  });
 }
 
-setInterval(chatUngelesenAktualisieren, 5000);
-  let meldungsAbfrage = 0;
-  async function benachrichtigungenLaden() {
-  if (!eigeneId) return;
-const abfrage = ++meldungsAbfrage;
-  const aktuell = generation;
-  const mitgliedId = eigeneId;
+async function ungeleseneChatsLaden(ich, aktuell, abfrage) {
+  const ergebnis = new Map();
+  let letzteId = null;
 
-  const { data, error, count } = await supabase
-    .from('benachrichtigungen')
-    .select(
-      'id, absender, art, bezug_id, erstellt_am, gelesen_am',
-      { count: 'exact' }
-    )
-    .eq('empfaenger', mitgliedId)
-    .is('gelesen_am', null)
-    .order('erstellt_am', { ascending: false })
-    .limit(50);
+  // Cursor-Paginierung: auch bei mehr als 1000 ungelesenen Nachrichten
+  // werden alle berücksichtigt, unabhängig vom API-Seitenlimit.
+  while (true) {
+    let abfrageBuilder = supabase
+      .from('chatnachrichten')
+      .select('id,absender,erstellt_am')
+      .eq('empfaenger', ich)
+      .is('gelesen_am', null)
+      .order('id', { ascending: false })
+      .limit(500);
 
-  if (
-  aktuell !== generation ||
-  eigeneId !== mitgliedId ||
-  abfrage !== meldungsAbfrage
-) return;
+    if (letzteId !== null) abfrageBuilder = abfrageBuilder.lt('id', letzteId);
+    const { data, error } = await abfrageBuilder;
 
-  if (error) {
-    console.warn('Benachrichtigungen:', error);
-    meldungsListe.textContent =
-      'Benachrichtigungen konnten nicht geladen werden.';
-    return;
+    if (aktuell !== generation || ich !== eigeneId ||
+        abfrage !== meldungsAbfrage) return null;
+    if (error) throw error;
+    if (!data || !data.length) return ergebnis;
+
+    for (const n of data) {
+      const gruppe = ergebnis.get(n.absender);
+      if (gruppe) {
+        gruppe.anzahl++;
+      } else {
+        ergebnis.set(n.absender, {
+          anzahl: 1,
+          erstellt_am: n.erstellt_am
+        });
+      }
+    }
+
+    letzteId = data[data.length - 1].id;
   }
+}
 
-  meldungsAnzahl.textContent = count > 99 ? '99+' : String(count || 0);
+function meldungsButton(beschriftung) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = beschriftung;
+  button.style.cssText =
+    'display:block;margin-top:10px;padding:8px 14px;' +
+    'background:#ffe08a;color:#391b10;' +
+    'border:0;border-radius:8px;cursor:pointer;';
+  return button;
+}
+
+function benachrichtigungenAnzeigen(fehler = []) {
+  const chatAnzahl = [...ungeleseneChats.values()]
+    .reduce((summe, gruppe) => summe + gruppe.anzahl, 0);
+  const count = sonstigeAnzahl + chatAnzahl;
+  meldungsAnzahl.textContent = count > 99 ? '99+' : String(count);
   meldungsAnzahl.hidden = !count;
+  glocke.setAttribute('aria-label', count
+    ? 'Benachrichtigungen: ' + count + ' ungelesen'
+    : 'Benachrichtigungen');
 
+  chatKnopfZaehlerAktualisieren();
+
+  const eintraege = [
+    ...sonstigeMeldungen.map(m => ({ ...m, typ: 'sonstig' })),
+    ...[...ungeleseneChats].map(([absender, gruppe]) => ({
+      absender, ...gruppe, typ: 'chat'
+    }))
+  ].map(eintrag => ({
+    ...eintrag,
+    name: mitglieder.find(m => m.id === eintrag.absender)?.spitzname || 'Ein Mitglied'
+  })).sort((a, b) => new Date(b.erstellt_am) - new Date(a.erstellt_am));
+
+  const signatur = JSON.stringify([eintraege, sonstigeAnzahl, fehler]);
+  if (signatur === meldungsSignatur) return;
+  meldungsSignatur = signatur;
   meldungsListe.replaceChildren();
 
-  if (!data.length) {
-    meldungsListe.textContent =
-      'Keine ungelesenen Benachrichtigungen vorhanden.';
+  for (const meldung of fehler) {
+    const info = document.createElement('p');
+    info.textContent = meldung;
+    meldungsListe.append(info);
+  }
+
+  if (!eintraege.length && !fehler.length) {
+    meldungsListe.textContent = 'Keine ungelesenen Benachrichtigungen vorhanden.';
     return;
   }
 
-  for (const meldung of data) {
-    const name = mitglieder.find(
-      m => m.id === meldung.absender
-    )?.spitzname || 'Ein Mitglied';
-
+  for (const meldung of eintraege) {
+    const name = meldung.name;
     const texte = {
       bier_einladung:
         '🍺 ' + name + ' möchte dir zuprosten!',
@@ -912,48 +1091,106 @@ const abfrage = ++meldungsAbfrage;
     };
 
     const box = document.createElement('div');
-    box.style.cssText =
-      'border-bottom:1px solid #90611e;padding:12px 0;';
+    box.style.cssText = 'border-bottom:1px solid #90611e;padding:12px 0;';
 
     const text = document.createElement('div');
-    text.textContent =
-      texte[meldung.art] || 'Neue Benachrichtigung';
+    text.textContent = meldung.typ === 'chat'
+      ? '💬 ' + meldung.anzahl + (meldung.anzahl === 1
+        ? ' neue Nachricht von ' : ' neue Nachrichten von ') + name
+      : texte[meldung.art] || 'Neue Benachrichtigung';
 
     const datum = document.createElement('small');
     datum.style.color = '#e8c66a';
-    datum.textContent = new Date(meldung.erstellt_am)
-      .toLocaleString('de-DE');
+    datum.textContent = new Date(meldung.erstellt_am).toLocaleString('de-DE');
 
-    const gelesenButton = document.createElement('button');
-gelesenButton.type = 'button';
-gelesenButton.textContent = '✓ Gelesen';
+    if (meldung.typ === 'chat') {
+      const chatButton = meldungsButton('💬 Chat öffnen');
+      chatButton.onclick = () => {
+        meldungsPanel.hidden = true;
+        glocke.setAttribute('aria-expanded', 'false');
+        chatOeffnen(meldung.absender, name);
+      };
+      box.append(text, datum, chatButton);
+    } else {
+      const gelesenButton = meldungsButton('✓ Gelesen');
+      gelesenButton.onclick = async () => {
+        gelesenButton.disabled = true;
+        const { data, error } = await supabase.rpc(
+          'benachrichtigung_gelesen',
+          { nachricht_id: meldung.id }
+        );
 
-gelesenButton.style.cssText =
-  'display:block;margin-top:10px;padding:8px 14px;' +
-  'background:#ffe08a;color:#391b10;' +
-  'border:0;border-radius:8px;cursor:pointer;';
+        if (error || data !== true) {
+          alert('Benachrichtigung konnte nicht als gelesen markiert werden.');
+          gelesenButton.disabled = false;
+          return;
+        }
 
-gelesenButton.onclick = async () => {
-  gelesenButton.disabled = true;
-
-  const { data, error } = await supabase.rpc(
-    'benachrichtigung_gelesen',
-    { nachricht_id: meldung.id }
-  );
-
-  if (error || data !== true) {
-    alert('Benachrichtigung konnte nicht als gelesen markiert werden.');
-    gelesenButton.disabled = false;
-    return;
-  }
-
-  await benachrichtigungenLaden();
-};
-
-box.append(text, datum, gelesenButton);
+        await benachrichtigungenLaden();
+      };
+      box.append(text, datum, gelesenButton);
+    }
     meldungsListe.append(box);
   }
+  if (sonstigeAnzahl > sonstigeMeldungen.length) {
+    const info = document.createElement('p');
+    info.textContent = 'Weitere ältere Benachrichtigungen werden nach dem Lesen angezeigt.';
+    meldungsListe.append(info);
+  }
 }
+
+async function benachrichtigungenLaden() {
+  if (!eigeneId || ladevorgangLaeuft) return;
+  const abfrage = ++meldungsAbfrage;
+  const aktuell = generation;
+  const ich = eigeneId;
+
+  const [meldungen, chats] = await Promise.allSettled([
+    supabase
+      .from('benachrichtigungen')
+      .select('id, absender, art, bezug_id, erstellt_am, gelesen_am', { count: 'exact' })
+      .eq('empfaenger', ich)
+      .is('gelesen_am', null)
+      .order('erstellt_am', { ascending: false })
+      .limit(50),
+    ungeleseneChatsLaden(ich, aktuell, abfrage)
+  ]);
+
+  if (aktuell !== generation || eigeneId !== ich ||
+      abfrage !== meldungsAbfrage) return;
+
+  const fehler = [];
+  if (meldungen.status === 'fulfilled' && !meldungen.value.error) {
+    sonstigeMeldungen = meldungen.value.data || [];
+    sonstigeAnzahl = meldungen.value.count ?? sonstigeMeldungen.length;
+  } else {
+    fehler.push('Benachrichtigungen konnten nicht aktualisiert werden.');
+    console.warn('Benachrichtigungen:', meldungen);
+  }
+  if (chats.status === 'fulfilled' && chats.value) {
+    ungeleseneChats = chats.value;
+  } else {
+    fehler.push('Ungelesene Chatnachrichten konnten nicht aktualisiert werden.');
+    console.warn('Chat-Zähler:', chats);
+  }
+
+  benachrichtigungenAnzeigen(fehler);
+}
+
+setInterval(async () => {
+  if (!eigeneId || document.hidden || ladevorgangLaeuft ||
+      meldungsIntervallLaeuft) return;
+  meldungsIntervallLaeuft = true;
+  try {
+    await benachrichtigungenLaden();
+  } finally {
+    meldungsIntervallLaeuft = false;
+  }
+}, 5000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && eigeneId) benachrichtigungenLaden();
+});
   async function onlineAktualisieren() {
   if (!eigeneId) return;
 
@@ -1007,7 +1244,7 @@ punkt.setAttribute('aria-label', punkt.title);
   const mitgliedId = eigeneId;
 
   try {
-    const [freunde, einladungen, konto] =
+    const [freunde, einladungen, konto, blockierungen] =
       await Promise.all([
         supabase
           .from('freundschaften')
@@ -1023,16 +1260,24 @@ punkt.setAttribute('aria-label', punkt.title);
           .from('bierkonten')
           .select('freibier, kaufbier')
           .eq('mitglied_id', mitgliedId)
-          .maybeSingle()
+          .maybeSingle(),
+
+        supabase
+          .from('blockierungen')
+          .select('blockiert_id')
+          .eq('mitglied_id', mitgliedId)
       ]);
 
     if (aktuell !== generation) return;
 
     if (freunde.error || einladungen.error ||
-        konto.error) return;
+        konto.error || blockierungen.error) return;
 
     const neueFreunde = freunde.data || [];
     const neueEinladungen = einladungen.data || [];
+    const neueBlockierungen = new Set(
+      (blockierungen.data || []).map(b => b.blockiert_id)
+    );
 
     const sortieren = daten =>
       [...daten].sort((a, b) => a.id - b.id);
@@ -1041,10 +1286,13 @@ punkt.setAttribute('aria-label', punkt.title);
       JSON.stringify(sortieren(neueFreunde)) !==
       JSON.stringify(sortieren(freundschaften)) ||
       JSON.stringify(sortieren(neueEinladungen)) !==
-      JSON.stringify(sortieren(zuprosten));
+      JSON.stringify(sortieren(zuprosten)) ||
+      JSON.stringify([...neueBlockierungen].sort()) !==
+      JSON.stringify([...eigeneBlockierungen].sort());
 
     freundschaften = neueFreunde;
     zuprosten = neueEinladungen;
+    eigeneBlockierungen = neueBlockierungen;
 
     if (konto.data) {
     document.getElementById('freibier-anzeige')
@@ -1055,7 +1303,6 @@ punkt.setAttribute('aria-label', punkt.title);
 }
 
     if (geaendert) anzeigen();
-await benachrichtigungenLaden();
   } catch (fehler) {
     console.warn('Aktualisierung fehlgeschlagen', fehler);
   } finally {
@@ -1133,7 +1380,17 @@ freundschaften = freundDaten || [];
 if (aktuell !== generation) return;
 if (prostFehler) throw prostFehler;
 
+const { data: blockierDaten, error: blockierFehler } =
+  await supabase
+    .from('blockierungen')
+    .select('blockiert_id')
+    .eq('mitglied_id', auth.user.id);
+
+if (aktuell !== generation) return;
+if (blockierFehler) throw blockierFehler;
+
 zuprosten = prostDaten || [];
+eigeneBlockierungen = new Set((blockierDaten || []).map(b => b.blockiert_id));
     mitglieder = data || [];
     const eigenesProfil = mitglieder.find(m => m.id === eigeneId);
 
@@ -1141,8 +1398,9 @@ document.getElementById('angemeldet-als').textContent =
   '👤 Angemeldet als: ' +
   (eigenesProfil?.spitzname || 'Profil noch nicht erstellt');
     bereich.hidden = false;
-    benachrichtigungenLaden();
+    ladevorgangLaeuft = false;
     anzeigen();
+    benachrichtigungenLaden();
     clearInterval(onlineTimer);
 onlineAktualisieren();
 onlineTimer = setInterval(onlineAktualisieren, 30000);
@@ -1175,7 +1433,13 @@ onlineMitglieder.clear();
     mitglieder = [];
     eigeneId = null;
     chatFensterSchliessen();
-chatUngelesenAbfrage++;
+meldungsAbfrage++;
+ungeleseneChats.clear();
+sonstigeMeldungen = [];
+sonstigeAnzahl = 0;
+meldungsSignatur = '';
+eigeneBlockierungen.clear();
+blockierVorgaenge.clear();
 freundschaften = [];
     zuprosten = [];
     liste.replaceChildren();
@@ -1185,6 +1449,7 @@ meldungsAnzahl.hidden = true;
 meldungsAnzahl.textContent = '0';
 meldungsListe.replaceChildren();
 glocke.setAttribute('aria-expanded', 'false');
+glocke.setAttribute('aria-label', 'Benachrichtigungen');
     bereich.hidden = true;
     document.getElementById('bierguthaben').hidden = true;
     document.getElementById('betreiberbereich').hidden = true;
