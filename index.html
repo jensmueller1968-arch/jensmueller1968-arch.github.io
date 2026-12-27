@@ -363,7 +363,7 @@ async function loadEntries() {
             return loadEntries();
         }
 
-        count.textContent = total + ' freigegebene Grüße gefunden';
+        count.textContent = total + ' freigegebene Einträge gefunden';
         pageInfo.textContent = 'Seite ' + page + ' von ' + pages;
 
         prev.disabled = page <= 1;
@@ -372,7 +372,7 @@ async function loadEntries() {
         entries.replaceChildren();
 
         if (!data.length) {
-            entries.textContent = 'Keine passenden Grüße gefunden.';
+            entries.textContent = 'Keine passenden Einträge gefunden.';
             return;
         }
 
@@ -381,7 +381,9 @@ async function loadEntries() {
             box.className = 'sample';
 
             const name = document.createElement('strong');
-            name.textContent = item.name || 'Bierfreund';
+            const nurFoto = item.name === null && item.message === null &&
+                item.wohnort === null && item.lieblingsbier === null && !!item.foto_oeffentlich;
+            name.textContent = nurFoto ? '📷 Foto ohne Gruß' : (item.name || 'Bierfreund');
 
             const details = document.createElement('p');
             details.className = 'note';
@@ -410,7 +412,8 @@ async function loadEntries() {
             const message = document.createElement('p');
             message.textContent = item.message || '';
 
-            box.append(name, details, message);
+            box.append(name, details);
+            if (item.message) box.append(message);
 
 if (item.foto_oeffentlich &&
     /^[a-f0-9-]{36}\.jpg$/i.test(item.foto_oeffentlich)) {
