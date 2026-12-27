@@ -74,6 +74,35 @@ a {
   color: #ffe08a;
   margin: 8px 0;
 }
+.benachrichtigungsleiste {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+#ton-schalter {
+  color: #ffe08a;
+  background: #391b10;
+  border: 1px solid #e8c66a;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+#ton-schalter[aria-pressed="true"] {
+  background: #ffe08a;
+  color: #391b10;
+}
+#ton-schalter:focus-visible {
+  outline: 2px solid #fff5d8;
+  outline-offset: 3px;
+}
+#ton-schalter:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 </style>
 </head>
 <body>
@@ -82,7 +111,13 @@ a {
 <h2>Unsere Stammtischrunde</h2>
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
 <section id="mitgliederbereich" hidden>
-  <div style="text-align:right;margin-bottom:15px;">
+  <div class="benachrichtigungsleiste">
+  <button id="ton-schalter"
+          type="button"
+          aria-pressed="false"
+          title="Glockenton für neue Chatnachrichten und Benachrichtigungen">
+    🔇 Ton einschalten
+  </button>
   <button id="benachrichtigung-glocke"
           type="button"
           aria-label="Benachrichtigungen"
@@ -256,6 +291,240 @@ let onlineTimer = null;
   let aktualisierungsTimer = null;
 let aktualisierungLaeuft = false;
 let ladevorgangLaeuft = false;
+
+// Akustische Benachrichtigung: eine kurze, synthetische Kneipenglocke.
+// Die Einstellungen werden nur im jeweiligen Browser gespeichert.
+const tonSchalter = document.getElementById('ton-schalter');
+const tonSpeicher = 'gerstengruss-benachrichtigungston';
+const AudioKontext = window.AudioContext || window.webkitAudioContext;
+let tonErwuenscht = false;
+let tonKontext = null;
+let tonFreigabeLaeuft = null;
+let tonKonto = null;
+let tonAenderung = 0;
+let tonPruefungLaeuft = false;
+let tonLetzteIds = [null, null];
+
+try {
+  tonErwuenscht = localStorage.getItem(tonSpeicher) === 'an';
+} catch {
+  // Auch ohne Browser-Speicher kann der Ton eingeschaltet werden.
+}
+
+function tonSchalterAktualisieren() {
+  const aktiv = tonErwuenscht && tonKontext?.state === 'running';
+  tonSchalter.setAttribute('aria-pressed', String(!!aktiv));
+  tonSchalter.disabled = !AudioKontext;
+  tonSchalter.textContent = !AudioKontext
+    ? '🔇 Ton nicht verfügbar'
+    : !tonErwuenscht
+      ? '🔇 Ton einschalten'
+      : aktiv
+        ? '🔊 Ton ausschalten'
+        : '🔊 Ton aktivieren';
+  tonSchalter.title = !AudioKontext
+    ? 'Dieser Browser unterstützt den Glockenton nicht.'
+    : tonErwuenscht && !aktiv
+      ? 'Bitte antippen, um den Ton für diese Seite freizugeben.'
+      : 'Glockenton für neue Chatnachrichten und Benachrichtigungen';
+}
+
+function tonSpeichern() {
+  try {
+    localStorage.setItem(tonSpeicher, tonErwuenscht ? 'an' : 'aus');
+  } catch {
+    // Die aktuelle Einstellung bleibt bis zum Seitenwechsel erhalten.
+  }
+}
+
+function tonStandZuruecksetzen() {
+  tonAenderung++;
+  tonKonto = null;
+  tonLetzteIds = [null, null];
+}
+
+function glockenTonSpielen() {
+  if (!tonErwuenscht || !tonKontext ||
+      tonKontext.state !== 'running') return;
+
+  try {
+    const kontext = tonKontext;
+    const start = kontext.currentTime + 0.02;
+
+    // Zwei kurze Anschläge mit metallischen, unharmonischen Obertönen.
+    for (const anschlag of [0, 0.24]) {
+      for (const [frequenz, lautstaerke, abklingen] of [
+        [660, 0.10, 0.75],
+        [1132, 0.055, 0.52],
+        [1703, 0.032, 0.35],
+        [2371, 0.018, 0.22],
+        [3167, 0.009, 0.14]
+      ]) {
+        const zeit = start + anschlag;
+        const oszillator = kontext.createOscillator();
+        const huellkurve = kontext.createGain();
+        oszillator.type = 'sine';
+        oszillator.frequency.value = frequenz;
+        huellkurve.gain.setValueAtTime(0.0001, zeit);
+        huellkurve.gain.exponentialRampToValueAtTime(
+          lautstaerke, zeit + 0.009
+        );
+        huellkurve.gain.exponentialRampToValueAtTime(
+          0.0001, zeit + abklingen
+        );
+        oszillator.connect(huellkurve);
+        huellkurve.connect(kontext.destination);
+        oszillator.onended = () => {
+          oszillator.disconnect();
+          huellkurve.disconnect();
+        };
+        oszillator.start(zeit);
+        oszillator.stop(zeit + abklingen + 0.02);
+      }
+    }
+  } catch (fehler) {
+    console.warn('Glockenton konnte nicht abgespielt werden:', fehler);
+  }
+}
+
+// Browser lassen Audio oft erst nach einem Klick oder Tippen zu.
+async function tonFreigeben(testton = false) {
+  if (!AudioKontext || !tonErwuenscht) return false;
+  if (tonFreigabeLaeuft) return tonFreigabeLaeuft;
+  const stand = tonAenderung;
+  try {
+    if (!tonKontext || tonKontext.state === 'closed') {
+      tonKontext = new AudioKontext();
+      tonKontext.onstatechange = tonSchalterAktualisieren;
+    }
+
+    // resume() muss im direkten Nutzerereignis gestartet werden.
+    const freigabe = tonKontext.state === 'running'
+      ? Promise.resolve()
+      : tonKontext.resume();
+    const vorgang = Promise.resolve(freigabe).then(() => {
+      if (stand !== tonAenderung || !tonErwuenscht) return false;
+      const aktiv = tonKontext.state === 'running';
+      tonSchalterAktualisieren();
+      if (aktiv && testton) glockenTonSpielen();
+      return aktiv;
+    }).catch(fehler => {
+      console.warn('Ton konnte nicht aktiviert werden:', fehler);
+      return false;
+    });
+    tonFreigabeLaeuft = vorgang;
+    return await vorgang;
+  } catch (fehler) {
+    console.warn('Ton ist nicht verfuegbar:', fehler);
+    return false;
+  } finally {
+    tonFreigabeLaeuft = null;
+    tonSchalterAktualisieren();
+    if (tonErwuenscht) tonNeueEreignissePruefen();
+  }
+}
+
+tonSchalter.addEventListener('click', () => {
+  if (!AudioKontext || !eigeneId) return;
+
+  if (tonErwuenscht && tonKontext?.state === 'running') {
+    tonErwuenscht = false;
+    tonSpeichern();
+    tonStandZuruecksetzen();
+    tonSchalterAktualisieren();
+    return;
+  }
+
+  if (!tonErwuenscht) {
+    tonErwuenscht = true;
+    tonSpeichern();
+    tonStandZuruecksetzen();
+  }
+  tonSchalterAktualisieren();
+  tonFreigeben(true);
+});
+
+// Nach einer Aktualisierung kann ein beliebiger bewusster Klick den
+// vorher aktivierten Ton wieder freigeben. Der Tonschalter selbst
+// behandelt seine eigene Aktivierung, um ein Doppel-Umschalten zu vermeiden.
+function tonBeiInteraktion(ereignis) {
+  if (!eigeneId || !tonErwuenscht ||
+      tonKontext?.state === 'running' ||
+      ereignis.target?.closest?.('#ton-schalter')) return;
+  tonFreigeben(false);
+}
+document.addEventListener('pointerdown', tonBeiInteraktion, { passive: true });
+document.addEventListener('keydown', tonBeiInteraktion);
+tonSchalterAktualisieren();
+
+// Wir prüfen die neueste empfangene ID auch dann, wenn die Nachricht
+// inzwischen gelesen wurde: Im offenen Chat soll der Ton nicht fehlen.
+// Keine Nachrichtentexte und keine fremden Nachrichten werden geladen.
+async function tonNeueEreignissePruefen() {
+  if (!tonErwuenscht || !AudioKontext || !eigeneId ||
+      ladevorgangLaeuft || tonPruefungLaeuft ||
+      tonKontext?.state !== 'running') return;
+
+  if (tonKonto !== eigeneId) {
+    tonKonto = eigeneId;
+    tonLetzteIds = [null, null];
+  }
+  const ich = eigeneId;
+  const stand = tonAenderung;
+  tonPruefungLaeuft = true;
+
+  try {
+    const antworten = await Promise.allSettled(
+      ['chatnachrichten', 'benachrichtigungen'].map(tabelle =>
+        supabase.from(tabelle)
+          .select('id')
+          .eq('empfaenger', ich)
+          .order('id', { ascending: false })
+          .limit(1)
+      )
+    );
+
+    if (!tonErwuenscht || stand !== tonAenderung ||
+        ich !== eigeneId || ich !== tonKonto) return;
+
+    let etwasNeu = false;
+    antworten.forEach((antwort, index) => {
+      if (antwort.status !== 'fulfilled' || antwort.value.error) return;
+      let id;
+      try {
+        id = BigInt(antwort.value.data?.[0]?.id ?? 0);
+      } catch {
+        return;
+      }
+      const vorher = tonLetzteIds[index];
+      if (vorher === null) {
+        // Beim ersten erfolgreichen Laden klingeln alte Meldungen nicht.
+        tonLetzteIds[index] = id;
+      } else if (id > vorher) {
+        tonLetzteIds[index] = id;
+        etwasNeu = true;
+      }
+    });
+
+    // Mehrere Meldungen innerhalb einer Abfrage ergeben nur ein Läuten.
+    if (etwasNeu) glockenTonSpielen();
+  } catch (fehler) {
+    console.warn('Glockenton-Abfrage fehlgeschlagen:', fehler);
+  } finally {
+    tonPruefungLaeuft = false;
+  }
+}
+
+// Unabhängig vom ungelesenen Zähler, aber nur bei eingeschaltetem Ton.
+// Hintergrund-Tabs oder Smartphones können diese Abfrage verzögern.
+setInterval(tonNeueEreignissePruefen, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    tonSchalterAktualisieren();
+    tonNeueEreignissePruefen();
+  }
+});
+
 function anzeigen() {
   const suchwort = suche.value.trim().toLowerCase();
 
@@ -1432,6 +1701,7 @@ ladevorgangLaeuft = false;
 onlineMitglieder.clear();
     mitglieder = [];
     eigeneId = null;
+    tonStandZuruecksetzen();
     chatFensterSchliessen();
 meldungsAbfrage++;
 ungeleseneChats.clear();
