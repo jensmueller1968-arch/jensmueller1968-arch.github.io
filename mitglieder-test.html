@@ -103,6 +103,63 @@ a {
   opacity: 0.6;
   cursor: default;
 }
+/* Auf breiten Bildschirmen sitzt die Navigation im rechten Seitenrand. */
+.feste-navigation {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
+  margin: 0;
+  z-index: 100;
+  text-align: right;
+}
+.feste-navigation .wechsel-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #e8c66a;
+  border-radius: 12px;
+  background: #ffe08a;
+  color: #391b10;
+  font: 700 15px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 12px #0005;
+}
+.feste-navigation .wechsel-knopf:focus-visible {
+  outline: 2px solid #fff5d8;
+  outline-offset: 3px;
+}
+.feste-navigation .wechsel-knopf:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+/* Bei wenig Seitenplatz reserviert eine schmale feste Leiste ihre eigene Höhe. */
+@media (max-width: 1179px) {
+  body { padding-top: calc(60px + env(safe-area-inset-top, 0px)); }
+  .feste-navigation {
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    box-sizing: border-box;
+    padding: calc(7px + env(safe-area-inset-top, 0px))
+             max(14px, env(safe-area-inset-right, 0px))
+             7px max(14px, env(safe-area-inset-left, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: #391b10;
+    border-bottom: 1px solid #90611e;
+  }
+}
+@media (max-width: 1179px) {
+  #chat-panel { scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px)); }
+}
 </style>
 </head>
 <body>
@@ -111,11 +168,8 @@ a {
 <h2>Unsere Stammtischrunde</h2>
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
 <section id="mitgliederbereich" hidden>
-  <nav aria-label="Gästebuch" style="text-align:center;margin:0 0 15px;">
-    <a href="index.html#gaestebuch-live"
-       style="display:inline-block;background:#ffe08a;color:#391b10;
-              text-decoration:none;font-weight:bold;padding:10px 18px;
-              border-radius:10px;">
+  <nav class="feste-navigation" aria-label="Gästebuch">
+    <a href="index.html#gaestebuch-live" class="wechsel-knopf">
       📖 Zum Gästebuch
     </a>
   </nav>

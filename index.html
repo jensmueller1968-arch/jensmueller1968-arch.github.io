@@ -7,10 +7,93 @@
 <title>Gib einen aus! 🍺</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff5d8;background:#1d1209}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#64400e 0,#24160a 55%,#160f0b 100%);min-height:100vh}.wrap{max-width:760px;margin:auto;padding:32px 18px 70px;text-align:center}h1{font-size:clamp(2.5rem,9vw,5rem);margin:10px 0;color:#ffc83e;text-shadow:3px 4px #6a260a;line-height:1.06}h2{color:#ffd16b}p{line-height:1.55}.subtitle{font-size:clamp(1.35rem,5vw,2.2rem);font-weight:800;margin:15px 0}.beer{font-size:clamp(110px,32vw,220px);filter:drop-shadow(0 12px 20px #0009);margin:12px 0;line-height:1.2;animation:cheers 3s ease-in-out infinite}@keyframes cheers{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}.panel{background:#392613;border:2px solid #90611e;border-radius:22px;padding:23px 18px;margin:24px 0;box-shadow:0 12px 30px #0004}.gold{color:#ffcf4b}.button{display:inline-block;background:#ffcb37;color:#261704;padding:15px 24px;border-radius:14px;font-weight:900;text-decoration:none;border:0;font-size:1.1rem;cursor:pointer}.button:disabled{opacity:.7;cursor:not-allowed}.note{font-size:.93rem;color:#e7d2ac}.sample{background:#4a311b;padding:15px;border-radius:14px;text-align:left;margin:12px 0;overflow-wrap:anywhere}.sample strong{color:#ffcf4b}footer{color:#c5af8c;font-size:.85rem;margin-top:36px}.guest-form{display:grid;gap:12px;text-align:left}.guest-form input,.guest-form textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #90611e;font:inherit;background:#fff9ec;color:#211407}.guest-form label{font-weight:700}
-.stammtisch-navigation{margin:18px 0}
-.stammtisch-navigation .button{width:100%;max-width:340px}
-#stammtisch-hinweis{margin:12px auto 0;padding:12px;border:1px solid #90611e;border-radius:12px;background:#302010;text-align:center;max-width:450px}
-#stammtisch-hinweis a{color:#ffd16b;font-weight:700}
+/* Auf breiten Bildschirmen sitzt die Navigation im rechten Seitenrand. */
+.feste-navigation {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
+  margin: 0;
+  z-index: 100;
+  text-align: right;
+}
+.feste-navigation .wechsel-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #e8c66a;
+  border-radius: 12px;
+  background: #ffe08a;
+  color: #391b10;
+  font: 700 15px Arial, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 12px #0005;
+}
+.feste-navigation .wechsel-knopf:focus-visible {
+  outline: 2px solid #fff5d8;
+  outline-offset: 3px;
+}
+.feste-navigation .wechsel-knopf:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+/* Bei wenig Seitenplatz reserviert eine schmale feste Leiste ihre eigene Höhe. */
+@media (max-width: 1179px) {
+  body { padding-top: calc(60px + env(safe-area-inset-top, 0px)); }
+  .feste-navigation {
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    box-sizing: border-box;
+    padding: calc(7px + env(safe-area-inset-top, 0px))
+             max(14px, env(safe-area-inset-right, 0px))
+             7px max(14px, env(safe-area-inset-left, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: #391b10;
+    border-bottom: 1px solid #90611e;
+  }
+}
+
+#stammtisch-hinweis {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #e8c66a;
+  border-radius: 12px;
+  background: #302010;
+  color: #fff5d8;
+  text-align: center;
+  box-shadow: 0 6px 24px #0008;
+}
+#stammtisch-hinweis p { margin: 0 0 10px; }
+#stammtisch-hinweis a { color: #ffd16b; font-weight: 700; }
+#stammtisch-hinweis-schliessen {
+  display: block;
+  margin: 10px auto 0;
+  background: transparent;
+  color: #fff5d8;
+  border: 1px solid #90611e;
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+@media (max-width: 1179px) {
+  #gaestebuch-live { scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px)); }
+  #stammtisch-hinweis { right: 12px; }
+}
 #gast-zuordnung{margin:0}
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></head>
@@ -23,14 +106,15 @@
 
 <section class="panel" id="gaestebuch-live">
 <h2>✍️ Das Bier-Gästebuch</h2>
-<nav class="stammtisch-navigation" aria-label="Stammtisch">
-  <button id="stammtisch-wechsel" type="button" class="button"
+<nav class="feste-navigation" aria-label="Stammtisch">
+  <button id="stammtisch-wechsel" type="button" class="wechsel-knopf"
           aria-controls="stammtisch-hinweis" aria-expanded="false">
     🍻 Zum Stammtisch
   </button>
   <div id="stammtisch-hinweis" role="status" hidden>
     <p id="stammtisch-hinweis-text"></p>
     <a href="anmeldung-test.html">Zur Registrierung und Anmeldung</a>
+    <button id="stammtisch-hinweis-schliessen" type="button">Schließen</button>
   </div>
 </nav>
 <img src="https://ipvgikposcbwpbwehpbw.supabase.co/storage/v1/object/public/gaestebuch-freigegeben/6a832354-9f0d-439f-acc5-b4e245965460.jpg" alt="Gästebuchfoto" style="width:100%;max-width:400px;border-radius:12px;margin:15px auto;display:block;">
@@ -166,7 +250,24 @@
     stammtischWechsel.setAttribute('aria-expanded', 'true');
   }
 
+  function anmeldungHinweisSchliessen() {
+    stammtischHinweis.hidden = true;
+    stammtischWechsel.setAttribute('aria-expanded', 'false');
+  }
+
+  document.getElementById('stammtisch-hinweis-schliessen')
+    .addEventListener('click', anmeldungHinweisSchliessen);
+  document.addEventListener('keydown', ereignis => {
+    if (ereignis.key === 'Escape' && !stammtischHinweis.hidden) {
+      anmeldungHinweisSchliessen();
+    }
+  });
+
   stammtischWechsel.addEventListener('click', async () => {
+    if (!stammtischHinweis.hidden) {
+      anmeldungHinweisSchliessen();
+      return;
+    }
     stammtischWechsel.disabled = true;
     try {
       const { client, session, fehler } = await aktuelleSitzung();
