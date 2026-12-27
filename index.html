@@ -15,6 +15,10 @@
   margin: 0;
   z-index: 100;
   text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 .feste-navigation .wechsel-knopf {
   display: inline-flex;
@@ -22,6 +26,7 @@
   justify-content: center;
   box-sizing: border-box;
   min-height: 44px;
+  width: 176px;
   max-width: 100%;
   padding: 10px 15px;
   border: 1px solid #e8c66a;
@@ -42,21 +47,21 @@
   opacity: 0.7;
   cursor: wait;
 }
-/* Bei wenig Seitenplatz reserviert eine schmale feste Leiste ihre eigene Höhe. */
+/* Bei wenig Seitenplatz reserviert die zweizeilige feste Navigation ihre eigene Höhe. */
 @media (max-width: 1179px) {
-  body { padding-top: calc(60px + env(safe-area-inset-top, 0px)); }
+  body { padding-top: calc(110px + env(safe-area-inset-top, 0px)); }
   .feste-navigation {
     top: 0;
     right: 0;
     left: 0;
-    height: calc(60px + env(safe-area-inset-top, 0px));
+    height: calc(110px + env(safe-area-inset-top, 0px));
     box-sizing: border-box;
     padding: calc(7px + env(safe-area-inset-top, 0px))
              max(14px, env(safe-area-inset-right, 0px))
              7px max(14px, env(safe-area-inset-left, 0px));
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    align-items: flex-end;
+    justify-content: flex-start;
     background: #391b10;
     border-bottom: 1px solid #90611e;
   }
@@ -91,8 +96,8 @@
   cursor: pointer;
 }
 @media (max-width: 1179px) {
-  #gaestebuch-live { scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px)); }
-  #stammtisch-hinweis { right: 12px; }
+  #gaestebuch-live { scroll-margin-top: calc(122px + env(safe-area-inset-top, 0px)); }
+  #stammtisch-hinweis { right: 12px; max-height: calc(100dvh - 138px - env(safe-area-inset-top, 0px)); }
 }
 #gast-zuordnung{margin:0}
 
@@ -189,11 +194,12 @@
 
 <section class="panel" id="gaestebuch-live">
 <h2>✍️ Das Bier-Gästebuch</h2>
-<nav class="feste-navigation" aria-label="Stammtisch">
+<nav class="feste-navigation" aria-label="Hauptnavigation">
   <button id="stammtisch-wechsel" type="button" class="wechsel-knopf"
           aria-controls="stammtisch-hinweis" aria-expanded="false">
     🍻 Zum Stammtisch
   </button>
+  <a href="spiele.html" class="wechsel-knopf">🎲 Spiele</a>
   <div id="stammtisch-hinweis" role="status" hidden>
     <p id="stammtisch-hinweis-text"></p>
     <a href="anmeldung-test.html">Zur Registrierung und Anmeldung</a>

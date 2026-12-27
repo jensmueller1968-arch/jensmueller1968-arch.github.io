@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#391b10">
+<title>Gerstengruss – Spiele</title>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: Arial, sans-serif;
+  color: #fff5d8;
+  background: #391b10;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg,#391b10,#8b451f);
+  padding: 20px;
+}
+main {
+  max-width: 690px;
+  margin: 30px auto;
+  padding: clamp(16px,4vw,25px);
+  border: 2px solid #e8c66a;
+  border-radius: 20px;
+  background: rgba(0,0,0,.2);
+}
+h1 { margin: 8px 0 22px; color: #ffe08a; text-align:center; font-size: clamp(25px,6vw,36px); }
+h2 { color: #ffe08a; font-size: 1.4rem; margin: 24px 0 14px; }
+h3 { color: #ffcf4b; font-size: 1.35rem; margin:0; }
+p { line-height: 1.5; }
+.feste-navigation {
+  position: fixed;
+  top: max(12px,env(safe-area-inset-top,0px));
+  right: max(14px,env(safe-area-inset-right,0px));
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap: 6px;
+  z-index:100;
+}
+.wechsel-knopf, .spielen {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  border:1px solid #e8c66a;
+  border-radius:12px;
+  padding:10px 15px;
+  background:#ffe08a;
+  color:#391b10;
+  font:700 15px Arial,sans-serif;
+  text-decoration:none;
+  text-align:center;
+}
+.wechsel-knopf {
+  width:176px;
+  max-width:100%;
+  box-shadow:0 3px 12px #0005;
+  white-space:nowrap;
+}
+.wechsel-knopf:hover, .spielen:hover { background:#fff0b4; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid #fff5d8;
+  outline-offset:3px;
+}
+.kategorien {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(126px,100%),1fr));
+  gap:8px;
+  padding-bottom:16px;
+  border-bottom:1px solid #9c7435;
+}
+.kategorie {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:58px;
+  padding:10px 8px;
+  border:1px solid #e8c66a;
+  border-radius:10px;
+  background:#482812;
+  color:#ffe08a;
+  font:700 15px Arial,sans-serif;
+  cursor:pointer;
+}
+.kategorie:hover { background:#624221; }
+.kategorie[aria-pressed="true"] { background:#ffe08a; color:#391b10; }
+.spielkarte {
+  padding:18px;
+  border-radius:14px;
+  background:#4a311b;
+  border:1px solid #a87b36;
+}
+.spielkopf { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.spielsymbol { font-size:36px; line-height:1; }
+.status { color:#e7d2ac; font-size:.9rem; margin: 10px 0; }
+.spielen { width:100%; min-height:48px; margin-top:5px; background:#ffcb37; font-size:1.05rem; }
+.leer { color:#e7d2ac; padding: 6px 0 12px; }
+.hinweis { color:#e7d2ac; font-size:.9rem; margin:20px 0 0; }
+[hidden] { display:none !important; }
+@media (max-width:1179px) {
+  body { padding-top:calc(110px + env(safe-area-inset-top,0px)); }
+  .feste-navigation {
+    top:0; right:0; left:0;
+    height:calc(110px + env(safe-area-inset-top,0px));
+    padding:calc(7px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 7px max(14px,env(safe-area-inset-left,0px));
+    background:#391b10;
+    border-bottom:1px solid #90611e;
+  }
+}
+@media (max-width:380px) {
+  body { padding-left:12px; padding-right:12px; }
+  main { padding:14px; margin-top:20px; }
+  .kategorien { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .kategorie { font-size:14px; }
+}
+</style>
+</head>
+<body>
+<nav class="feste-navigation" aria-label="Hauptnavigation">
+  <a href="mitglieder-test.html" class="wechsel-knopf">🍻 Zum Stammtisch</a>
+  <a href="index.html#gaestebuch-live" class="wechsel-knopf">📖 Zum Gästebuch</a>
+</nav>
+<main>
+  <h1>🎲 Unsere Spiele</h1>
+  <div class="kategorien" role="group" aria-label="Spielekategorien">
+    <button class="kategorie" type="button" aria-pressed="true" aria-controls="kartenspiele" data-kategorie="kartenspiele">🃏 Kartenspiele</button>
+    <button class="kategorie" type="button" aria-pressed="false" aria-controls="wuerfelspiele" data-kategorie="wuerfelspiele">🎲 Würfelspiele</button>
+    <button class="kategorie" type="button" aria-pressed="false" aria-controls="kegelspiele" data-kategorie="kegelspiele">🎳 Kegelspiele</button>
+    <button class="kategorie" type="button" aria-pressed="false" aria-controls="dartspiele" data-kategorie="dartspiele">🎯 Dartspiele</button>
+    <button class="kategorie" type="button" aria-pressed="false" aria-controls="weitere" data-kategorie="weitere">Weitere Spiele</button>
+  </div>
+  <section id="kartenspiele" aria-labelledby="karten-titel">
+    <h2 id="karten-titel">Kartenspiele</h2>
+    <article class="spielkarte">
+      <div class="spielkopf">
+        <span class="spielsymbol" aria-hidden="true">🃏</span>
+        <h3>Tuppen</h3>
+      </div>
+      <p>Vierertische mit echten und virtuellen Mitspielern. Spiele nach unseren eigenen Gerstengruss-Regeln.</p>
+      <p class="status">Alphatest · Übungsspiel ohne Bier-Einsatz</p>
+      <a href="tuppstube.html" class="spielen">Zur Tuppstube</a>
+    </article>
+    <p class="hinweis">Spielen können angemeldete Mitglieder. Die Spielregeln findest du direkt in der Tuppstube.</p>
+  </section>
+  <section id="wuerfelspiele" aria-labelledby="wuerfel-titel">
+    <h2 id="wuerfel-titel">Würfelspiele</h2>
+    <p class="leer">Hier sind noch keine Spiele verfügbar.</p>
+  </section>
+  <section id="kegelspiele" aria-labelledby="kegel-titel">
+    <h2 id="kegel-titel">Kegelspiele</h2>
+    <p class="leer">Hier sind noch keine Spiele verfügbar.</p>
+  </section>
+  <section id="dartspiele" aria-labelledby="dart-titel">
+    <h2 id="dart-titel">Dartspiele</h2>
+    <p class="leer">Hier sind noch keine Spiele verfügbar.</p>
+  </section>
+  <section id="weitere" aria-labelledby="weitere-titel">
+    <h2 id="weitere-titel">Weitere Spiele</h2>
+    <p class="leer">Hier sind noch keine Spiele verfügbar.</p>
+  </section>
+</main>
+<script>
+  // Neue Spiele einfach im passenden Bereich ergänzen.
+  const kategorien = [...document.querySelectorAll('.kategorie[data-kategorie]')];
+  function kategorieAnzeigen(id) {
+    kategorien.forEach(knopf => {
+      const aktiv = knopf.dataset.kategorie === id;
+      knopf.setAttribute('aria-pressed', String(aktiv));
+      document.getElementById(knopf.dataset.kategorie).hidden = !aktiv;
+    });
+  }
+  kategorien.forEach(knopf => knopf.addEventListener('click', () => kategorieAnzeigen(knopf.dataset.kategorie)));
+  kategorieAnzeigen('kartenspiele');
+</script>
+</body>
+</html>
