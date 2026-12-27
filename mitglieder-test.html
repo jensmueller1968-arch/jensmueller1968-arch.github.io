@@ -111,6 +111,14 @@ a {
 <h2>Unsere Stammtischrunde</h2>
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
 <section id="mitgliederbereich" hidden>
+  <nav aria-label="Gästebuch" style="text-align:center;margin:0 0 15px;">
+    <a href="index.html#gaestebuch-live"
+       style="display:inline-block;background:#ffe08a;color:#391b10;
+              text-decoration:none;font-weight:bold;padding:10px 18px;
+              border-radius:10px;">
+      📖 Zum Gästebuch
+    </a>
+  </nav>
   <div class="benachrichtigungsleiste">
   <button id="ton-schalter"
           type="button"
@@ -1356,7 +1364,13 @@ function benachrichtigungenAnzeigen(fehler = []) {
       freundschaft_anfrage:
         '👤 ' + name + ' möchte mit dir befreundet sein.',
       freundschaft_angenommen:
-        '🤝 ' + name + ' hat deine Freundschaftsanfrage angenommen.'
+        '🤝 ' + name + ' hat deine Freundschaftsanfrage angenommen.',
+      profilbild_abgelehnt:
+        '🚫 Dein neues Profilbild wurde abgelehnt.',
+      gaestebuch_abgelehnt:
+        '🚫 Dein Gästebucheintrag wurde abgelehnt. Ein beigefügtes Foto wird ebenfalls nicht veröffentlicht.',
+      foto_entfernt:
+        '🚫 Ein Foto deines Gästebucheintrags wurde entfernt. Dein Gästebucheintrag bleibt erhalten.'
     };
 
     const box = document.createElement('div');

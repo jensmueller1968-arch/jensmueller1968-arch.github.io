@@ -7,6 +7,11 @@
 <title>Gib einen aus! 🍺</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff5d8;background:#1d1209}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#64400e 0,#24160a 55%,#160f0b 100%);min-height:100vh}.wrap{max-width:760px;margin:auto;padding:32px 18px 70px;text-align:center}h1{font-size:clamp(2.5rem,9vw,5rem);margin:10px 0;color:#ffc83e;text-shadow:3px 4px #6a260a;line-height:1.06}h2{color:#ffd16b}p{line-height:1.55}.subtitle{font-size:clamp(1.35rem,5vw,2.2rem);font-weight:800;margin:15px 0}.beer{font-size:clamp(110px,32vw,220px);filter:drop-shadow(0 12px 20px #0009);margin:12px 0;line-height:1.2;animation:cheers 3s ease-in-out infinite}@keyframes cheers{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}.panel{background:#392613;border:2px solid #90611e;border-radius:22px;padding:23px 18px;margin:24px 0;box-shadow:0 12px 30px #0004}.gold{color:#ffcf4b}.button{display:inline-block;background:#ffcb37;color:#261704;padding:15px 24px;border-radius:14px;font-weight:900;text-decoration:none;border:0;font-size:1.1rem;cursor:pointer}.button:disabled{opacity:.7;cursor:not-allowed}.note{font-size:.93rem;color:#e7d2ac}.sample{background:#4a311b;padding:15px;border-radius:14px;text-align:left;margin:12px 0;overflow-wrap:anywhere}.sample strong{color:#ffcf4b}footer{color:#c5af8c;font-size:.85rem;margin-top:36px}.guest-form{display:grid;gap:12px;text-align:left}.guest-form input,.guest-form textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #90611e;font:inherit;background:#fff9ec;color:#211407}.guest-form label{font-weight:700}
+.stammtisch-navigation{margin:18px 0}
+.stammtisch-navigation .button{width:100%;max-width:340px}
+#stammtisch-hinweis{margin:12px auto 0;padding:12px;border:1px solid #90611e;border-radius:12px;background:#302010;text-align:center;max-width:450px}
+#stammtisch-hinweis a{color:#ffd16b;font-weight:700}
+#gast-zuordnung{margin:0}
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script></head>
 <body><main class="wrap">
@@ -18,6 +23,16 @@
 
 <section class="panel" id="gaestebuch-live">
 <h2>✍️ Das Bier-Gästebuch</h2>
+<nav class="stammtisch-navigation" aria-label="Stammtisch">
+  <button id="stammtisch-wechsel" type="button" class="button"
+          aria-controls="stammtisch-hinweis" aria-expanded="false">
+    🍻 Zum Stammtisch
+  </button>
+  <div id="stammtisch-hinweis" role="status" hidden>
+    <p id="stammtisch-hinweis-text"></p>
+    <a href="anmeldung-test.html">Zur Registrierung und Anmeldung</a>
+  </div>
+</nav>
 <img src="https://ipvgikposcbwpbwehpbw.supabase.co/storage/v1/object/public/gaestebuch-freigegeben/6a832354-9f0d-439f-acc5-b4e245965460.jpg" alt="Gästebuchfoto" style="width:100%;max-width:400px;border-radius:12px;margin:15px auto;display:block;">
 <p>Hinterlasse mir einen Gruß – auch ohne etwas zu bezahlen!</p>
 
@@ -28,6 +43,7 @@
 <p class="note">Dein Eintrag wird erst nach meiner Freigabe öffentlich sichtbar. Wohnort und Lieblingsbier sind freiwillige Angaben.</p>
 
 <form id="guest-form" class="guest-form">
+<p id="gast-zuordnung" class="note" role="status">Anmeldestatus wird geprüft …</p>
 
 <label for="guest-name">Dein Name oder Spitzname</label>
 <input id="guest-name" maxlength="60" required>
@@ -99,6 +115,82 @@
   const headers = { apikey: KEY, 'Content-Type': 'application/json' };
   const status = document.getElementById('guest-status');
   const entries = document.getElementById('guest-entries');
+
+  // Benutzt dieselbe Auth-Sitzung wie die anderen Gerstengruss-Seiten.
+  // Das öffentliche Gästebuch bleibt auch ohne diese Bibliothek nutzbar.
+  const authClientPromise = import(
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+  ).then(({ createClient }) =>
+    createClient('https://ipvgikposcbwpbwehpbw.supabase.co', KEY)
+  ).catch(() => null);
+
+  const gastZuordnung = document.getElementById('gast-zuordnung');
+  const stammtischWechsel = document.getElementById('stammtisch-wechsel');
+  const stammtischHinweis = document.getElementById('stammtisch-hinweis');
+  const stammtischHinweisText = document.getElementById('stammtisch-hinweis-text');
+
+  async function aktuelleSitzung() {
+    try {
+      const client = await authClientPromise;
+      if (!client) return { client: null, session: null, fehler: true };
+      const { data, error } = await client.auth.getSession();
+      if (error) return { client, session: null, fehler: true };
+      return { client, session: data.session || null, fehler: false };
+    } catch {
+      return { client: null, session: null, fehler: true };
+    }
+  }
+
+  function gastZuordnungAnzeigen(session, fehler = false) {
+    gastZuordnung.textContent = fehler
+      ? 'Anmeldestatus momentan nicht verfügbar. Ein öffentlicher Gastgruß ist weiterhin möglich.'
+      : session
+        ? 'Du bist angemeldet und erhältst bei einer Ablehnung eine Benachrichtigung am Stammtisch.'
+        : 'Du schreibst als Gast. Persönliche Ablehnungsbenachrichtigungen erhalten nur angemeldete Mitglieder.';
+  }
+
+  aktuelleSitzung().then(({ client, session, fehler }) => {
+    gastZuordnungAnzeigen(session, fehler);
+    if (client) {
+      client.auth.onAuthStateChange((_event, neueSitzung) => {
+        gastZuordnungAnzeigen(neueSitzung);
+      });
+    }
+  });
+
+  function anmeldungHinweis(fehler = false) {
+    stammtischHinweisText.textContent = fehler
+      ? 'Deine Anmeldung konnte gerade nicht geprüft werden. Bitte melde dich erneut an.'
+      : 'Bitte registriere dich zuerst oder melde dich mit deinem vorhandenen Konto an. Die Registrierung ist während des geschlossenen Alphatests nur auf Einladung möglich.';
+    stammtischHinweis.hidden = false;
+    stammtischWechsel.setAttribute('aria-expanded', 'true');
+  }
+
+  stammtischWechsel.addEventListener('click', async () => {
+    stammtischWechsel.disabled = true;
+    try {
+      const { client, session, fehler } = await aktuelleSitzung();
+      if (fehler || !client) {
+        anmeldungHinweis(true);
+        return;
+      }
+      if (!session) {
+        anmeldungHinweis();
+        return;
+      }
+      // Für den Wechsel wird das Konto direkt bei Supabase Auth überprüft.
+      const { data, error } = await client.auth.getUser();
+      if (error || !data.user) {
+        anmeldungHinweis(true);
+        return;
+      }
+      window.location.assign('mitglieder-test.html');
+    } catch {
+      anmeldungHinweis(true);
+    } finally {
+      stammtischWechsel.disabled = false;
+    }
+  });
   
 let page = 1;
 const pageSize = 20;
@@ -379,6 +471,18 @@ if (foto) {
 const uploadHeaders = new Headers(headers);
 uploadHeaders.delete('Content-Type');
 
+// Nur das Auth-Token wird übertragen, niemals eine frei wählbare Mitglieds-ID.
+const sitzung = await aktuelleSitzung();
+if (sitzung.fehler && !confirm(
+  'Deine Anmeldung konnte nicht geprüft werden. Möchtest du den Gruß ohne persönliche Benachrichtigung als Gast einreichen?'
+)) {
+  status.textContent = 'Eintrag abgebrochen. Bitte überprüfe deine Anmeldung.';
+  return;
+}
+if (sitzung.session?.access_token) {
+  uploadHeaders.set('Authorization', 'Bearer ' + sitzung.session.access_token);
+}
+
 const response = await fetch(
   'https://ipvgikposcbwpbwehpbw.supabase.co/functions/v1/gaestebuch-foto-upload',
   {
@@ -388,8 +492,18 @@ const response = await fetch(
   }
 );
 
+      if (response.status === 401 && sitzung.session) {
+        status.textContent = 'Anmeldung nicht mehr gültig. Bitte melde dich am Stammtisch erneut an.';
+        return;
+      }
+      if (response.status === 409 && sitzung.session) {
+        status.textContent = 'Bitte erstelle zuerst dein Profil am Stammtisch und versuche es danach erneut.';
+        return;
+      }
       if (!response.ok) throw new Error('Speichern fehlgeschlagen (' + response.status + ').');
-      form.reset(); status.textContent = '🍻 Prost! Dein Gruß wurde gespeichert und wartet auf meine Freigabe.';
+      form.reset();
+      status.textContent = '🍻 Prost! Dein Gruß wurde gespeichert und wartet auf meine Freigabe.' +
+        (sitzung.session ? ' Bei einer Ablehnung erhältst du eine Benachrichtigung am Stammtisch.' : '');
       await loadEntries();
     } catch(error) { status.textContent = 'Das Speichern hat leider nicht geklappt. Bitte versuche es später erneut.'; console.error(error); }
     finally {
