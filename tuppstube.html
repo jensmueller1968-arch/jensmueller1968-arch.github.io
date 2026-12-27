@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gerstengruss – Tuppstube</title>
+<style>
+:root{color-scheme:dark;--gold:#ffda82;--gold2:#e8bc5c;--paper:#fffaf0;--muted:#e2cba8;--line:#ba8b4e;--felt:#214e38;--wood:#4d2916;font:16px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;color:#fff4dc;background:radial-gradient(ellipse at 50% 15%,#603a23,#23140f 75%);min-height:100vh}button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.42;cursor:not-allowed}header{max-width:1000px;margin:auto;padding:17px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(23px,4.6vw,35px);margin:0;color:var(--gold);line-height:1.12}header p{font-size:13px;color:var(--muted);margin:5px 0 0}.quiet{background:#402318;border:1px solid #a87d45;color:var(--gold);border-radius:11px;padding:8px 11px;white-space:nowrap;font-size:13px}.wrap{max-width:1000px;margin:auto;padding:0 12px 20px}.scorebar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px;color:var(--muted);font-size:14px}.scorebar strong{color:var(--gold)}.table{position:relative;background:radial-gradient(ellipse at 50% 45%,#376c4d,#1b432f 73%);border:8px solid #85502c;box-shadow:inset 0 0 0 2px #c49151,inset 0 0 32px #071b12,0 8px 22px #120c0a99;border-radius:44px;padding:16px 13px 15px;display:grid;grid-template-columns:minmax(90px,1fr) minmax(138px,2fr) minmax(90px,1fr);grid-template-areas:". north ." "west center east" "south south south";gap:10px 6px;align-items:center;min-height:440px}.seat{text-align:center;min-width:0;padding:5px 2px;border:1px solid transparent;border-radius:12px;transition:opacity .15s,background .15s;position:relative}.seat.current{background:#fff5a916;border:1px solid #fbd874;box-shadow:0 0 12px #fff2a025}.seat.out{opacity:.54}.name{font-size:clamp(12px,2.7vw,17px);font-weight:750;color:#ffe2a2;overflow-wrap:anywhere;line-height:1.16}.badge{display:inline-block;font-size:11px;background:#142b1f;color:#e5e6d5;border:1px solid #7d9d80;border-radius:6px;padding:1px 5px;margin:2px}.dealer{color:#2e1d09;background:#f3cf75;border-color:#f3cf75;font-weight:bold}.poor{color:#fff3e4;background:#a33226;border-color:#ffb095;font-weight:700}.saved{background:#2c6340;color:#fff}.seat .points{font-size:14px;color:#fff1ce;margin-top:3px;white-space:nowrap}.seat .points strong{font-size:22px;font-variant-numeric:tabular-nums;color:#ffdd85}.north{grid-area:north}.west{grid-area:west}.east{grid-area:east}.south{grid-area:south}.backs{display:flex;justify-content:center;gap:3px;min-height:25px;margin-top:5px}.back{background:repeating-linear-gradient(45deg,#723b2a 0,#723b2a 4px,#944f35 4px,#944f35 7px);border:2px solid #e6d9bb;border-radius:4px;width:clamp(16px,4vw,25px);height:clamp(25px,6vw,35px);box-shadow:0 1px 2px #152317}.center{grid-area:center;display:grid;grid-template-columns:repeat(3,minmax(28px,1fr));grid-template-rows:51px 67px 51px;grid-template-areas:". c2 ." "c1 value c3" ". c0 .";justify-items:center;align-items:center;gap:2px;min-width:0}.value{grid-area:value;text-align:center;min-width:0;white-space:nowrap}.value span{color:#e5d9bb;font-size:11px}.value strong{font-size:34px;color:#ffe5a0;display:block;line-height:1.08}.value small{font-size:11px;color:#fff4db;display:block;margin-top:2px;white-space:normal}.played{border:1px dashed #91a78c69;border-radius:7px;width:36px;height:49px;display:flex;align-items:center;justify-content:center}.played:empty:after{content:"";width:6px;height:6px;border-radius:50%;background:#c9dbb72c}.c0{grid-area:c0}.c1{grid-area:c1}.c2{grid-area:c2}.c3{grid-area:c3}.card{width:clamp(53px,14vw,82px);height:clamp(79px,20vw,118px);color:#20211b;background:linear-gradient(140deg,#fffdf7,#f3e7d0);border:1px solid #c7b99b;border-radius:9px;position:relative;box-shadow:0 3px 4px #071a13aa;display:flex;justify-content:center;align-items:center;padding:0;flex-shrink:0;user-select:none}.card.red{color:#a72430}.card .corner{font:700 clamp(14px,4vw,21px)/1.02 Georgia,serif;position:absolute;top:6px;left:6px;display:flex;flex-direction:column;align-items:center}.card .corner.end{top:auto;left:auto;bottom:6px;right:6px;transform:rotate(180deg)}.card .emblem{font:800 clamp(27px,7vw,48px)/1 Georgia,serif}.card .rankface{font:800 clamp(18px,5vw,25px)/1 Georgia,serif;display:block}.card.mini{width:40px;height:54px;border-radius:5px}.card.mini .corner{font-size:13px;top:3px;left:3px}.card.mini .corner.end{display:none}.card.mini .emblem{font-size:23px;margin:7px 0 0 8px}.card.mini .rankface{display:none}.card.hidden{background:repeating-linear-gradient(45deg,#6e3a23 0px,#6e3a23 6px,#92583a 6px,#92583a 11px);border:3px solid #f0dfb8;color:#ffe5a0;font-size:25px}.card.hidden::after{content:"";position:absolute;inset:5px;border:1px solid #dbc39199;border-radius:4px}.hand{display:flex;justify-content:center;gap:7px;margin:7px 0 5px;min-height:84px;align-items:center}.hand .card.legal{outline:2px solid #ffe086;outline-offset:1px}.hand button.card.legal:hover{transform:translateY(-5px)}.hand .card:not(.legal):not(.hidden){opacity:.82}.hand button.card:disabled{opacity:.55}.hand .hidden:disabled{opacity:1}.status{border:1px solid #b98c4a99;background:#3c2317;border-radius:15px;margin-top:13px;padding:12px 13px;min-height:67px}.status strong{display:block;color:var(--gold);font-size:17px}.status p{margin:2px 0 0;color:#f2dec1;font-size:14px}.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:9px}.action{border:1px solid #e9bd69;border-radius:11px;padding:12px 5px;font-weight:760;font-size:15px;color:#362411;background:#ffdd8a;min-height:48px;line-height:1.13}.action.green{background:#2c6746;color:#fff;border-color:#7aaa84}.action.red{background:#713025;color:#fff;border-color:#b86d54}.action.dull{background:#45281b;color:var(--gold);border-color:#a87d45}.action:disabled{opacity:.4}.panel{margin-top:13px;border:1px solid #8e653943;border-radius:12px;background:#321d14;padding:11px 13px}.panel h2{color:var(--gold);font-size:16px;margin:0 0 7px}.results{display:grid;gap:5px}.results div{display:flex;justify-content:space-between;gap:10px;color:#f4dfbe;font-size:14px}.results strong{color:#ffdc81}.log{list-style:none;padding:0;margin:0;max-height:105px;overflow:auto;font-size:13px;color:#e2c9a7}.log li{padding:4px 0;border-bottom:1px solid #ffffff0f}.log li:first-child{color:#fff1d2}details{font-size:13px;color:var(--muted);padding:10px 3px}summary{cursor:pointer;color:var(--gold)}details p{margin:6px 0}footer{margin-top:10px;color:var(--muted);font-size:12px;text-align:center}.hide{display:none!important}.draw-cards{display:flex;justify-content:center;gap:6px;align-items:center;margin-top:6px}.draw-cards .card{width:42px;height:58px}.draw-cards .emblem{font-size:25px}.draw-cards .corner{font-size:14px}
+@media(min-width:650px){.table{grid-template-columns:1fr 1.7fr 1fr;min-height:465px;gap:6px 10px;padding:15px 25px 20px}.center{grid-template-rows:65px 76px 65px;max-width:300px;width:100%;margin:auto}.played{width:44px;height:60px}.card.mini{height:61px;width:45px}.seat .name{font-size:17px}.scorebar{font-size:15px}.actions{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(max-width:390px){.wrap{padding-inline:7px}.table{grid-template-columns:minmax(70px,1fr) minmax(112px,1.5fr) minmax(70px,1fr);border-width:5px;padding:10px 4px;border-radius:28px;gap:6px 2px;min-height:365px}.name{font-size:12px}.seat .points{font-size:11px}.backs{gap:1px}.back{border-width:1px;width:14px;height:22px}.center{grid-template-rows:44px 59px 44px}.played{width:30px;height:43px}.card.mini{width:31px;height:43px}.card.mini .corner{font-size:11px}.card.mini .emblem{font-size:18px}.hand{gap:5px;min-height:75px}.actions{grid-template-columns:repeat(auto-fit,minmax(93px,1fr));gap:6px}.action{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+header{align-items:flex-start;flex-wrap:wrap}.header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}.header-actions a, .link-button{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.quiet:hover{background:#5b3721}.notice{margin:8px 0;padding:11px 13px;border:1px solid #c99c5a;background:#51311d;color:#ffe1ad;border-radius:11px;overflow-wrap:anywhere;font-size:14px}.notice.warn{border-color:#d28367;background:#5a2620;color:#ffe3d7}.lobby-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0 8px}.lobby-title h2{color:var(--gold);font-size:clamp(20px,5vw,25px);margin:0}.lobby-title small{color:var(--muted)}.table-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:13px}.lobby-card{background:linear-gradient(145deg,#4c2b1c,#352016);border:1px solid #b8894b;border-radius:18px;padding:13px;min-width:0}.lobby-card.mine{border:2px solid #f5ce71;box-shadow:0 0 0 1px #70431e}.lobby-card h3{margin:0;color:#ffdd91;font-size:20px}.lobby-card .table-count{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:8px}.lobby-seats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 13px}.lobby-seat{background:#243e30;border:1px solid #657f64;min-height:56px;display:flex;flex-direction:column;justify-content:center;padding:7px 8px;border-radius:10px;overflow-wrap:anywhere;font-size:13px;color:#ffe7bb}.lobby-seat strong{color:#fff7e2}.lobby-seat.empty{background:#382419;border:1px dashed #aa8350;color:var(--muted)}.lobby-seat small{font-size:11px;color:#e3cda9}.lobby-actions{display:flex;gap:7px;flex-wrap:wrap}.lobby-actions button{flex:1;min-width:115px}.table-note{font-size:14px;color:var(--muted);margin:7px 0}.login-panel{padding:18px;text-align:center;border:1px solid var(--line);border-radius:16px;background:#3c2317;margin-top:12px}.login-panel h2{color:var(--gold);margin:0 0 7px}.login-panel p{color:var(--muted)}.login-panel a{display:inline-block;text-decoration:none}.empty-state{text-align:center;padding:24px;border:1px dashed #c99c5a;border-radius:13px;color:var(--muted)}.waiting{display:inline-block;font-size:12px;color:#f5d69f}.cpu{color:#f2e7fb;background:#49345d;border-color:#a48cc2}.human{background:#18432e}.result-note{font-size:13px;color:#e2cba8;padding-top:5px}.actions .action.red{background:#713025}.actions .action.dull{background:#45281b}.actions .action:disabled{opacity:.5}.action.full{width:100%;margin-top:5px}.game-topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.game-topline .quiet{white-space:normal}.rules-dialog{max-height:min(86vh,760px);max-width:680px;width:calc(100% - 24px);background:#342016;color:#fff4dc;border:1px solid #c89b56;border-radius:16px;padding:0;box-shadow:0 24px 70px #000b}.rules-dialog::backdrop{background:#130b08bd}.rules-head{position:sticky;top:0;z-index:1;background:#462817;border-bottom:1px solid #a87d45;display:flex;justify-content:space-between;align-items:center;padding:13px 15px;gap:8px}.rules-head h2{margin:0;color:var(--gold);font-size:21px}.rules-body{padding:10px 15px 20px;font-size:15px}.rules-body h3{margin:17px 0 5px;color:var(--gold);font-size:18px}.rules-body p{margin:6px 0}.rules-body ul,.rules-body ol{padding-left:22px;margin:6px 0}.rules-body li{margin:5px 0}.ranks{display:flex;flex-wrap:wrap;gap:4px;padding:5px 0}.ranks span{border:1px solid #b9a98c;background:#fff9ee;color:#342314;border-radius:5px;min-width:30px;text-align:center;padding:3px 4px;font-weight:750}.rules-callout{padding:10px 12px;border:1px solid #b79056;border-radius:9px;background:#4b2c1c}.rule-table{width:100%;border-collapse:collapse;font-size:14px}.rule-table th,.rule-table td{border-bottom:1px solid #936e43;padding:6px 5px;text-align:left}.rule-table th{color:var(--gold)}.game-empty{border:1px solid #b8894b;text-align:center;padding:30px 12px;border-radius:15px;background:#3c2317}.game-empty h2{margin:0;color:var(--gold)}.back:focus-visible{outline:2px solid white}.disabled-look{opacity:.66}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}body[aria-busy="true"] .table-list{opacity:.87}
+@media(max-width:480px){header{padding-inline:10px;gap:8px}.header-actions{width:100%;justify-content:space-between}.header-actions .quiet{padding:7px 8px;font-size:12px}.lobby-card{padding:10px}.lobby-seats{gap:5px}.lobby-seat{padding:6px}.rules-body{padding-inline:12px;font-size:14px}.seat .badge{font-size:10px;padding:1px 4px}.table{min-height:392px}.name{overflow-wrap:anywhere}.game-topline .quiet{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🍻 Gerstengruss · Tuppstube</h1><p>Alphatest · Übungsspiel ohne Bierabbuchung</p></div>
+  <div class="header-actions">
+    <a class="quiet" href="mitglieder-test.html">🍻 Zum Stammtisch</a>
+    <button id="ruleButton" class="quiet" type="button">📖 Spielregeln</button>
+    <button id="sound" class="quiet" type="button" aria-pressed="false">🔇 Ton</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="notice" class="notice" role="status" aria-live="polite">Tuppstube wird geladen …</div>
+  <section id="loginPanel" class="login-panel hide">
+    <h2>Bitte anmelden</h2><p>Die Online-Tuppstube steht angemeldeten Gerstengruss-Mitgliedern zur Verfügung.</p>
+    <a class="action link-button" href="mitglieder-test.html">Zum Stammtisch</a>
+  </section>
+  <section id="lobby" class="hide">
+    <div class="lobby-title"><div><h2>Unsere Tupp­tische</h2><small>Vier Plätze pro Tisch</small></div><button id="createTable" class="action" type="button">＋ Tisch eröffnen</button></div>
+    <p class="table-note">Freie Plätze werden beim Start mit KI-Spielern besetzt. Jeder KI-Spieler ist klar gekennzeichnet.</p>
+    <div id="tableList" class="table-list"></div>
+  </section>
+  <section id="game" class="hide">
+    <div class="scorebar game-topline"><span id="roundLabel">Aufspiel auslosen</span><strong id="phaseLabel">Kneipentuppen</strong><span id="tableNumber"></span></div>
+    <div id="gameTable" class="table" aria-label="Tuppstisch">
+      <div id="seat2" class="seat north"></div>
+      <div id="seat1" class="seat west"></div>
+      <div class="center">
+        <div id="played2" class="played c2"></div><div id="played1" class="played c1"></div>
+        <div class="value"><span id="valueLabel">Spielwert</span><strong id="value">–</strong><small id="trick">Aufspiel auslosen</small></div>
+        <div id="played3" class="played c3"></div><div id="played0" class="played c0"></div>
+      </div>
+      <div id="seat3" class="seat east"></div>
+      <div id="seat0" class="seat south"></div>
+    </div>
+    <div id="gameEmpty" class="game-empty hide"><h2 id="emptyTitle">Partie beendet</h2><p id="emptyMessage"></p></div>
+    <section class="status" aria-live="polite"><strong id="headline"></strong><p id="message"></p></section>
+    <div id="actions" class="actions"></div>
+    <section id="resultPanel" class="panel hide"><h2 id="resultTitle">Abrechnung</h2><div class="results" id="results"></div><p id="resultNote" class="result-note"></p></section>
+    <section id="logPanel" class="panel"><h2>Am Tisch</h2><ul class="log" id="log"></ul></section>
+    <button id="abortGame" class="quiet action full dull" type="button">Übungspartie abbrechen</button>
+  </section>
+  <footer>Gerstengruss · Online-Alphatest · Keine echten Bierbuchungen</footer>
+</main>
+<dialog id="rules" class="rules-dialog" aria-labelledby="rulesTitle">
+  <div class="rules-head"><h2 id="rulesTitle">📖 Tuppen – Gerstengruss-Regeln</h2><button id="closeRules" class="quiet" type="button">Schließen</button></div>
+  <div class="rules-body">
+    <p>Tuppen hat regional unterschiedliche Namen und Regeln. Hier spielen wir nach den Regeln unserer eigenen Stammtischrunde.</p>
+    <h3>1. Ziel des Spiels</h3>
+    <p>Wir spielen an Vierertischen. Wer am Ende verliert, spendiert den drei Mitspielern jeweils ein virtuelles Bier. Im aktuellen Übungsmodus wird kein Bier abgebucht. Es gibt keinen Gesamtsieger, sondern einen endgültigen Verlierer.</p>
+    <h3>2. Karten und Aufspiel</h3>
+    <p>Wir benutzen 32 Karten: vier Farben mit je acht Werten. Die Rangfolge (von niedrig nach hoch) lautet:</p>
+    <div class="ranks"><span>B</span><span>D</span><span>K</span><span>A</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+    <p>Bauer, Dame, König, Ass, 7, 8, 9, 10. Die 10 ist am stärksten. Keine Farbe ist Trumpf.</p>
+    <p>Zu Beginn zieht jeder eine Karte. Wer die höchste Karte zieht, hat das erste Aufspiel. Der vorherige Spieler im Uhrzeigersinn gibt. Bei Gleichstand ziehen die betreffenden Spieler erneut. Danach werden alle Karten neu gemischt und jeder erhält zuerst zwei, dann zwei weitere Karten.</p>
+    <p>In den folgenden Runden gibt der jeweilige Rundengewinner. Links vom Geber beginnt der erste Stich der neuen Runde.</p>
+    <h3>3. Bedienpflicht und Stiche</h3>
+    <p>Wer die ausgespielte Farbe besitzt, muss diese bedienen. Nur wenn er sie nicht besitzt, darf er eine andere Farbe abwerfen. Die höchste Karte der ausgespielten Farbe gewinnt den Stich. Der Stichgewinner spielt als Nächstes auf.</p>
+    <p class="rules-callout"><strong>Wichtig:</strong> Anders als am Kneipentisch ist falsches Bedienen bei Gerstengruss technisch ausgeschlossen. Nur erlaubte Karten können ausgespielt werden. Ein versehentlich falscher Klick wird nicht bestraft.</p>
+    <p><strong>Nur der vierte und letzte Stich entscheidet über den Rundengewinner!</strong> Sind alle anderen vorher ausgestiegen, gewinnt der letzte verbliebene Spieler sofort.</p>
+    <h3>4. Klopfen, Halten und Passen</h3>
+    <p>Der Spielwert beginnt bei 1. Jeder noch teilnehmende Spieler darf während des Spiels auf 2 klopfen, auch wenn gerade ein anderer am Zug ist. Das Ausspielen wird unterbrochen, bis die Mitspieler gehalten haben oder gepasst sind.</p>
+    <p>Wer hält, kann weiter mitspielen. Wer passt, scheidet aus der Runde aus und bekommt den bisherigen Spielwert als Strafpunkte. Die verbliebenen Spieler können abwechselnd höher klopfen. Der letzte Klopfer darf nicht unmittelbar selbst erneut erhöhen (Ausnahme: Blindklopfen).</p>
+    <table class="rule-table"><thead><tr><th>Aktueller Wert</th><th>Passen</th><th>Halten und verlieren</th></tr></thead><tbody>
+      <tr><td>1 (nicht geklopft)</td><td>1</td><td>1</td></tr>
+      <tr><td>2 geklopft</td><td>1</td><td>2</td></tr>
+      <tr><td>3 geklopft</td><td>2</td><td>3</td></tr>
+      <tr><td>4 geklopft</td><td>3</td><td>4</td></tr>
+    </tbody></table>
+    <p>Wer nach einem bereits gehaltenen Wert freiwillig passt, erhält diesen Wert. Wer die Runde gewinnt, erhält 0 Strafpunkte. Die maximale Klopfhöhe beträgt bei uns 7.</p>
+    <h3>5. Blindklopfen</h3>
+    <p>Deine Karten bleiben verdeckt, bis du sie ansiehst. Wer blind klopft, darf selbst noch einmal erhöhen – auch nach dem Ansehen seiner Karten. Wer blind weiter erhöht, behält das Sonderrecht. Wurde mit angesehenen Karten erhöht, gilt wieder das normale Wechselprinzip.</p>
+    <h3>6. Armut (6 Punkte)</h3>
+    <p>Ein oder mehrere Spieler mit genau 6 Strafpunkten sind arm. Der Spielwert beginnt automatisch bei 2. Wer die Armut nicht hält, erhält 1 Punkt. Wer hält und verliert, erhält 2 Punkte oder den weiter erhöhten Wert. Arme Spieler dürfen weder passen noch klopfen und müssen mitspielen. Mindestens zwei andere Mitspieler, die gehalten haben, dürfen sich gegenseitig weiter hochklopfen.</p>
+    <h3>7. „2 an 3“ (5 Punkte)</h3>
+    <p>Hat genau ein Spieler 5 Strafpunkte und niemand 6, entscheidet dieser Spieler zuerst, ob er blind „2 an 3“ klopft. Wer darauf passt, erhält 1 Punkt. Wer hält und verliert, erhält 3 Punkte. Hat der Spieler mit 5 Punkten darauf verzichtet, ist normales Klopfen möglich.</p>
+    <p>Halten mindestens zwei andere mit, können sie sich untereinander höher klopfen. Der ursprüngliche Blindklopfer bleibt davon unberührt: Er spielt um 3 Punkte und muss auf weitere Erhöhungen nicht reagieren.</p>
+    <h3>8. Spielende und Stechen</h3>
+    <p>Ab 7 Strafpunkten hat ein Spieler verloren. Erreicht nur einer diese Grenze, ist er der endgültige Verlierer. Erreichen zwei oder drei Spieler gleichzeitig die Grenze, spielen sie ein Stechen. Dabei entfallen Klopfen und Passen. Der vierte Stich entscheidet: Der Gewinner ist gerettet, bis nur noch der endgültige Verlierer übrig bleibt. Im Online-Test wird der Geber im Stechen neu ausgelost.</p>
+    <h3>9. Online spielen</h3>
+    <p>🤖 KI-Spieler sind ausdrücklich gekennzeichnet. Die Karten werden auf dem Server zufällig gemischt; weder die anderen Spieler noch die KI bekommen Einblick in deine Hand. Bei einer Verbindungsunterbrechung kann man sich erneut anmelden und weiterspielen. Während der kostenlosen Alpha-Version kann ein Mitspieler die Partie ohne Bierbuchung abbrechen.</p>
+  </div>
+</dialog>
+<script type="module" id="app">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const URL='https://ipvgikposcbwpbwehpbw.supabase.co';
+const KEY='sb_publishable_9_cje1CsYa1WjgByeiLolQ_tablDBPZ';
+const supabase=createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+const SUITS=["♣","♠","♥","♦"],SUIT_NAMES={"♣":"Kreuz","♠":"Pik","♥":"Herz","♦":"Karo"};
+let member=null,authGeneration=0,lobbyData={mein_tisch:null,tische:[]},snapshot=null,gameMode=false;
+let queue=Promise.resolve(),polling=false,manualPending=false,timer=null,failures=0;
+let messageText="Tuppstube wird geladen …",messageWarn=false,messageUntil=Infinity;
+let soundOn=false,ac=null,heardId=null,heardSequence=0;
+const el=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e;};
+function badge(text,kind=""){return el("span","badge "+kind,text);}
+function showMessage(text="",warn=false,duration=7000){messageText=text;messageWarn=warn;messageUntil=duration===Infinity?Infinity:Date.now()+duration;paintNotice();}
+function paintNotice(){
+  const show=!!messageText&&Date.now()<messageUntil;
+  $("notice").className=show?"notice"+(messageWarn?" warn":""):"notice hide";
+  $("notice").textContent=show?messageText:"";
+}
+function currentTable(){return lobbyData.tische.find(t=>t.id===lobbyData.mein_tisch)||null;}
+function assertGeneration(epoch){if(epoch!==authGeneration||!member)throw new Error("SESSION_CHANGED");}
+async function lobbyCall(aktion="liste",tisch=null){
+  const epoch=authGeneration,params={aktion};if(tisch!==null)params.gewuenschter_tisch=tisch;
+  const {data,error}=await supabase.rpc("tuppen_lobby",params);assertGeneration(epoch);
+  if(error)throw new Error(error.message||"Tischverwaltung nicht erreichbar.");
+  if(!data||!Array.isArray(data.tische))throw new Error("Ungültige Antwort der Tischverwaltung.");
+  lobbyData=data;return data;
+}
+async function edgeCall(body){
+  const epoch=authGeneration;
+  const {data,error}=await supabase.functions.invoke("tuppen-spiel",{body});assertGeneration(epoch);
+  if(error){
+    let payload=null,status=null;
+    try{const ctx=error.context;status=ctx?.status??null;if(typeof ctx?.json==="function")payload=await ctx.json();}catch{}
+    const msg=payload?.fehler||(status===401?"Anmeldung abgelaufen. Bitte am Stammtisch erneut anmelden.":"Spielserver nicht erreichbar.");
+    const e=new Error(msg+(status?" ("+status+")":""));e.code=payload?.code;e.status=status;throw e;
+  }
+  if(!data||typeof data!=="object")throw new Error("Ungültige Antwort des Spielservers.");
+  if(data.tisch){
+    const s=data.tisch,g=s.partie;
+    if(g?.id!==heardId){heardId=g?.id??null;heardSequence=g?.knock?.sequence??0;}
+    else if(g?.knock&&g.knock.sequence>heardSequence){heardSequence=g.knock.sequence;knock(g.knock.value);}
+    snapshot=s;
+  }
+  if(!data.ok)showMessage(data.fehler||"Bitte erneut versuchen.",true,6500);
+  return data;
+}
+function report(err){
+  if(err?.message==="SESSION_CHANGED")return;
+  failures=Math.min(5,failures+1);
+  showMessage(err?.message||"Verbindung unterbrochen. Neuer Versuch folgt.",true,11000);
+}
+function schedule(){
+  clearTimeout(timer);if(!member||document.hidden||manualPending||polling)return;
+  const active=gameMode&&snapshot?.status==="spielt";
+  const delay=failures?Math.min(12000,3500+failures*1500):active?1400:gameMode?3200:lobbyData.mein_tisch!==null?2300:4500;
+  timer=setTimeout(pollOnce,delay);
+}
+async function poll(){
+  if(!member)return;
+  if(gameMode&&snapshot?.tisch_id){
+    try{await edgeCall({aktion:"laden",tisch_id:snapshot.tisch_id});}
+    catch(e){
+      if(e.status===403&&e.code==="TISCH"){snapshot=null;gameMode=false;await lobbyCall();showMessage("Du sitzt nicht mehr an diesem Tisch.",true);}
+      else throw e;
+    }
+  }else{
+    await lobbyCall();
+    const mine=currentTable();
+    if(mine?.status==="spielt"){
+      await edgeCall({aktion:"laden",tisch_id:mine.id});
+      gameMode=!!snapshot;
+    }
+  }
+  failures=0;
+}
+function pollOnce(){
+  if(polling||manualPending||!member||document.hidden)return;
+  polling=true;clearTimeout(timer);
+  queue=queue.then(poll).catch(report).finally(()=>{polling=false;render();schedule();});
+}
+function manual(work){
+  if(!member||manualPending)return;
+  clearTimeout(timer);manualPending=true;showMessage("");render();
+  queue=queue.then(async()=>{await work();failures=0;}).catch(report).finally(()=>{manualPending=false;render();schedule();});
+}
+function startTisch(id){
+  manual(async()=>{const res=await edgeCall({aktion:"starten",tisch_id:id});if(res.ok&&snapshot){gameMode=true;}});
+}
+function leaveTisch(){
+  manual(async()=>{await lobbyCall("verlassen");snapshot=null;gameMode=false;showMessage("Du hast den Tupp­tisch verlassen.");});
+}
+function backToLobby(){
+  manual(async()=>{gameMode=false;snapshot=null;heardId=null;await lobbyCall();if(currentTable()?.status==="spielt"){await edgeCall({aktion:"laden",tisch_id:currentTable().id});gameMode=!!snapshot;}});
+}
+function doMove(zug,karte){
+  const s=snapshot,g=s?.partie;
+  if(!s||!g||g.beendet||g.abgebrochen)return;
+  // Die Versionsnummer des tatsächlich angezeigten Spielzugs mitsenden.
+  const body={aktion:"zug",tisch_id:s.tisch_id,partie_id:g.id,version:g.version,zug};
+  if(karte)body.karte=karte;
+  manual(()=>edgeCall(body));
+}
+$("abortGame").onclick=()=>{
+  const s=snapshot,g=s?.partie;if(!g||g.beendet)return;
+  if(!confirm("Kostenloses Übungsspiel für alle am Tisch abbrechen? Es wird kein Bier abgebucht."))return;
+  manual(()=>edgeCall({aktion:"abbrechen",tisch_id:s.tisch_id,partie_id:g.id}));
+};
+$("createTable").onclick=()=>manual(()=>lobbyCall("erstellen"));
+$("ruleButton").onclick=()=>{$("rules").showModal();};
+$("closeRules").onclick=()=>{$("rules").close();};
+function knock(n){
+  if(!soundOn||!ac)return;
+  const base=ac.currentTime+.02;
+  for(let j=0;j<Math.min(n,7);j++){
+    const len=Math.floor(ac.sampleRate*.08),buf=ac.createBuffer(1,len,ac.sampleRate),a=buf.getChannelData(0);
+    for(let i=0;i<len;i++){const t=i/ac.sampleRate;a[i]=.38*Math.exp(-t*66)*(Math.sin(2*Math.PI*180*t)+.4*Math.sin(2*Math.PI*360*t)+.24*(Math.random()*2-1));}
+    const src=ac.createBufferSource(),gain=ac.createGain();src.buffer=buf;gain.gain.value=.45;src.connect(gain);gain.connect(ac.destination);src.start(base+j*.16);
+  }
+}
+$("sound").onclick=async()=>{
+  try{soundOn=!soundOn;if(soundOn){ac??=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();knock(1);}}
+  catch{soundOn=false;}
+  $("sound").textContent=soundOn?"🔊 Ton":"🔇 Ton";$("sound").setAttribute("aria-pressed",String(soundOn));
+};
+function btn(label,fn,cl="",disabled=false){
+  const b=el("button","action "+cl,label);b.type="button";b.onclick=fn;b.disabled=disabled||manualPending;return b;
+}
+function lobbyRender(){
+  const mine=currentTable();$("createTable").disabled=manualPending||lobbyData.mein_tisch!==null;
+  const list=$("tableList");list.replaceChildren();
+  if(!lobbyData.tische.length){list.append(el("div","empty-state","Noch kein Tupp­tisch eröffnet. Eröffne den ersten Tisch!"));return;}
+  for(const t of lobbyData.tische){
+    const own=t.id===lobbyData.mein_tisch,card=el("article","lobby-card"+(own?" mine":""));
+    const heading=el("div","table-count");heading.append(el("h3","","Tupp­tisch "+t.id),badge(t.sitze.length+" / 4",own?"dealer":""));card.append(heading);
+    const seats=el("div","lobby-seats");
+    for(let p=0;p<4;p++){
+      const s=t.sitze.find(x=>x.platz===p);
+      const seat=el("div","lobby-seat"+(!s?" empty":""));
+      seat.append(el("strong","",s?"👤 "+(s.name||"Mitglied"):"Freier Platz"));
+      seat.append(el("small","",s?(s.bin_ich?"Du":s.gastgeber?"Gastgeber":"Mitglied"):"Wird bei Spielstart mit KI besetzt"));
+      if(s?.bin_ich&&s.gastgeber)seat.append(el("small","","Gastgeber"));
+      seats.append(seat);
+    }
+    card.append(seats);
+    let actions=el("div","lobby-actions");
+    if(own){
+      if(t.status==="spielt")actions.append(btn("Zum laufenden Spiel",()=>manual(async()=>{await edgeCall({aktion:"laden",tisch_id:t.id});gameMode=true;})));
+      else{
+        if(t.bin_gastgeber)actions.append(btn("🃏 Übungsspiel starten",()=>startTisch(t.id),"green"));
+        else card.append(el("p","table-note","Der Gastgeber startet die Partie."));
+        actions.append(btn("Tisch verlassen",leaveTisch,"dull"));
+      }
+    }else actions.append(btn(t.sitze.length===4?"Tisch ist voll":"Beitreten",()=>manual(()=>lobbyCall("beitreten",t.id)),"",lobbyData.mein_tisch!==null||t.sitze.length===4||t.status!=="wartet"));
+    card.append(actions);list.append(card);
+  }
+}
+function cardNode(c,opts={}){
+  const playable=!!opts.click&&!manualPending,node=el(playable?"button":"div","card"+(opts.mini?" mini":"")+(opts.hidden?" hidden":"")+(c&&["♥","♦"].includes(c.s)?" red":"")+(opts.legal?" legal":""));
+  if(playable){node.type="button";node.onclick=opts.click;}
+  if(opts.hidden){node.textContent="◆";node.setAttribute("aria-label","Verdeckte Karte");if(!playable)node.setAttribute("role","img");return node;}
+  const title=SUIT_NAMES[c.s]+" "+c.r;node.setAttribute("aria-label",title);node.title=title;if(!playable)node.setAttribute("role","img");
+  for(const end of [false,true]){const cn=el("span","corner"+(end?" end":""));cn.append(el("span","",c.r),el("span","",c.s));node.append(cn);}
+  node.append(el("span","emblem",c.s));return node;
+}
+function nameOf(g,seat){return g.seats.find(x=>x.platz===seat)?.name||"Spieler";}
+const relative=(p,me)=>(p-me+4)%4;
+function renderSeat(g,s){
+  const i=relative(s.platz,g.platz),seat=$("seat"+i);
+  const inRound=["play","respond","trickEnd","specialChoice"].includes(g.state),inDraw=["draw","drawDone"].includes(g.state);
+  const current=g.state==="play"&&g.turn===s.platz||g.state==="respond"&&g.pending===s.platz||g.state==="specialChoice"&&g.specialPlayer===s.platz;
+  seat.className="seat "+["south","west","north","east"][i]+(current?" current":"")+(inRound&&!s.active?" out":"");
+  seat.replaceChildren(el("div","name",(s.ki?"🤖 ":"👤 ")+s.name));
+  if(s.ki)seat.append(badge("KI-Spieler","cpu"));else if(s.binIch)seat.append(badge("Du","human"));
+  const pts=el("div","points");pts.append(el("strong","",String(s.score))," / 7 Punkte");seat.append(pts);
+  if(g.dealer===s.platz)seat.append(badge("Geber","dealer"));
+  if(g.state==="drawDone"&&g.firstLead===s.platz)seat.append(badge("Aufspiel","saved"));
+  if(inRound&&s.poor)seat.append(badge("ARM","poor"));
+  if(inRound&&g.specialOwner===s.platz)seat.append(badge("2 an 3 · fest 3","dealer"));
+  if(inRound&&s.passed!==null)seat.append(badge("Passt +"+s.passed));
+  if(inRound&&!s.participated)seat.append(badge("Gerettet","saved"));
+  if(current)seat.append(badge(["respond","specialChoice"].includes(g.state)?"Entscheidung":"Am Zug"));
+  if(inDraw){
+    const drawn=g.draws.find(x=>x.p===s.platz);
+    if(drawn){const d=el("div","draw-cards");d.append(cardNode(drawn.card,{mini:true}));seat.append(d);}
+    return;
+  }
+  if(!s.binIch){
+    const backs=el("div","backs");if(inRound&&s.active)for(let k=0;k<s.handCount;k++)backs.append(el("span","back"));
+    seat.append(backs);return;
+  }
+  if(inRound&&s.active){
+    const hand=el("div","hand");
+    if(g.ownHand){
+      const legal=new Set(g.can.legal);
+      for(const c of g.ownHand.slice().sort((a,b)=>SUITS.indexOf(a.s)-SUITS.indexOf(b.s)||b.v-a.v))hand.append(cardNode(c,{legal:legal.has(c.id),click:legal.has(c.id)?()=>doMove("play",c.id):null}));
+    }else{
+      for(let k=0;k<s.handCount;k++)hand.append(cardNode(null,{hidden:true,click:g.can.reveal?()=>doMove("reveal"):null}));
+    }
+    seat.append(hand);
+  }
+}
+function status(head,msg=""){$("headline").textContent=head;$("message").textContent=msg;}
+function actionsAdd(label,fn,cl="",disabled=false){$("actions").append(btn(label,fn,cl,disabled));}
+function gameRender(){
+  const s=snapshot,g=s?.partie;
+  $("actions").replaceChildren();$("resultPanel").classList.add("hide");$("resultNote").textContent="";
+  $("tableNumber").textContent=s?"Tisch "+s.tisch_id:"";
+  $("gameTable").classList.toggle("hide",!g||g.abgebrochen);
+  $("gameEmpty").classList.toggle("hide",!!g&&!g.abgebrochen);
+  $("logPanel").classList.toggle("hide",!g||g.abgebrochen);
+  $("abortGame").classList.toggle("hide",!g||g.beendet||g.abgebrochen||s?.status!=="spielt");
+  $("abortGame").disabled=manualPending;
+  if(!g||g.abgebrochen){
+    $("roundLabel").textContent="Übungsspiel";$("phaseLabel").textContent="Tuppstube";
+    $("emptyTitle").textContent=g?.abgebrochen?"Übungspartie abgebrochen":"Tisch wartet";
+    $("emptyMessage").textContent="Es wurde kein Bier abgebucht.";
+    status("Du kannst zum Tisch zurückkehren.","");
+    actionsAdd("Zurück zum Tisch",backToLobby,"dull");
+    if(s?.bin_gastgeber&&s.status==="wartet")actionsAdd("Neue Partie starten",()=>startTisch(s.tisch_id),"green");
+    return;
+  }
+  for(const p of g.seats)renderSeat(g,p);
+  for(let i=0;i<4;i++)$("played"+i).replaceChildren();
+  for(const x of g.cards)$("played"+relative(x.p,g.platz)).append(cardNode(x.card,{mini:true}));
+  const draw=["draw","drawDone"].includes(g.state);
+  $("roundLabel").textContent=g.round?"Runde "+g.round:"Erstes Aufspiel auslosen";
+  $("phaseLabel").textContent=g.playoff||g.result?.wasPlayoff?"Stechen":"Kneipentuppen";
+  $("valueLabel").textContent=g.playoff||g.result?.wasPlayoff?"Stechen":"Spielwert";
+  $("value").textContent=draw||g.playoff||g.result?.wasPlayoff?"–":String(g.value);
+  $("trick").textContent=draw?"Aufspiel auslosen":"Stich "+g.trick+" / 4";
+  const me=g.platz,can=g.can,lead=g.cards[0]?.card.s,suffix=lead?" · "+SUIT_NAMES[lead]+" bedienen":"";
+  if(g.state==="draw")status(g.drawPlayers.length<4?"Gleichstand!":"Wer spielt zuerst auf?","Die Karten werden auf dem Server zufällig gezogen.");
+  else if(g.state==="drawDone")status(nameOf(g,g.firstLead)+" spielt zuerst auf.",nameOf(g,g.dealer)+" gibt. Alle Karten werden neu gemischt und 2 + 2 ausgeteilt.");
+  else if(g.state==="specialChoice"){
+    status(g.specialPlayer===me?"2 an 3 klopfen?":nameOf(g,g.specialPlayer)+" entscheidet über 2 an 3.","Der berechtigte Spieler entscheidet zuerst.");
+    if(can.reveal)actionsAdd(g.specialPlayer===me?"Karten ansehen & verzichten":"Karten ansehen",()=>doMove("reveal"),"dull");
+    if(can.special)actionsAdd("👊 Blind 2 an 3",()=>doMove("special"));
+    if(can.declineSpecial)actionsAdd("Verzichten (blind bleiben)",()=>doMove("declineSpecial"),"dull");
+  }else if(g.state==="respond"){
+    status(g.pending===me?"Deine Entscheidung!":nameOf(g,g.pending)+" entscheidet …","Spielwert "+g.value+" · Passen kostet "+g.responseOld+" Punkt"+(g.responseOld===1?"":"e")+".");
+    if(can.reveal)actionsAdd("Karten ansehen",()=>doMove("reveal"),"dull");
+    if(can.hold)actionsAdd("✓ Halten",()=>doMove("hold"),"green");
+    if(can.pass)actionsAdd("Passen +"+g.responseOld,()=>doMove("pass"),"red");
+  }else if(g.state==="play"){
+    const us=g.seats.find(x=>x.platz===me);
+    status(g.turn===me?"Du bist dran!":nameOf(g,g.turn)+" ist dran.",us.active?(g.ownHand?(g.turn===me?"Lege eine passende Karte"+suffix+".":"Du darfst klopfen oder passen, sofern erlaubt."):"Deine Karten sind noch verdeckt."):"Du schaust für diese Runde zu.");
+    if(can.reveal)actionsAdd("Karten ansehen",()=>doMove("reveal"),"dull");
+    if(can.special)actionsAdd("👊 Blind 2 an 3",()=>doMove("special"));
+    if(can.raise)actionsAdd("👊 "+(!us.seen?"Blind ":"")+(g.value+1)+" klopfen",()=>doMove("raise"));
+    if(can.pass)actionsAdd("Passen +"+g.value,()=>doMove("pass"),"red");
+  }else if(g.state==="trickEnd")status(nameOf(g,g.lastWinner)+" hat den Stich.","Gleich folgt das nächste Aufspiel.");
+  else if(g.state==="roundEnd"||g.state==="gameEnd"){
+    if(g.state==="gameEnd"){
+      status("🍺 "+nameOf(g,g.gameLoser)+" gibt einen aus!","Nur eine virtuelle Testabrechnung. Es wird nichts verbucht.");
+      actionsAdd("Zurück zum Tisch",backToLobby,"dull");
+      if(s.bin_gastgeber&&s.status==="wartet")actionsAdd("Neue Partie starten",()=>startTisch(s.tisch_id),"green");
+    }else if(g.playoff){
+      status(g.result.wasPlayoff?nameOf(g,g.result.winner)+" ist gerettet!":"Stechen erforderlich!",g.playoffSeats.map(p=>nameOf(g,p)).join(" und ")+" spielen gleich weiter.");
+    }else status(nameOf(g,g.result.winner)+" gewinnt die Runde.","Die nächste Runde beginnt gleich.");
+    $("resultPanel").classList.remove("hide");
+    $("resultTitle").textContent=g.state==="gameEnd"?"Virtuelle Bierrunde (Test)":g.result.wasPlayoff?"Spielstand":"Strafpunkte dieser Runde";
+    $("results").replaceChildren(...g.seats.map(p=>{
+      const r=el("div");r.append(el("span","",(p.ki?"🤖 ":"")+p.name),el("strong","",g.state==="gameEnd"?(p.platz===g.gameLoser?"−3 🍺":"+1 🍺"):("+"+g.result.add[p.platz]+" → "+p.score)));return r;
+    }));
+    if(g.state==="gameEnd")$("resultNote").textContent="Es wurde kein Bier vom Konto abgezogen oder gutgeschrieben.";
+  }
+  $("log").replaceChildren(...g.logs.map(x=>el("li","",x)));
+}
+function render(){
+  paintNotice();
+  $("loginPanel").classList.toggle("hide",!!member||messageText==="Tuppstube wird geladen …");
+  $("lobby").classList.toggle("hide",!member||gameMode);
+  $("game").classList.toggle("hide",!member||!gameMode);
+  document.body.setAttribute("aria-busy",String(manualPending));
+  if(member){if(gameMode)gameRender();else lobbyRender();}
+}
+async function init(){
+  const epoch=++authGeneration;clearTimeout(timer);
+  try{
+    const {data,error}=await supabase.auth.getUser();
+    if(epoch!==authGeneration)return;
+    member=error?null:data?.user||null;
+    if(!member){showMessage("Bitte melde dich am Stammtisch an.",false,Infinity);render();return;}
+    lobbyData={mein_tisch:null,tische:[]};snapshot=null;gameMode=false;
+    showMessage("");render();pollOnce();
+  }catch{if(epoch===authGeneration){member=null;showMessage("Anmeldung konnte nicht geprüft werden.",true,Infinity);render();}}
+}
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){authGeneration++;member=null;clearTimeout(timer);snapshot=null;gameMode=false;lobbyData={mein_tisch:null,tische:[]};showMessage("Bitte erneut anmelden.",false,Infinity);render();}
+  else if(event==="SIGNED_IN"&&session?.user&&session.user.id!==member?.id)setTimeout(init,0);
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else pollOnce();});
+window.addEventListener("online",()=>{showMessage("");pollOnce();});
+window.addEventListener("offline",()=>showMessage("Verbindung unterbrochen. Du kannst nach dem Wiederverbinden weiterspielen.",true,Infinity));
+render();init();
+</script>
+</body>
+</html>
