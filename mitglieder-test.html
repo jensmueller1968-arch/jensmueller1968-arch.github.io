@@ -264,6 +264,35 @@ a {
 }
 .prost-zaehler strong{color:#fff1b1;font-variant-numeric:tabular-nums;}
 .prost-zaehler .prost-label{font-weight:bold;}
+
+/* Betreiberstatistik: nur auf Abruf, im bestehenden Betreiberbereich. */
+#betreiber-statistik{border-top:1px solid #aa8749;margin-top:18px;padding-top:14px;text-align:left;}
+#betreiber-statistik summary{cursor:pointer;background:#ffe08a;color:#391b10;border-radius:10px;padding:12px 14px;font-weight:bold;line-height:1.35;}
+#betreiber-statistik summary:focus-visible,#betreiber-statistik button:focus-visible,#betreiber-statistik select:focus-visible{outline:2px solid #fff5d8;outline-offset:3px;}
+.statistik-werkzeuge{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:15px 0;}
+.statistik-zeitwahl{display:grid;gap:5px;flex:1;min-width:145px;font-size:13px;color:#ffe8b0;}
+#statistik-zeitraum,#statistik-aktualisieren{min-height:44px;box-sizing:border-box;border:1px solid #e8c66a;border-radius:9px;padding:9px 10px;background:#391b10;color:#fff4d4;font:inherit;}
+#statistik-zeitraum{width:100%;font-size:15px;}
+#statistik-aktualisieren{cursor:pointer;font-size:14px;font-weight:bold;}
+#statistik-aktualisieren:disabled{opacity:.6;cursor:wait;}
+#statistik-meldung{color:#ffe8b0;font-size:14px;line-height:1.45;margin:10px 0;}
+#statistik-inhalt[hidden]{display:none;}
+.statistik-kennzahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px;}
+.statistik-kennzahl{min-width:0;background:#26180f;border:1px solid #886d40;border-radius:10px;padding:12px 10px;}
+.statistik-kennzahl strong{display:block;color:#ffe08a;font-size:25px;line-height:1.1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.statistik-kennzahl span{display:block;margin-top:6px;color:#e8dccb;font-size:12px;line-height:1.35;}
+.statistik-h4{color:#ffe08a;margin:16px 0 4px;font-size:16px;}
+.statistik-untertitel,.statistik-hinweis{color:#e5d7c3;line-height:1.45;font-size:12px;margin:5px 0 12px;}
+.statistik-balkenliste{list-style:none;padding:0;margin:12px 0;display:grid;gap:12px;}
+.statistik-balkenbeschriftung{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:#fff2d6;font-size:14px;margin-bottom:5px;}
+.statistik-balkenbeschriftung strong{color:#ffe08a;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.statistik-balkenhintergrund{height:11px;background:rgba(255,255,255,.13);border-radius:8px;overflow:hidden;}
+.statistik-balken{height:100%;background:#e8bd62;border-radius:8px;}
+.statistik-detail{margin:10px 0 12px;padding:0;}
+.statistik-detail div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #80613d;}
+.statistik-detail dt{font-size:13px;color:#e8dccb;}
+.statistik-detail dd{margin:0;color:#ffe08a;font-variant-numeric:tabular-nums;font-weight:bold;white-space:nowrap;}
+@media(max-width:370px){.statistik-kennzahlen{grid-template-columns:1fr;}.statistik-werkzeuge{align-items:stretch;}.statistik-zeitwahl,#statistik-aktualisieren{width:100%;}}
 </style>
 </head>
 <body>
@@ -422,6 +451,34 @@ a {
     </button>
 
     <p id="betreiber-meldung" role="status"></p>
+
+    <details id="betreiber-statistik">
+      <summary>📊 Nutzungsstatistik</summary>
+      <div class="statistik-werkzeuge">
+        <label class="statistik-zeitwahl" for="statistik-zeitraum">Zeitraum
+          <select id="statistik-zeitraum">
+            <option value="heute">Heute</option>
+            <option value="gestern">Gestern</option>
+            <option value="7tage" selected>Letzte 7 Tage</option>
+            <option value="30tage">Letzte 30 Tage</option>
+            <option value="gesamt">Gesamte Laufzeit</option>
+          </select>
+        </label>
+        <button id="statistik-aktualisieren" type="button">↻ Aktualisieren</button>
+      </div>
+      <p id="statistik-meldung" role="status" aria-live="polite"></p>
+      <div id="statistik-inhalt" hidden>
+        <h4 class="statistik-h4">Überblick</h4>
+        <div id="statistik-kennzahlen" class="statistik-kennzahlen"></div>
+        <h4 class="statistik-h4">Genutzte Funktionen</h4>
+        <p class="statistik-untertitel">Anzahl gespeicherter Vorgänge im gewählten Zeitraum, nicht die Nutzungsdauer.</p>
+        <ul id="statistik-balkenliste" class="statistik-balkenliste" aria-label="Aktivitäten nach Anzahl"></ul>
+        <h4 class="statistik-h4">Weitere Zahlen</h4>
+        <dl id="statistik-details" class="statistik-detail"></dl>
+        <p class="statistik-hinweis">Gelöschte Vorgänge fehlen in der Auswertung. Der bisherige Seitenaufrufzähler enthält keine einzelnen Zeitpunkte. Anwesenheit zeigt nur die letzten 5 Minuten, unabhängig vom gewählten Zeitraum. ¹ Aktueller Status der im Zeitraum erstellten Gästebucheinträge bzw. gestarteten Tupp-Partien. Reale Mitspieler bezieht sich auf die ursprüngliche Besetzung beim Spielstart.</p>
+      </div>
+    </details>
+
 
 </div>
 <input id="suche" type="search"
@@ -952,6 +1009,162 @@ box.append(countdown);
   button.onclick = () => prostSenden(m.id);
   box.append(button);
 }
+
+// Ausschliesslich der Betreiber darf die Statistik aufrufen.
+// Die entscheidende Berechtigungspruefung erfolgt in der Datenbank.
+const statistikBetreiberId = '486adbf1-49f8-4468-9c91-7ed6308a88d5';
+const statistikPanel = document.getElementById('betreiber-statistik');
+const statistikZeitraum = document.getElementById('statistik-zeitraum');
+const statistikAktualisieren = document.getElementById('statistik-aktualisieren');
+const statistikMeldung = document.getElementById('statistik-meldung');
+const statistikInhalt = document.getElementById('statistik-inhalt');
+const statistikKennzahlen = document.getElementById('statistik-kennzahlen');
+const statistikBalkenliste = document.getElementById('statistik-balkenliste');
+const statistikDetails = document.getElementById('statistik-details');
+let statistikAbfrage = 0;
+
+function statistikLeeren() {
+  statistikInhalt.hidden = true;
+  statistikKennzahlen.replaceChildren();
+  statistikBalkenliste.replaceChildren();
+  statistikDetails.replaceChildren();
+}
+
+function statistikSchliessen() {
+  ++statistikAbfrage;
+  statistikPanel.open = false;
+  statistikLeeren();
+  statistikMeldung.textContent = '';
+  statistikAktualisieren.disabled = false;
+}
+
+function statistikZahl(wert) {
+  if (typeof wert !== 'number' && !(typeof wert === 'string' && /^\d+$/.test(wert))) {
+    throw new Error('Fehlende Statistikzahl');
+  }
+  const n = Number(wert);
+  if (!Number.isSafeInteger(n) || n < 0) throw new Error('Ungültige Statistikzahl');
+  return n;
+}
+const statistikFormat = new Intl.NumberFormat('de-DE');
+const statistikDatum = new Intl.DateTimeFormat('de-DE', { timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric' });
+const statistikUhrzeit = new Intl.DateTimeFormat('de-DE', { timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit' });
+
+function statistikAnzeigen(daten, zeitraum) {
+  if (daten?.zeitraum !== zeitraum) throw new Error('Falscher Zeitraum');
+  const u = daten.ueberblick, a = daten.aktivitaeten, d = daten.details;
+  const kennzahlen = [
+    ['Mitgliederprofile gesamt', u.profile_gesamt],
+    ['Neue Profile im Zeitraum', u.profile_neu],
+    ['Stammtisch aktiv · letzte 5 Min.', u.stammtisch_aktiv_5min],
+    ['Seitenaufrufe gesamt', u.seitenaufrufe_gesamt]
+  ].map(([label,n]) => [label,statistikZahl(n)]);
+
+  const aktivitaeten = [
+    ['💬 Chatnachrichten', a.chat],
+    ['🍻 Zuprosten angenommen', a.zuprosten],
+    ['🃏 Tupp-Partien gestartet', a.tuppen],
+    ['📖 Gästebucheinträge', a.gaestebuch],
+    ['🤝 Freundschaftsanfragen', a.freundschaften]
+  ].map(([label,n]) => [label,statistikZahl(n)]).sort((a,b) => b[1]-a[1]);
+
+  const details = [
+    ['Zuprosten-Einladungen gesendet', d.prost_einladungen],
+    ['Gästebucheinträge freigegeben¹', d.gaestebuch_freigegeben],
+    ['Freundschaften angenommen', d.freundschaften_angenommen],
+    ['Tupp-Partien beendet¹', d.tuppen_fertig],
+    ['Tupp-Partien abgebrochen¹', d.tuppen_abgebrochen],
+    ['Tupp-Partien noch laufend¹', d.tuppen_laufend],
+    ['Tupp-Partien mit mindestens 2 realen Mitgliedern gestartet', d.tuppen_mehrere_mitglieder]
+  ].map(([label,n]) => [label,statistikZahl(n)]);
+
+  const stand = new Date(daten.stand);
+  const anfang = daten.von === null ? null : new Date(daten.von);
+  const bis = new Date(daten.bis);
+  if (!Number.isFinite(stand.getTime()) || !Number.isFinite(bis.getTime()) ||
+      (anfang && !Number.isFinite(anfang.getTime()))) throw new Error('Ungültiges Statistikdatum');
+  const beschriftung = zeitraum === 'gesamt' ? 'Gesamte Laufzeit' :
+    (zeitraum === 'gestern' || zeitraum === 'heute') ? statistikDatum.format(anfang) :
+    statistikDatum.format(anfang) + ' – ' + statistikDatum.format(bis);
+
+  statistikLeeren();
+  for (const [label,n] of kennzahlen) {
+    const kachel = document.createElement('div');
+    kachel.className = 'statistik-kennzahl';
+    const zahl = document.createElement('strong');
+    zahl.textContent = statistikFormat.format(n);
+    const titel = document.createElement('span');
+    titel.textContent = label;
+    kachel.append(zahl,titel);
+    statistikKennzahlen.append(kachel);
+  }
+  const maximum = Math.max(1,...aktivitaeten.map(a=>a[1]));
+  for (const [label,n] of aktivitaeten) {
+    const zeile = document.createElement('li');
+    const kopf = document.createElement('div');
+    kopf.className = 'statistik-balkenbeschriftung';
+    const titel = document.createElement('span');
+    titel.textContent = label;
+    const zahl = document.createElement('strong');
+    zahl.textContent = statistikFormat.format(n);
+    kopf.append(titel,zahl);
+    const hintergrund = document.createElement('div');
+    hintergrund.className = 'statistik-balkenhintergrund';
+    hintergrund.setAttribute('aria-hidden','true');
+    const balken = document.createElement('div');
+    balken.className = 'statistik-balken';
+    balken.style.width = (100*n/maximum) + '%';
+    hintergrund.append(balken);
+    zeile.append(kopf,hintergrund);
+    statistikBalkenliste.append(zeile);
+  }
+  for (const [label,n] of details) {
+    const zeile = document.createElement('div');
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    const dd = document.createElement('dd');
+    dd.textContent = statistikFormat.format(n);
+    zeile.append(dt,dd);
+    statistikDetails.append(zeile);
+  }
+  statistikInhalt.hidden = false;
+  statistikMeldung.textContent = beschriftung + ' · Stand ' + statistikDatum.format(stand)
+    + ', ' + statistikUhrzeit.format(stand) + ' Uhr';
+}
+
+async function statistikLaden() {
+  if (eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
+  const abfrage = ++statistikAbfrage;
+  const zeitraum = statistikZeitraum.value;
+  statistikLeeren();
+  statistikAktualisieren.disabled = true;
+  statistikMeldung.textContent = 'Statistik wird geladen …';
+  try {
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik',{p_zeitraum:zeitraum});
+    if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
+    if (error) throw error;
+    statistikAnzeigen(data,zeitraum);
+  } catch (error) {
+    if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
+    statistikLeeren();
+    statistikMeldung.textContent = 'Statistik konnte nicht geladen werden. Bitte erneut versuchen.';
+    console.warn('Betreiberstatistik konnte nicht geladen werden',error?.code || error?.message);
+  } finally {
+    if (abfrage === statistikAbfrage) statistikAktualisieren.disabled = false;
+  }
+}
+statistikPanel.addEventListener('toggle', () => {
+  if (statistikPanel.open) statistikLaden();
+  else {
+    ++statistikAbfrage;
+    statistikLeeren();
+    statistikMeldung.textContent = '';
+    statistikAktualisieren.disabled = false;
+  }
+});
+statistikZeitraum.addEventListener('change',statistikLaden);
+statistikAktualisieren.addEventListener('click',statistikLaden);
+
   document.getElementById('betreiber-auffuellen')
     .addEventListener('click', async () => {
 
@@ -1991,7 +2204,8 @@ if (aktuell !== generation) return;
 if (freundFehler) throw freundFehler;
     eigeneId = auth.user.id;
     document.getElementById('betreiberbereich').hidden =
-    eigeneId !== '486adbf1-49f8-4468-9c91-7ed6308a88d5';
+    eigeneId !== statistikBetreiberId;
+    if (eigeneId !== statistikBetreiberId) statistikSchliessen();
 freundschaften = freundDaten || [];
     const { data: prostDaten, error: prostFehler } = await prostUebersichtLaden();
 
@@ -2074,6 +2288,7 @@ glocke.setAttribute('aria-label', 'Benachrichtigungen');
     bereich.hidden = true;
     document.getElementById('bierguthaben').hidden = true;
     document.getElementById('betreiberbereich').hidden = true;
+    statistikSchliessen();
 document.getElementById('betreiber-meldung').textContent = '';
 document.getElementById('freibier-anzeige').textContent = '';
 document.getElementById('kaufbier-anzeige').textContent = '';
