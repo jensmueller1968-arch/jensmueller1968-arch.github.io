@@ -95,7 +95,7 @@ header{align-items:flex-start;flex-wrap:wrap}.header-actions{display:flex;flex-w
     <h3>8. Spielende und Stechen</h3>
     <p>Ab 7 Strafpunkten hat ein Spieler verloren. Erreicht nur einer diese Grenze, ist er der endgültige Verlierer. Erreichen zwei oder drei Spieler gleichzeitig die Grenze, spielen sie ein Stechen. Dabei entfallen Klopfen und Passen. Der vierte Stich entscheidet: Der Gewinner ist gerettet, bis nur noch der endgültige Verlierer übrig bleibt. Im Online-Test wird der Geber im Stechen neu ausgelost.</p>
     <h3>9. Online spielen</h3>
-    <p>🤖 KI-Spieler sind ausdrücklich gekennzeichnet. Die Karten werden auf dem Server zufällig gemischt; weder die anderen Spieler noch die KI bekommen Einblick in deine Hand. Vor jeder Partie bestätigen alle realen Spieler ihre Bereitschaft am wartenden Tisch. Nicht bereite Plätze darf der Gastgeber freigeben; ohne Lebenszeichen aus der Tuppstube wird ein wartender Sitzplatz nach 60 Sekunden bei der nächsten Lobby-Abfrage freigegeben. Wer am Zug ist oder eine Pflichtentscheidung treffen muss, hat 60 Sekunden Zeit. In den letzten 15 Sekunden erscheint eine Warnung. Nach Ablauf übernimmt die KI den Sitzplatz bis zum Ende der Partie. Bei einer kurzen Verbindungsunterbrechung kann man innerhalb der verbleibenden Zeit zurückkehren. Bei einer neuen Partie spielt man wieder selbst. Während der kostenlosen Alpha-Version kann ein Mitspieler die Partie ohne Bierbuchung abbrechen.</p>
+    <p>🤖 KI-Spieler sind ausdrücklich gekennzeichnet. Die Karten werden auf dem Server zufällig gemischt; weder die anderen Spieler noch die KI bekommen Einblick in deine Hand. Vor jeder Partie bestätigen alle realen Spieler ihre Bereitschaft am wartenden Tisch. Nicht bereite Plätze darf der Gastgeber freigeben; ohne Lebenszeichen aus der Tuppstube wird ein wartender Sitzplatz nach 30 Sekunden bei der nächsten Lobby-Abfrage freigegeben. Wer am Zug ist oder eine Pflichtentscheidung treffen muss, hat 25 Sekunden Zeit. In den letzten 10 Sekunden erscheint eine Warnung. Nach Ablauf übernimmt die KI den Sitzplatz bis zum Ende der Partie. Bei einer kurzen Verbindungsunterbrechung kann man innerhalb der verbleibenden Zeit zurückkehren. Bei einer neuen Partie spielt man wieder selbst. Während der kostenlosen Alpha-Version kann ein Mitspieler die Partie ohne Bierbuchung abbrechen.</p>
   </div>
 </dialog>
 <script type="module" id="app">
@@ -404,7 +404,7 @@ function paintTurnAlert(){
   const key=actor?g.id+":"+(clock?.key??[g.round,g.trick,g.state,p,g.value].join(":")):null;
   const remaining=clock&&clockSync?.id===g.id&&clockSync.key===clock.key?Math.max(0,Math.ceil((clockSync.end-performance.now())/1000)):null;
   if(!actor&&!me?.kiVertretung){alert.classList.add("hide");announcedTurn=null;warnedTurn=null;return;}
-  const urgent=mine&&remaining!==null&&remaining<=15;
+  const urgent=mine&&remaining!==null&&remaining<=10;
   alert.className="turn-alert"+(mine?" mine":"")+(urgent?" urgent":"");
   setAlertText("turnTitle",me?.kiVertretung?"🤖 Die KI spielt für dich":mine?"🔔 DU BIST DRAN!":actor?.kiVertretung?"🤖 KI spielt für "+actor.name:actor?.ki?"🤖 "+actor.name+" ist dran":"Warten auf "+(actor?.name||"Mitspieler")+" …");
   const hint=me?.kiVertretung?"Du kannst bis zum Ende zuschauen.":mine?(remaining===0?"Zeit abgelaufen – Server prüft die Übernahme.":urgent?"Jetzt entscheiden – sonst übernimmt die KI!":g.state==="respond"?"Halten oder passen":g.state==="specialChoice"?"Über 2 an 3 entscheiden":g.ownHand?"Spiele eine Karte":"Karten ansehen oder blind klopfen"):"";
