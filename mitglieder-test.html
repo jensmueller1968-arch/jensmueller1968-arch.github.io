@@ -579,7 +579,7 @@ a {
         <ul id="statistik-balkenliste" class="statistik-balkenliste" aria-label="Aktivitäten nach Anzahl"></ul>
         <h4 class="statistik-h4">Weitere Zahlen</h4>
         <dl id="statistik-details" class="statistik-detail"></dl>
-        <p class="statistik-hinweis">Gelöschte Vorgänge fehlen in der Auswertung. Der bisherige Seitenaufrufzähler enthält keine einzelnen Zeitpunkte. Anwesenheit zeigt nur die letzten 5 Minuten, unabhängig vom gewählten Zeitraum. ¹ Aktueller Status der im Zeitraum erstellten Gästebucheinträge bzw. gestarteten Tupp-Partien. Reale Mitspieler bezieht sich auf die ursprüngliche Besetzung beim Spielstart.</p>
+        <p class="statistik-hinweis">Gelöschte Vorgänge fehlen in der Auswertung. Der bisherige Seitenaufrufzähler enthält keine einzelnen Zeitpunkte. Anwesenheit zeigt nur die letzten 5 Minuten, unabhängig vom gewählten Zeitraum. ¹ Aktueller Status der im Zeitraum erstellten Gästebucheinträge bzw. gestarteten Spielpartien. Reale Mitspieler bezieht sich auf die ursprüngliche Besetzung beim Spielstart.</p>
       </div>
     </details>
 
@@ -1540,6 +1540,7 @@ function statistikAnzeigen(daten, zeitraum) {
     ['💬 Chatnachrichten', a.chat],
     ['🍻 Zuprosten angenommen', a.zuprosten],
     ['🃏 Tupp-Partien gestartet', a.tuppen],
+    ['🎲 42/18-Partien gestartet', a.wuerfel4218],
     ['📖 Gästebucheinträge', a.gaestebuch],
     ['🤝 Freundschaftsanfragen', a.freundschaften],
     ['👤 Profilaktualisierungen',a.profil_aenderungen],
@@ -1556,7 +1557,13 @@ function statistikAnzeigen(daten, zeitraum) {
     ['Tupp-Partien beendet¹', d.tuppen_fertig],
     ['Tupp-Partien abgebrochen¹', d.tuppen_abgebrochen],
     ['Tupp-Partien noch laufend¹', d.tuppen_laufend],
-    ['Tupp-Partien mit mindestens 2 realen Mitgliedern gestartet', d.tuppen_mehrere_mitglieder]
+    ['Tupp-Partien mit mindestens 2 realen Mitgliedern gestartet', d.tuppen_mehrere_mitglieder],
+    ['42/18-Partien beendet¹', d.wuerfel4218_fertig],
+    ['42/18-Partien abgebrochen¹', d.wuerfel4218_abgebrochen],
+    ['42/18-Partien noch laufend¹', d.wuerfel4218_laufend],
+    ['42/18-Partien mit mindestens 2 realen Mitgliedern gestartet', d.wuerfel4218_mehrere_mitglieder],
+    ['42/18-Partien an Dreiertischen', d.wuerfel4218_dreier],
+    ['42/18-Partien an Vierertischen', d.wuerfel4218_vierer]
   ].map(([label,n]) => [label,statistikZahl(n)]);
 
   const stand = new Date(daten.stand);
@@ -1621,7 +1628,7 @@ async function statistikLaden() {
   statistikAktualisieren.disabled = true;
   statistikMeldung.textContent = 'Statistik wird geladen …';
   try {
-    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik',{p_zeitraum:zeitraum});
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_spiele',{p_zeitraum:zeitraum});
     if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
     if (error) throw error;
     statistikAnzeigen(data,zeitraum);
