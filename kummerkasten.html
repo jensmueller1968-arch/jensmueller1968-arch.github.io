@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#391b10">
+<title>Gerstengruss – Kummerkasten</title>
+<style>
+:root{color-scheme:dark;--gold:#ffdf89;--light:#fff1cf;--muted:#e3c9ac;--dark:#24160f;--line:#c49c59;--panel:#40271b;--green:#21563f;--red:#743629;font:16px/1.45 system-ui,"Segoe UI",sans-serif;background:#291a12;color:var(--light)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#744b2b,#3a2318 38%,#281a12 100%);padding:16px 13px max(24px,env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-size:clamp(19px,4.7vw,25px);color:var(--gold);font-weight:850;letter-spacing:-.4px}
+h1{font-size:clamp(24px,6.2vw,33px);line-height:1.2;color:var(--gold);margin:13px 0 6px}
+h2{font-size:clamp(19px,5vw,24px);color:var(--gold);line-height:1.25;margin:1px 0 12px}
+h3{font-size:17px;color:var(--gold);line-height:1.3;margin:0}
+p{margin:.5em 0 .75em}
+.muted,.hint{color:var(--muted);font-size:13px}
+button,input,textarea,select{font:inherit}
+button,.button{min-height:43px;padding:8px 14px;border:1px solid var(--line);border-radius:11px;background:#50311e;color:var(--gold);font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation}
+button:hover:not(:disabled),.button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.55;cursor:default}
+.primary{color:#2c1a0e;background:linear-gradient(140deg,#fff1ad,#e7b854);border-color:#ffe0a0}
+.secondary{background:#21563f;color:#f5efd7;border-color:#94b387}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.panel{padding:clamp(13px,3.5vw,22px);border:1px solid #b78e51;border-radius:17px;background:#40271bcc;box-shadow:0 6px 20px #0002;margin:13px 0}
+#loginPanel{text-align:center}
+.notice{padding:10px 12px;margin:9px 0;border-radius:10px;border:1px solid #c09a5e;background:#46311f;color:#ffe4ad;font-size:14px;overflow-wrap:anywhere}
+.notice.success{background:#214b36;color:#eff8dd;border-color:#80aa79}
+.notice.error{background:#6c3028;color:#fff4db;border-color:#d29c80}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.tabs button{font-size:14px;padding:9px 6px}
+.tabs button[aria-pressed="true"]{background:#ffdf89;color:#2c1a0e}
+.privacy{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid #a68e64;background:#35291d;border-radius:9px;color:#eddfbd;font-size:13px;margin:0 0 14px}
+.privacy .icon-text{font-size:18px;line-height:1.15}
+label{display:block;color:var(--gold);font-size:14px;font-weight:700;margin:12px 0 5px}
+.input,select,textarea{width:100%;min-width:0;min-height:44px;background:#2c1b13;color:#fff4db;border:1px solid #b69055;border-radius:9px;padding:10px 11px;font-size:16px;box-shadow:inset 0 1px 2px #0002}
+textarea{resize:vertical;min-height:128px;line-height:1.4}
+textarea:disabled,input:disabled,select:disabled{opacity:.7}
+::placeholder{color:#bfae9a;opacity:1}
+.count{display:block;text-align:right;font-size:12px;color:var(--muted);margin:4px 1px 10px;font-variant-numeric:tabular-nums}
+.form-bottom{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.form-bottom .primary{min-width:180px;flex-shrink:0}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+.toolbar select{min-width:140px;width:auto;flex:1}
+.toolbar .button{flex-shrink:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid #b78e51;background:#4d301f;border-radius:11px;text-align:center;padding:9px 3px}
+.stat b{font-size:23px;display:block;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.entry{border:1px solid #b28a51;background:#432b1d;border-radius:13px;margin:10px 0;padding:13px}
+.entry-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.category{font-weight:800;font-size:14px;color:#f5d894}
+.badge{font-size:12px;font-weight:800;padding:4px 8px;border-radius:7px;line-height:1.15;background:#553d1a;color:#ffe5a0;border:1px solid #dcbf7c;white-space:nowrap}
+.badge.in_bearbeitung{background:#294a59;color:#d9ecf7;border-color:#87b7c8}
+.badge.erledigt{background:#23513a;color:#d9f4d0;border-color:#80b58c}
+.entry h3{margin:7px 0 4px;overflow-wrap:anywhere}
+.meta{font-size:12px;color:#e3c9ac;display:flex;gap:5px 10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.meta strong{font-size:14px;color:#fff1d2}
+.message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:12px 0 8px}
+.replies{margin:10px 0 0}
+.reply{border-left:3px solid #9aba82;border-radius:7px;background:#234b35;margin:8px 0;padding:10px 12px}
+.reply-head{color:#def0cc;font-weight:750;font-size:13px}
+.reply-head time{font-weight:400;font-size:12px;display:block;color:#cad9b9}
+.reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 0;font-size:14px}
+details.editor{margin-top:11px;border-top:1px solid #b58b5266;padding-top:9px}
+summary{cursor:pointer;color:var(--gold);font-weight:750;padding:4px 0;min-height:30px}
+.editor textarea{min-height:95px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 5px}
+.quick button{font-size:12px;padding:6px 8px;min-height:36px;background:#5b3b22}
+.editor .save{width:100%;margin-top:9px}
+.empty{text-align:center;color:var(--muted);padding:18px 8px;border:1px dashed #aa8550;border-radius:11px;font-size:14px}
+#more{width:100%;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:11px 0}
+@media(max-width:410px){body{padding:11px 9px}header .button{font-size:12px;padding:7px 9px;min-height:39px}.panel{padding:12px}.entry{padding:11px}.tabs button{font-size:13px}.form-bottom .primary{width:100%}.stat span{font-size:11px}.quick button{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">🍻 Gerstengruss</div><a class="button" href="mitglieder-test.html">Zum Stammtisch</a></header>
+<h1>📮 Kummerkasten</h1>
+<p class="muted">Lob, Kritik, Ideen oder Fehler – hilf uns, Gerstengruss besser zu machen.</p>
+<div id="notice" class="notice" role="status" aria-live="polite">Anmeldung wird geprüft …</div>
+<section id="loginPanel" class="panel" hidden><h2>Bitte anmelden</h2><p>Der Kummerkasten steht angemeldeten Gerstengruss-Mitgliedern zur Verfügung.</p><a class="button primary" href="anmeldung-test.html">Zur Anmeldung</a></section>
+<section id="content" hidden>
+<nav id="tabs" class="tabs" aria-label="Kummerkasten-Bereiche" hidden>
+<button id="tabMeine" type="button" aria-pressed="true">Meine Rückmeldungen</button>
+<button id="tabBetreiber" type="button" aria-pressed="false">Betreiber-Posteingang</button>
+</nav>
+<section id="formPanel" class="panel">
+<h2>Rückmeldung schreiben</h2>
+<div class="privacy"><span class="icon-text" aria-hidden="true">🔒</span><span>Dein Name ist für den Betreiber sichtbar. Nur du und der Betreiber können diese Rückmeldung und seine Antworten lesen.</span></div>
+<form id="sendForm">
+<label for="kategorie">Kategorie</label>
+<select id="kategorie" required>
+<option value="" disabled selected>Bitte auswählen …</option>
+<option value="lob">😊 Lob</option>
+<option value="kritik">😕 Kritik</option>
+<option value="vorschlag">💡 Verbesserungsvorschlag</option>
+<option value="fehler">🐞 Fehlermeldung</option>
+<option value="sonstiges">💬 Sonstiges</option>
+</select>
+<label for="betreff">Betreff <span class="muted">(freiwillig)</span></label>
+<input id="betreff" class="input" type="text" maxlength="100" placeholder="Worum geht es?" autocomplete="off">
+<label for="nachricht">Deine Nachricht</label>
+<textarea id="nachricht" maxlength="3000" placeholder="Was gefällt dir? Was können wir verbessern?" required></textarea>
+<span id="zeichen" class="count">0 / 3000 Zeichen</span>
+<div class="form-bottom"><span class="hint">Bitte keine Passwörter oder vertraulichen Zugangsdaten senden.</span><button id="senden" class="primary" type="submit">📨 Rückmeldung absenden</button></div>
+</form>
+</section>
+<section class="panel" id="listPanel">
+<h2 id="listTitle">Meine Rückmeldungen</h2>
+<div id="stats" class="stats" hidden>
+<div class="stat"><b id="neuAnzahl">0</b><span>Neu</span></div>
+<div class="stat"><b id="bearbeitungAnzahl">0</b><span>In Bearbeitung</span></div>
+<div class="stat"><b id="erledigtAnzahl">0</b><span>Erledigt</span></div>
+</div>
+<div class="toolbar">
+<select id="statusFilter" aria-label="Nach Bearbeitungsstatus filtern"><option value="">Alle Rückmeldungen</option><option value="neu">Neu</option><option value="in_bearbeitung">In Bearbeitung</option><option value="erledigt">Erledigt</option></select>
+<button id="refresh" type="button">↻ Aktualisieren</button>
+</div>
+<div id="eintraege"></div>
+<button id="more" type="button" hidden>Weitere Rückmeldungen anzeigen</button>
+</section>
+</section>
+<footer>Gerstengruss · Vertraulicher Kummerkasten</footer>
+</main>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const URL='https://ipvgikposcbwpbwehpbw.supabase.co';
+const KEY='sb_publishable_9_cje1CsYa1WjgByeiLolQ_tablDBPZ';
+const supabase=createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+const CATEGORIES={lob:'😊 Lob',kritik:'😕 Kritik',vorschlag:'💡 Verbesserungsvorschlag',fehler:'🐞 Fehlermeldung',sonstiges:'💬 Sonstiges'};
+const STATUSES={neu:'Neu',in_bearbeitung:'In Bearbeitung',erledigt:'Erledigt'};
+let member=null,epoch=0,isAdmin=false,adminMode=false,busy=false,list=[],cursor=null,more=false,counts=null;
+let submission=null,drafts=new Map(),loadedFilter="";
+const fmt=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'medium',timeStyle:'short'});
+function el(tag,cl='',str=''){const n=document.createElement(tag);if(cl)n.className=cl;if(str!==''&&str!==null)n.textContent=String(str);return n}
+function btn(label,cls,fn){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b}
+function uuid(){if(typeof crypto.randomUUID==='function')return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const x=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');return x.slice(0,8)+'-'+x.slice(8,12)+'-'+x.slice(12,16)+'-'+x.slice(16,20)+'-'+x.slice(20)}
+function time(value){try{return fmt.format(new Date(value))}catch{return '–'}}
+function message(text='',type=''){const box=$('notice');box.className='notice'+(type?' '+type:'');box.textContent=text;box.hidden=!text}
+function setBusy(value){
+  busy=value;document.body.setAttribute('aria-busy',String(value));
+  $('content').querySelectorAll('button,input,textarea,select').forEach(n=>n.disabled=value);
+}
+function report(err){if(err?.message==='SESSION_CHANGED')return;message(err?.message||'Die Rückmeldung konnte nicht verarbeitet werden. Bitte versuche es erneut.','error')}
+async function rpc(name,params={}){
+  const check=epoch;
+  const {data,error}=await supabase.rpc(name,params);
+  if(check!==epoch||!member)throw Error('SESSION_CHANGED');
+  if(error)throw Error(error.message||'Kummerkasten nicht erreichbar.');
+  if(!data||typeof data!=='object')throw Error('Ungültige Serverantwort.');
+  return data;
+}
+async function run(work){
+  if(busy||!member)return;
+  const started=epoch;message('');setBusy(true);
+  try{await work()}catch(e){if(started===epoch)report(e)}finally{if(started===epoch)setBusy(false)}
+}
+function validatePage(data,mode){
+  if(data.verwaltung!==mode||typeof data.betreiber!=='boolean'||!Array.isArray(data.eintraege)||!data.zahlen||typeof data.mehr!=='boolean')throw Error('Ungültige Kummerkasten-Antwort.');
+  if(mode&&!data.betreiber)throw Error('Betreiberberechtigung fehlt.');
+}
+async function load(mode=adminMode,append=false,filter=$('statusFilter').value||null){
+  const data=await rpc('kummerkasten_uebersicht',{p_verwaltung:mode,p_status:filter,p_vor_id:append?cursor:null});
+  validatePage(data,mode);
+  isAdmin=data.betreiber;adminMode=mode;counts=data.zahlen;more=data.mehr;cursor=data.vor_id;loadedFilter=filter||"";
+  if(append){const seen=new Set(list.map(e=>e.id));list=[...list,...data.eintraege.filter(e=>!seen.has(e.id))]}else list=data.eintraege;
+  render();
+}
+function render(){
+  $('content').hidden=false;$('loginPanel').hidden=true;$('tabs').hidden=!isAdmin;$('formPanel').hidden=adminMode;
+  $('tabMeine').setAttribute('aria-pressed',String(!adminMode));$('tabBetreiber').setAttribute('aria-pressed',String(adminMode));
+  $('tabBetreiber').textContent=adminMode&&Number(counts?.neu)>0?'Betreiber-Posteingang ('+counts.neu+' neu)':'Betreiber-Posteingang';
+  $('listTitle').textContent=adminMode?'Dein Betreiber-Posteingang':'Meine Rückmeldungen';
+  $('stats').hidden=!adminMode;
+  if(adminMode){$('neuAnzahl').textContent=String(counts?.neu??0);$('bearbeitungAnzahl').textContent=String(counts?.in_bearbeitung??0);$('erledigtAnzahl').textContent=String(counts?.erledigt??0)}
+  const target=$('eintraege');target.replaceChildren();
+  if(!list.length){target.append(el('div','empty',adminMode?'Keine Rückmeldungen mit diesem Status.':'Hier erscheinen deine Rückmeldungen und die Antworten des Betreibers.'))}
+  for(const entry of list)target.append(renderEntry(entry));
+  $('more').hidden=!more;
+  if(busy)setBusy(true);
+}
+function renderEntry(e){
+  const c=el('article','entry');
+  const head=el('div','entry-head');head.append(el('span','category',CATEGORIES[e.kategorie]??'Rückmeldung'),el('span','badge '+(Object.hasOwn(STATUSES,e.status)?e.status:'neu'),STATUSES[e.status]??'Neu'));c.append(head);
+  const meta=el('div','meta');
+  if(adminMode)meta.append(el('strong','',e.absender_name??'Mitglied'));
+  meta.append(el('time','',time(e.erstellt_am)));
+  c.append(meta);
+  if(e.betreff)c.append(el('h3','',e.betreff));
+  c.append(el('p','message',e.nachricht));
+  const replies=el('div','replies');
+  for(const a of e.antworten??[]){
+    const r=el('div','reply'),title=el('div','reply-head','🍻 Antwort vom Betreiber');
+    title.append(el('time','',time(a.erstellt_am)));r.append(title,el('p','',a.text));replies.append(r);
+  }
+  if(replies.children.length)c.append(replies);
+  if(adminMode)c.append(renderEditor(e));
+  return c;
+}
+function renderEditor(entry){
+  // Nicht abgeschickte Texte bleiben beim Filtern oder Aktualisieren erhalten.
+  let d=drafts.get(entry.id);
+  if(!d){d={status:entry.status,text:'',originalStatus:entry.status,version:entry.version,request:null,key:null,open:false};drafts.set(entry.id,d)}
+  else if(d.version!==entry.version){
+    if(d.status===d.originalStatus)d.status=entry.status;
+    d.originalStatus=entry.status;d.version=entry.version;d.request=null;d.key=null;
+  }
+  const details=el('details','editor');details.open=d.open;
+  details.ontoggle=()=>{d.open=details.open};
+  details.append(el('summary','','✍️ Antworten / Status ändern'));
+  const label=el('label','','Bearbeitungsstatus');label.htmlFor='status-'+entry.id;
+  const status=el('select');status.id=label.htmlFor;
+  for(const [key,text] of Object.entries(STATUSES)){const o=el('option','',text);o.value=key;status.append(o)}
+  status.value=d.status;
+  const answerLabel=el('label','','Deine Antwort (freiwillig)');answerLabel.htmlFor='antwort-'+entry.id;
+  const text=el('textarea');text.id=answerLabel.htmlFor;text.maxLength=2000;text.placeholder='Schreibe eine persönliche Antwort …';text.value=d.text;
+  const count=el('span','count',d.text.length+' / 2000 Zeichen');
+  const quick=el('div','quick');
+  function changed(){d.text=text.value;d.status=status.value;d.request=null;d.key=null;count.textContent=d.text.length+' / 2000 Zeichen'}
+  text.oninput=changed;status.onchange=changed;
+  for(const [labelText,full,newStatus] of [
+    ['👍 Danke','Vielen Dank für deine Rückmeldung!','in_bearbeitung'],
+    ['🛠 Wir kümmern uns darum','Vielen Dank für deine Rückmeldung. Wir kümmern uns darum!','in_bearbeitung'],
+    ['💡 Gute Idee','Vielen Dank für deinen Vorschlag! Wir nehmen ihn gerne mit auf.','in_bearbeitung'],
+    ['✅ Behoben','Danke für deinen Hinweis. Das Problem wurde behoben!','erledigt']
+  ]){
+    quick.append(btn(labelText,'',()=>{text.value=full;status.value=newStatus;changed();text.focus()}));
+  }
+  details.append(label,status,answerLabel,quick,text,count);
+  const saveButton=btn('Antwort / Status speichern','primary save',()=>run(async()=>{
+    // Derselbe Request-Schlüssel bleibt nach einer fehlgeschlagenen Verbindung erhalten.
+    const response=d.text.trim(),key=JSON.stringify([entry.id,d.version,d.status,response]);
+    if(d.key!==key){d.key=key;d.request=response?uuid():null}
+    await rpc('kummerkasten_bearbeiten',{p_id:entry.id,p_version:d.version,p_status:d.status,p_antwort:response||null,p_anfrage_id:d.request});
+    drafts.delete(entry.id);
+    try{await load(true);message(response?'Antwort gespeichert. Das Mitglied kann sie jetzt lesen.':'Bearbeitungsstatus gespeichert.','success')}
+    catch(e){if(e.message!=='SESSION_CHANGED')message('Gespeichert. Die Liste konnte nicht aktualisiert werden – bitte auf Aktualisieren klicken.','success')}
+  }));
+  details.append(saveButton);
+  return details;
+}
+$('nachricht').oninput=()=>{$('zeichen').textContent=$('nachricht').value.length+' / 3000 Zeichen';submission=null};
+$('betreff').oninput=()=>{submission=null};$('kategorie').onchange=()=>{submission=null};
+$('sendForm').onsubmit=e=>{
+  e.preventDefault();
+  const cat=$('kategorie').value,subject=$('betreff').value.trim(),text=$('nachricht').value.trim();
+  if(!Object.hasOwn(CATEGORIES,cat)||!text||text.length>3000||subject.length>100){message('Bitte Kategorie und Nachricht prüfen.','error');return}
+  run(async()=>{
+    const key=JSON.stringify([cat,subject,text]);
+    if(!submission||submission.key!==key)submission={key,id:uuid()};
+    await rpc('kummerkasten_senden',{p_kategorie:cat,p_betreff:subject,p_nachricht:text,p_anfrage_id:submission.id});
+    submission=null;$('sendForm').reset();$('zeichen').textContent='0 / 3000 Zeichen';$('statusFilter').value='';
+    try{await load(false);message('Vielen Dank! Deine Rückmeldung wurde gesendet. Der Betreiber kann hier antworten.','success')}
+    catch(e){if(e.message!=='SESSION_CHANGED')message('Rückmeldung gesendet. Bitte aktualisiere die Liste.','success')}
+  });
+};
+$('refresh').onclick=()=>run(()=>load());
+$('statusFilter').onchange=()=>run(async()=>{try{await load()}catch(e){if(e.message!=='SESSION_CHANGED')$('statusFilter').value=loadedFilter;throw e}});
+$('more').onclick=()=>run(()=>load(adminMode,true));
+function switchMode(mode){
+  if(mode===adminMode||busy||!member)return;
+  run(async()=>{const old=$('statusFilter').value;$('statusFilter').value='';try{await load(mode)}catch(e){if(e.message!=='SESSION_CHANGED')$('statusFilter').value=old;throw e}});
+}
+$('tabMeine').onclick=()=>switchMode(false);$('tabBetreiber').onclick=()=>switchMode(true);
+function clear(){
+  member=null;isAdmin=false;adminMode=false;list=[];cursor=null;more=false;counts=null;submission=null;drafts.clear();loadedFilter="";
+  $('content').hidden=true;$('eintraege').replaceChildren();$('sendForm').reset();$('zeichen').textContent='0 / 3000 Zeichen';$('statusFilter').value='';$('tabs').hidden=true;
+}
+async function init(){
+  const check=++epoch;clear();$('loginPanel').hidden=true;message('Anmeldung wird geprüft …');
+  try{
+    const {data,error}=await supabase.auth.getUser();
+    if(check!==epoch)return;
+    if(error||!data?.user){$('loginPanel').hidden=false;message('Bitte melde dich am Stammtisch an.');return}
+    member=data.user;setBusy(true);
+    const own=await rpc('kummerkasten_uebersicht',{p_verwaltung:false,p_status:null,p_vor_id:null});
+    validatePage(own,false);
+    if(own.betreiber){await load(true)}else{isAdmin=false;adminMode=false;list=own.eintraege;cursor=own.vor_id;more=own.mehr;counts=own.zahlen;render()}
+    message('');
+  }catch(e){if(check===epoch){clear();$('loginPanel').hidden=false;report(e)}}finally{if(check===epoch)setBusy(false)}
+}
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){++epoch;setBusy(false);clear();$('loginPanel').hidden=false;message('Bitte erneut anmelden.')}
+  else if(event==='SIGNED_IN'&&session?.user&&session.user.id!==member?.id)setTimeout(init,0)
+});
+init();
+</script>
+</body>
+</html>

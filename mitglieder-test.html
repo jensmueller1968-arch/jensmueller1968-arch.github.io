@@ -155,12 +155,21 @@ a {
     padding: calc(7px + env(safe-area-inset-top, 0px))
              max(14px, env(safe-area-inset-right, 0px))
              7px max(14px, env(safe-area-inset-left, 0px));
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,176px));
+    grid-template-rows: repeat(2,44px);
+    justify-content: end;
+    align-items: stretch;
+    gap: 6px;
     background: #391b10;
     border-bottom: 1px solid #90611e;
   }
+  .feste-navigation .wechsel-knopf {
+    width: 100%; min-width: 0;
+    padding: 8px 5px;
+    font-size: clamp(12px,3.8vw,15px);
+  }
+  .feste-navigation .kummerkasten-nav { grid-column: 1 / -1; }
 }
 @media (max-width: 1179px) {
   #chat-panel { scroll-margin-top: calc(122px + env(safe-area-inset-top, 0px)); }
@@ -340,6 +349,7 @@ a {
       📖 Zum Gästebuch
     </a>
     <a href="spiele.html" class="wechsel-knopf">🎲 Spiele</a>
+    <a href="kummerkasten.html" class="wechsel-knopf kummerkasten-nav">📮 Kummerkasten</a>
   </nav>
   <div class="benachrichtigungsleiste">
   <button id="ton-schalter"
@@ -579,7 +589,7 @@ a {
         <ul id="statistik-balkenliste" class="statistik-balkenliste" aria-label="Aktivitäten nach Anzahl"></ul>
         <h4 class="statistik-h4">Weitere Zahlen</h4>
         <dl id="statistik-details" class="statistik-detail"></dl>
-        <p class="statistik-hinweis">Gelöschte Vorgänge fehlen in der Auswertung. Der bisherige Seitenaufrufzähler enthält keine einzelnen Zeitpunkte. Anwesenheit zeigt nur die letzten 5 Minuten, unabhängig vom gewählten Zeitraum. ¹ Aktueller Status der im Zeitraum erstellten Gästebucheinträge bzw. gestarteten Spielpartien. Reale Mitspieler bezieht sich auf die ursprüngliche Besetzung beim Spielstart.</p>
+        <p class="statistik-hinweis">Gelöschte Vorgänge fehlen in der Auswertung. Der bisherige Seitenaufrufzähler enthält keine einzelnen Zeitpunkte. Anwesenheit zeigt nur die letzten 5 Minuten, unabhängig vom gewählten Zeitraum. ¹ Aktueller Status der im Zeitraum erstellten Gästebucheinträge, gestarteten Spielpartien und Kummerkasten-Einsendungen. Reale Mitspieler bezieht sich auf die ursprüngliche Besetzung beim Spielstart.</p>
       </div>
     </details>
 
@@ -1541,6 +1551,7 @@ function statistikAnzeigen(daten, zeitraum) {
     ['🍻 Zuprosten angenommen', a.zuprosten],
     ['🃏 Tupp-Partien gestartet', a.tuppen],
     ['🎲 42/18-Partien gestartet', a.wuerfel4218],
+    ['📮 Kummerkasten-Einsendungen', a.kummerkasten],
     ['📖 Gästebucheinträge', a.gaestebuch],
     ['🤝 Freundschaftsanfragen', a.freundschaften],
     ['👤 Profilaktualisierungen',a.profil_aenderungen],
@@ -1563,7 +1574,11 @@ function statistikAnzeigen(daten, zeitraum) {
     ['42/18-Partien noch laufend¹', d.wuerfel4218_laufend],
     ['42/18-Partien mit mindestens 2 realen Mitgliedern gestartet', d.wuerfel4218_mehrere_mitglieder],
     ['42/18-Partien an Dreiertischen', d.wuerfel4218_dreier],
-    ['42/18-Partien an Vierertischen', d.wuerfel4218_vierer]
+    ['42/18-Partien an Vierertischen', d.wuerfel4218_vierer],
+    ['Kummerkasten neu¹', d.kummerkasten_neu],
+    ['Kummerkasten in Bearbeitung¹', d.kummerkasten_in_bearbeitung],
+    ['Kummerkasten erledigt¹', d.kummerkasten_erledigt],
+    ['Kummerkasten-Antworten gesendet', d.kummerkasten_antworten]
   ].map(([label,n]) => [label,statistikZahl(n)]);
 
   const stand = new Date(daten.stand);
@@ -1628,7 +1643,7 @@ async function statistikLaden() {
   statistikAktualisieren.disabled = true;
   statistikMeldung.textContent = 'Statistik wird geladen …';
   try {
-    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_spiele',{p_zeitraum:zeitraum});
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_kummerkasten',{p_zeitraum:zeitraum});
     if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
     if (error) throw error;
     statistikAnzeigen(data,zeitraum);
