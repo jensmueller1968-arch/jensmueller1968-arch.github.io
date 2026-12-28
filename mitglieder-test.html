@@ -293,6 +293,40 @@ a {
 .statistik-detail dt{font-size:13px;color:#e8dccb;}
 .statistik-detail dd{margin:0;color:#ffe08a;font-variant-numeric:tabular-nums;font-weight:bold;white-space:nowrap;}
 @media(max-width:370px){.statistik-kennzahlen{grid-template-columns:1fr;}.statistik-werkzeuge{align-items:stretch;}.statistik-zeitwahl,#statistik-aktualisieren{width:100%;}}
+/* Freiwillige Profilzusätze und Suchfilter. */
+.plus-panel{border:1px solid #e8c66a;border-radius:12px;padding:12px;margin:12px 0 18px;background:rgba(0,0,0,.15)}
+.plus-panel summary,.plus-geburtstage summary,.plus-filter summary{font-weight:bold;cursor:pointer;color:#ffe08a;padding:6px;line-height:1.4}
+.plus-panel h3,.plus-panel legend,.plus-geburtstage h4{color:#ffe08a;margin:12px 0 7px;font-size:16px}
+.plus-panel p,.plus-geburtstage p{line-height:1.45}
+.plus-panel fieldset{border:1px solid #896b43;border-radius:9px;padding:10px;margin:14px 0;min-width:0}
+.plus-panel fieldset:disabled{opacity:.55}
+.plus-panel form>fieldset{border:none;margin:0;padding:0}
+.plus-panel label,.plus-filter label{display:block;color:#ffe8b0;font-size:14px;margin:8px 0 5px}
+.plus-panel input:not([type=checkbox]),.plus-panel select,.plus-panel textarea,.plus-filter select{width:100%;margin:0 0 7px;padding:10px;box-sizing:border-box;border:1px solid #af8d5b;border-radius:8px;color:#fff4d4;background:#321f13;font:inherit;font-size:16px;min-height:44px}
+.plus-panel input::placeholder,.plus-panel textarea::placeholder{color:#cdb99b}
+.plus-panel textarea{resize:vertical;min-height:85px}
+.plus-date{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.plus-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.plus-choice label,.plus-check{display:flex!important;gap:7px;align-items:flex-start;padding:5px 0;margin:0!important;line-height:1.35;overflow-wrap:anywhere;cursor:pointer}
+.plus-panel input[type=checkbox],.plus-filter input[type=checkbox]{width:19px;height:19px;min-width:19px;flex-shrink:0;margin:0;accent-color:#e8c66a}
+.plus-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.plus-btn,.plus-action{font:700 14px Arial,sans-serif;cursor:pointer;border:1px solid #e8c66a;border-radius:8px;color:#ffe08a;background:#391b10;padding:10px 12px;min-height:44px;box-sizing:border-box}
+.plus-btn.primary{background:#ffe08a;color:#391b10}
+.plus-btn:disabled,.plus-action:disabled{opacity:.55;cursor:default}
+.plus-note{font-size:13px;color:#e5d7c3;margin:7px 0;line-height:1.4}
+.plus-status{font-size:14px;color:#ffe08a;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.plus-profile-fields{border-top:1px solid #a87b2866;margin:11px 0;padding-top:8px}
+.plus-profile-fields p{font-size:14px;margin:7px 0;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+.plus-filter{border:1px solid #a58045;border-radius:10px;margin:0 0 14px;padding:9px;background:rgba(0,0,0,.15)}
+.plus-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.plus-geburtstage{text-align:left;border-top:1px solid #aa8749;margin-top:18px;padding-top:14px}
+.plus-geburtstage summary{background:#ffe08a;color:#391b10;border-radius:10px;padding:12px 14px}
+.plus-geb-item{padding:10px 12px;margin:9px 0;border:1px solid #a58045;border-radius:10px;background:#321f13}
+.plus-geb-item strong{display:block;color:#ffe08a;overflow-wrap:anywhere}
+.plus-geb-item p{margin:5px 0}
+.plus-mark{font-size:12px;font-weight:bold;color:#391b10;background:#ffe08a;border-radius:12px;display:inline-block;padding:3px 8px;margin-left:6px}
+.plus-mark[hidden]{display:none}
+@media(max-width:370px){.plus-choice,.plus-filter-grid{grid-template-columns:1fr}.plus-panel{padding:9px}}
 </style>
 </head>
 <body>
@@ -429,6 +463,68 @@ a {
   </div>
   <div id="kaufbier-anzeige"></div>
 </div>
+<details class="plus-panel" id="profilplus-panel">
+  <summary>👤 Mein Profil ergänzen <span class="plus-mark" id="plus-anfrage-mark" hidden>Partneranfrage</span></summary>
+  <p class="plus-note">Alle Angaben sind freiwillig. Gespeicherte Angaben außer dem privaten Geburtstag sind für angemeldete Mitglieder sichtbar. Du kannst sie jederzeit ändern oder entfernen.</p>
+  <p><a href="profil-test.html">Name, Wohnort, Lieblingsbier oder Profilbild bearbeiten</a></p>
+  <form id="plus-form">
+    <fieldset id="plus-form-felder" disabled>
+      <fieldset>
+        <legend>🎂 Geburtstag</legend>
+        <div class="plus-date">
+          <div><label for="plus-tag">Tag</label><input id="plus-tag" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="–"></div>
+          <div><label for="plus-monat">Monat</label><input id="plus-monat" type="number" min="1" max="12" step="1" inputmode="numeric" placeholder="–"></div>
+          <div><label for="plus-jahr">Jahr (freiwillig)</label><input id="plus-jahr" type="number" min="1900" max="9999" step="1" inputmode="numeric" placeholder="–"></div>
+        </div>
+        <label for="plus-sichtbarkeit">Wer darf Tag und Monat sehen?</label>
+        <select id="plus-sichtbarkeit"><option value="betreiber">Nur du und der Betreiber</option><option value="mitglieder">Angemeldete Mitglieder</option></select>
+        <label class="plus-check"><input id="plus-jahr-zeigen" type="checkbox"> Geburtsjahr ebenfalls für Mitglieder anzeigen</label>
+        <p class="plus-note">Das Jahr bleibt sonst privat. Geburtstags-Freibier gibt es frühestens nach 365 Kalendertagen erneut. Der Betreiber sieht, wann das Datum geändert wurde. Am 29. Februar wird in Nicht-Schaltjahren am 28. Februar gefeiert.</p>
+        <p class="plus-status" id="plus-geschenk-status" hidden></p>
+      </fieldset>
+      <fieldset>
+        <legend>❤️ Beziehungsstatus</legend>
+        <label for="plus-beziehung">Beziehungsstatus</label><select id="plus-beziehung"></select>
+        <p class="plus-note">Eine Verbindung mit einem anderen Gerstengruss-Mitglied ist erst nach dessen Bestätigung öffentlich.</p>
+      </fieldset>
+      <fieldset>
+        <legend>🃏 Lieblingsspiele</legend>
+        <div id="plus-spiele" class="plus-choice"></div>
+      </fieldset>
+      <label for="plus-fussball">⚽ Lieblingsfußballverein</label>
+      <input id="plus-fussball" maxlength="80" placeholder="Freiwillig">
+      <fieldset>
+        <legend>🎸 Musikgeschmack</legend>
+        <div id="plus-musik" class="plus-choice"></div>
+      </fieldset>
+      <label for="plus-hobbys">🚴 Hobbys</label>
+      <input id="plus-hobbys" maxlength="200" placeholder="Freiwillig">
+      <fieldset>
+        <legend>🤝 Ich bin hier für …</legend>
+        <div id="plus-hier" class="plus-choice"></div>
+      </fieldset>
+      <label for="plus-ueber-mich">📝 Über mich</label>
+      <textarea id="plus-ueber-mich" maxlength="500" rows="3" placeholder="Ein paar Worte über dich (freiwillig)"></textarea>
+      <div class="plus-btns">
+        <button type="submit" class="plus-btn primary" id="plus-speichern">Profil speichern</button>
+      </div>
+    </fieldset>
+  </form>
+  <button type="button" class="plus-btn" id="plus-neu-laden">Angaben neu laden</button>
+  <p id="plus-meldung" class="plus-status" role="status"></p>
+  <div id="plus-partnerbereich" hidden>
+    <h3>💞 Partnerverknüpfung</h3>
+    <div id="plus-partner-aktuell"></div>
+    <div id="plus-partner-neu" hidden>
+      <label for="plus-partner-wahl">Partner auswählen</label>
+      <select id="plus-partner-wahl"></select>
+      <button type="button" class="plus-btn" id="plus-partner-senden">Bestätigung anfragen</button>
+      <p class="plus-note">Speichere zuerst „In einer Beziehung“, „Verlobt“ oder „Verheiratet“. Eine offene Anfrage verfällt nach 14 Tagen.</p>
+    </div>
+    <p class="plus-status" id="plus-partner-status" role="status"></p>
+  </div>
+</details>
+
   <div id="betreiberbereich" hidden
      style="border:2px solid #ffd700;
             border-radius:12px;padding:15px;
@@ -451,6 +547,14 @@ a {
     </button>
 
     <p id="betreiber-meldung" role="status"></p>
+
+    <details class="plus-geburtstage" id="plus-geburtstage">
+      <summary>🎂 Geburtstage & Freibier</summary>
+      <div class="plus-btns"><button type="button" class="plus-btn" id="plus-geb-aktualisieren">↻ Aktualisieren</button></div>
+      <p id="plus-geb-meldung" class="plus-status" role="status"></p>
+      <div id="plus-geb-liste"></div>
+      <p class="plus-note">10 virtuelle Freibier werden nur am Geburtstag und höchstens einmal innerhalb von 365 Kalendertagen vergeben. Geänderte Datumsangaben werden markiert.</p>
+    </details>
 
     <details id="betreiber-statistik">
       <summary>📊 Nutzungsstatistik</summary>
@@ -484,6 +588,17 @@ a {
 <input id="suche" type="search"
 aria-label="Mitglieder suchen"
 placeholder="Mitglieder suchen ...">
+<details class="plus-filter" id="plus-filter">
+  <summary>🔎 Mitgliedersuche filtern</summary>
+  <div class="plus-filter-grid">
+    <div><label for="plus-filter-beziehung">Beziehungsstatus</label><select id="plus-filter-beziehung"></select></div>
+    <div><label for="plus-filter-spiele">Lieblingsspiel</label><select id="plus-filter-spiele"></select></div>
+  </div>
+  <label class="plus-check"><input type="checkbox" id="plus-filter-kontakte"> Offen für neue Bekanntschaften</label>
+  <div class="plus-btns"><button type="button" class="plus-btn" id="plus-filter-reset">Filter zurücksetzen</button></div>
+  <p class="plus-note">Es werden nur die von Mitgliedern veröffentlichten Angaben durchsucht.</p>
+</details>
+
 <div id="mitglieder"></div>
 </section>
 <p><a href="anmeldung-test.html">Zurück zur Anmeldung</a></p>
@@ -761,13 +876,373 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+const plusById = id => document.getElementById(id);
+const plusBeziehungen = [
+  ['single','Single'],['beziehung','In einer Beziehung'],['verlobt','Verlobt'],
+  ['verheiratet','Verheiratet'],['getrennt','Getrennt lebend'],['geschieden','Geschieden'],['verwitwet','Verwitwet']
+];
+const plusSpiele = ['Tuppen','Skat','Dart','Kegeln','Würfelspiele','Andere Kartenspiele','Andere Spiele'];
+const plusMusik = ['Rock','Pop','Metal','Schlager','70er/80er','90er/2000er','Hip-Hop','Dance/Elektro','Jazz/Blues','Klassik','Andere Musik'];
+const plusHier = ['Spielen','Unterhaltung','Freundschaften','Neue Bekanntschaften'];
+const plusPanel = plusById('profilplus-panel');
+const plusForm = plusById('plus-form');
+const plusFormFelder = plusById('plus-form-felder');
+const plusFilterBeziehung = plusById('plus-filter-beziehung');
+const plusFilterSpiele = plusById('plus-filter-spiele');
+const plusFilterKontakte = plusById('plus-filter-kontakte');
+const plusMeldung = plusById('plus-meldung');
+const plusPartnerStatus = plusById('plus-partner-status');
+let plusMap = new Map(), plusMein = {}, plusPartner = [];
+let plusVersion = null, plusOwner = null, plusAbfrage = 0, plusDirty = false;
+let plusFormStand = null, plusSpeichert = false, plusPartnerBusy = false, plusGeladen = false;
+
+function plusOptionen(select, liste, leer) {
+  select.replaceChildren(new Option(leer,''));
+  for (const [value,label] of liste) select.append(new Option(label,value));
+}
+function plusCheckboxen(id, werte) {
+  const box=plusById(id);
+  for(const wert of werte) {
+    const label=document.createElement('label');
+    const feld=document.createElement('input');
+    feld.type='checkbox'; feld.value=wert;
+    label.append(feld,document.createTextNode(wert));
+    box.append(label);
+  }
+}
+plusOptionen(plusById('plus-beziehung'),plusBeziehungen,'Keine Angabe');
+plusOptionen(plusFilterBeziehung,plusBeziehungen,'Alle');
+plusOptionen(plusFilterSpiele,plusSpiele.map(s=>[s,s]),'Alle');
+plusCheckboxen('plus-spiele',plusSpiele);
+plusCheckboxen('plus-musik',plusMusik);
+plusCheckboxen('plus-hier',plusHier);
+
+const plusLabel = wert => plusBeziehungen.find(x=>x[0]===wert)?.[1] || '';
+const plusArray = wert => Array.isArray(wert) ? wert.filter(v=>typeof v==='string') : [];
+const plusAuswahl = id => [...plusById(id).querySelectorAll('input:checked')].map(e=>e.value);
+function plusAuswahlSetzen(id,werte) {
+  for(const e of plusById(id).querySelectorAll('input')) e.checked=plusArray(werte).includes(e.value);
+}
+function plusJahrAnzeige() {
+  const feld=plusById('plus-jahr-zeigen');
+  const ok=plusById('plus-sichtbarkeit').value==='mitglieder' && !!plusById('plus-jahr').value
+    && !!plusById('plus-tag').value && !!plusById('plus-monat').value;
+  feld.disabled=!ok;
+  if(!ok) feld.checked=false;
+}
+function plusFormFuellen(d) {
+  plusById('plus-tag').value=d.geb_tag??'';
+  plusById('plus-monat').value=d.geb_monat??'';
+  plusById('plus-jahr').value=d.geb_jahr??'';
+  plusById('plus-sichtbarkeit').value=d.geb_sichtbarkeit==='mitglieder'?'mitglieder':'betreiber';
+  plusById('plus-jahr-zeigen').checked=d.geb_jahr_anzeigen===true;
+  plusById('plus-beziehung').value=d.beziehung||'';
+  plusAuswahlSetzen('plus-spiele',d.spiele);
+  plusById('plus-fussball').value=d.fussball||'';
+  plusAuswahlSetzen('plus-musik',d.musik);
+  plusById('plus-hobbys').value=d.hobbys||'';
+  plusAuswahlSetzen('plus-hier',d.hier_fuer);
+  plusById('plus-ueber-mich').value=d.ueber_mich||'';
+  plusFormStand=d.aktualisiert_am??null;
+  plusJahrAnzeige();
+  plusDirty=false;
+}
+plusForm.addEventListener('input',()=>{plusDirty=true;plusJahrAnzeige();});
+plusForm.addEventListener('change',()=>{plusDirty=true;plusJahrAnzeige();});
+
+function plusDatum(d) {
+  if(typeof d!=='string') return '';
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+  return m?m[3]+'.'+m[2]+'.'+m[1]:'';
+}
+function plusTimestamp(d) {
+  if(!d) return '';
+  const dat=new Date(d);
+  return Number.isFinite(dat.getTime()) ? new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric'}).format(dat) : '';
+}
+
+function plusButton(label,aktion) {
+  const btn=document.createElement('button');
+  btn.className='plus-btn'; btn.type='button';btn.textContent=label;btn.addEventListener('click',aktion);
+  return btn;
+}
+function plusPartnerAnzeigen() {
+  const bereich=plusById('plus-partnerbereich');
+  bereich.hidden=!plusGeladen;
+  const aktuell=plusById('plus-partner-aktuell');
+  aktuell.replaceChildren();
+  const neu=plusById('plus-partner-neu');
+  const verbindung=plusPartner[0];
+  const mark=plusById('plus-anfrage-mark');
+  mark.hidden=!(verbindung?.status==='offen'&&verbindung?.eingehend);
+  neu.hidden=!!verbindung || !['beziehung','verlobt','verheiratet'].includes(plusMein.beziehung);
+  if(!verbindung) {
+    if(neu.hidden && plusGeladen) aktuell.textContent='Kein Partner verknüpft. Speichere zuerst einen passenden Beziehungsstatus.';
+    if(!neu.hidden) {
+      const wahl=plusById('plus-partner-wahl');
+      const bisher=wahl.value;
+      wahl.replaceChildren(new Option('Mitglied auswählen',''));
+      for(const m of mitglieder) if(m.id!==eigeneId && !eigeneBlockierungen.has(m.id)) {
+        wahl.append(new Option(m.spitzname,m.id));
+      }
+      if([...wahl.options].some(o=>o.value===bisher))wahl.value=bisher;
+      plusById('plus-partner-senden').disabled=plusPartnerBusy;
+    }
+    return;
+  }
+  const zeile=document.createElement('p');
+  const name=verbindung.name||'Mitglied';
+  const art=plusLabel(verbindung.art);
+  if(verbindung.status==='angenommen'){
+    zeile.textContent=art+' mit '+name+' · Bestätigt';
+    const button=plusButton('Verknüpfung lösen',()=>plusPartnerAktion(verbindung,'loesen'));
+    button.disabled=plusPartnerBusy; aktuell.append(zeile,button);
+  } else if(verbindung.eingehend){
+    zeile.textContent=name+' möchte „'+art+' mit dir“ in beiden Profilen veröffentlichen.';
+    const knoepfe=document.createElement('div');knoepfe.className='plus-btns';
+    const ja=plusButton('Bestätigen',()=>plusPartnerAktion(verbindung,'annehmen'));
+    ja.classList.add('primary');
+    const nein=plusButton('Ablehnen',()=>plusPartnerAktion(verbindung,'ablehnen'));
+    ja.disabled=nein.disabled=plusPartnerBusy;knoepfe.append(ja,nein);aktuell.append(zeile,knoepfe);
+  } else {
+    zeile.textContent='Bestätigung von '+name+' steht aus.';
+    const btn=plusButton('Anfrage zurückziehen',()=>plusPartnerAktion(verbindung,'loesen'));
+    btn.disabled=plusPartnerBusy;aktuell.append(zeile,btn);
+  }
+}
+function plusReset() {
+  ++plusAbfrage;plusMap=new Map();plusMein={};plusPartner=[];plusVersion=null;
+  plusOwner=null;plusDirty=false;plusGeladen=false;plusSpeichert=false;plusPartnerBusy=false;
+  plusPanel.open=false;
+  plusFormFuellen({});plusFormFelder.disabled=true;plusMeldung.textContent='';plusPartnerStatus.textContent='';
+  plusById('plus-geschenk-status').hidden=true;plusById('plus-geschenk-status').textContent='';
+  plusPartnerAnzeigen();
+  plusFilterBeziehung.value='';plusFilterSpiele.value='';plusFilterKontakte.checked=false;
+  plusFilterBeschriftung();
+  plusGebSchliessen();
+}
+async function plusLaden(neuZeichnen=true,formularNeu=false) {
+  if(!eigeneId)return false;
+  const ich=eigeneId,abfrage=++plusAbfrage,aktuell=generation;
+  if(plusOwner!==ich){plusOwner=ich;plusMap=new Map();plusMein={};plusPartner=[];plusDirty=false;plusGeladen=false;plusVersion=null;}
+  try {
+    const {data,error}=await supabase.rpc('profilplus_uebersicht');
+    if(abfrage!==plusAbfrage||eigeneId!==ich||aktuell!==generation)return false;
+    if(error)throw error;
+    if(!Array.isArray(data?.profile)||!Array.isArray(data?.partner)||typeof data?.mein!=='object'||
+      data.mein===null||data.version===null||data.version===undefined)throw new Error('Profilzusätze fehlen.');
+    plusMap=new Map(data.profile.filter(x=>typeof x.mitglied_id==='string'&&!eigeneBlockierungen.has(x.mitglied_id)).map(x=>[x.mitglied_id,x]));
+    plusMein=data.mein;plusPartner=data.partner;plusVersion=String(data.version);plusGeladen=true;
+    if(formularNeu||!plusDirty){
+      plusFormFuellen(plusMein);
+      if(plusMeldung.textContent.startsWith('Profilangaben konnten'))plusMeldung.textContent='';
+    } else if((plusMein.aktualisiert_am??null)!==plusFormStand) {
+      plusMeldung.textContent='Das Profil wurde inzwischen geändert. Bitte Angaben neu laden, bevor du speicherst.';
+    }
+    plusFormFelder.disabled=plusSpeichert;
+    const gift=plusById('plus-geschenk-status');
+    gift.hidden=!data.letztes_geschenk;
+    gift.textContent=data.letztes_geschenk?'🎁 Letztes Geburtstagsgeschenk: 10 Freibier am '+plusDatum(data.letztes_geschenk):'';
+    plusPartnerAnzeigen();
+    if(neuZeichnen&&!ladevorgangLaeuft)anzeigen();
+    return true;
+  }catch(error){
+    if(abfrage!==plusAbfrage||eigeneId!==ich||aktuell!==generation)return false;
+    // Bei Fehlern keine möglicherweise nicht mehr freigegebenen Fremdprofile anzeigen.
+    plusMap=new Map();plusPartner=[];plusVersion=null;plusGeladen=false;plusFormFelder.disabled=true;
+    plusMeldung.textContent='Profilangaben konnten nicht geladen werden. Bitte erneut versuchen.';
+    plusPartnerAnzeigen();
+    if(neuZeichnen&&!ladevorgangLaeuft)anzeigen();
+    return false;
+  }
+}
+
+plusPanel.addEventListener('toggle',()=>{
+  if(plusPanel.open&&eigeneId)plusLaden(true,false);
+});
+plusById('plus-neu-laden').addEventListener('click',async()=>{
+  if(plusDirty&&!confirm('Ungespeicherte Eingaben verwerfen?'))return;
+  plusDirty=false;plusMeldung.textContent='Wird geladen …';
+  if(await plusLaden(true,true))plusMeldung.textContent='Angaben aktualisiert.';
+});
+plusForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!eigeneId||!plusGeladen||plusSpeichert)return;
+  const number=id=>plusById(id).value===''?null:Number(plusById(id).value);
+  const d={
+    geb_tag:number('plus-tag'),geb_monat:number('plus-monat'),geb_jahr:number('plus-jahr'),
+    geb_sichtbarkeit:plusById('plus-sichtbarkeit').value,geb_jahr_anzeigen:plusById('plus-jahr-zeigen').checked,
+    beziehung:plusById('plus-beziehung').value||null,spiele:plusAuswahl('plus-spiele'),
+    fussball:plusById('plus-fussball').value,musik:plusAuswahl('plus-musik'),
+    hobbys:plusById('plus-hobbys').value,hier_fuer:plusAuswahl('plus-hier'),ueber_mich:plusById('plus-ueber-mich').value,
+    stand:plusFormStand
+  };
+  if((d.geb_tag===null)!==(d.geb_monat===null)||(d.geb_tag===null&&d.geb_jahr!==null)){
+    plusMeldung.textContent='Bitte Tag und Monat gemeinsam ausfüllen oder beide und das Jahr leer lassen.';return;
+  }
+  if(plusPartner.some(p=>p.status==='angenommen'||!p.eingehend)&&d.beziehung!==(plusMein.beziehung||null)&&
+    !confirm('Die bisherige Partnerverknüpfung bzw. deine offene Anfrage wird dadurch gelöst. Fortfahren?'))return;
+  const ich=eigeneId;plusSpeichert=true;plusFormFelder.disabled=true;plusMeldung.textContent='Profil wird gespeichert …';
+  try {
+    const {data,error}=await supabase.rpc('profilplus_speichern',{p_daten:d});
+    if(eigeneId!==ich)return;
+    if(error||data!==true)throw error||new Error('Speichern fehlgeschlagen.');
+    plusDirty=false;plusSpeichert=false;
+    const ok=await plusLaden(true,true);
+    if(eigeneId===ich)plusMeldung.textContent=ok?'✓ Profil gespeichert.':'Profil gespeichert. Bitte Angaben neu laden.';
+  }catch(error){
+    if(eigeneId===ich)plusMeldung.textContent=error?.message||'Profil konnte nicht gespeichert werden.';
+  }finally{
+    if(eigeneId===ich){plusSpeichert=false;plusFormFelder.disabled=!plusGeladen;}
+  }
+});
+plusById('plus-partner-senden').addEventListener('click',async()=>{
+  if(plusPartnerBusy||!plusGeladen||!eigeneId)return;
+  if(plusDirty){plusPartnerStatus.textContent='Bitte speichere zuerst deine Profiländerungen.';return;}
+  const ziel=plusById('plus-partner-wahl').value;
+  if(!ziel){plusPartnerStatus.textContent='Bitte ein Mitglied auswählen.';return;}
+  await plusPartnerRPC('profilplus_partner_anfragen',{p_ziel:ziel},'Partneranfrage gesendet.');
+});
+async function plusPartnerAktion(link,aktion){
+  if(plusPartnerBusy||!eigeneId)return;
+  if(plusDirty){plusPartnerStatus.textContent='Bitte speichere oder verwirf zuerst deine Profiländerungen.';return;}
+  if(aktion==='annehmen'&&!confirm('Bestätigen? Dein Beziehungsstatus wird „'+plusLabel(link.art)+'“. In beiden Mitgliederprofilen wird der Name des Partners angezeigt. Du kannst die Verknüpfung jederzeit lösen.'))return;
+  if(aktion==='loesen'&&!confirm('Partnerverknüpfung bzw. Anfrage wirklich lösen?'))return;
+  await plusPartnerRPC('profilplus_partner_aktion',{p_id:link.id,p_aktion:aktion},
+    aktion==='annehmen'?'Partnerverknüpfung bestätigt.':aktion==='ablehnen'?'Anfrage abgelehnt.':'Verknüpfung bzw. Anfrage gelöst.');
+}
+async function plusPartnerRPC(funktion,args,meldung) {
+  const ich=eigeneId;plusPartnerBusy=true;plusPartnerStatus.textContent='Wird verarbeitet …';plusPartnerAnzeigen();
+  try{
+    const {data,error}=await supabase.rpc(funktion,args);
+    if(eigeneId!==ich)return;
+    if(error||data!==true)throw error||new Error('Aktion fehlgeschlagen.');
+    await plusLaden(true,true);
+    if(eigeneId===ich)plusPartnerStatus.textContent=meldung;
+  }catch(error){if(eigeneId===ich)plusPartnerStatus.textContent=error?.message||'Aktion fehlgeschlagen.';}
+  finally{if(eigeneId===ich){plusPartnerBusy=false;plusPartnerAnzeigen();}}
+}
+function plusFilterBeschriftung(){
+  const n=Number(!!plusFilterBeziehung.value)+Number(!!plusFilterSpiele.value)+Number(plusFilterKontakte.checked);
+  plusById('plus-filter').querySelector('summary').textContent='🔎 Mitgliedersuche filtern'+(n?' · '+n+' aktiv':'');
+}
+for(const feld of [plusFilterBeziehung,plusFilterSpiele,plusFilterKontakte]){
+  feld.addEventListener('change',()=>{plusFilterBeschriftung();anzeigen();});
+}
+plusById('plus-filter-reset').addEventListener('click',()=>{
+  plusFilterBeziehung.value='';plusFilterSpiele.value='';plusFilterKontakte.checked=false;plusFilterBeschriftung();anzeigen();
+});
+function plusSuchTreffer(m,suchwort){
+  const d=plusMap.get(m.id)||{};
+  if(plusFilterBeziehung.value&&d.beziehung!==plusFilterBeziehung.value)return false;
+  if(plusFilterSpiele.value&&!plusArray(d.spiele).includes(plusFilterSpiele.value))return false;
+  if(plusFilterKontakte.checked&&!plusArray(d.hier_fuer).includes('Neue Bekanntschaften'))return false;
+  const werte=[m.spitzname,m.wohnort,m.lieblingsbier,plusLabel(d.beziehung),d.partner_name,d.fussball,
+    ...plusArray(d.spiele),...plusArray(d.musik),d.hobbys,...plusArray(d.hier_fuer),d.ueber_mich];
+  return werte.some(wert=>String(wert||'').toLocaleLowerCase('de-DE').includes(suchwort));
+}
+function plusProfilAnzeigen(box,m){
+  const d=plusMap.get(m.id);
+  if(!d||eigeneBlockierungen.has(m.id))return;
+  const container=document.createElement('div');container.className='plus-profile-fields';
+  const add=(label,value)=>{
+    if(!value)return;
+    const p=document.createElement('p');
+    p.textContent=label+': '+value;container.append(p);
+  };
+  if(d.geb_tag&&d.geb_monat)add('🎂 Geburtstag',String(d.geb_tag).padStart(2,'0')+'.'+String(d.geb_monat).padStart(2,'0')+'.'+(d.geb_jahr?String(d.geb_jahr):''));
+  let beziehung=plusLabel(d.beziehung);
+  if(beziehung&&d.partner_name&&!eigeneBlockierungen.has(d.partner_id))beziehung+=' mit '+d.partner_name;
+  add('❤️ Beziehungsstatus',beziehung);
+  add('🃏 Lieblingsspiele',plusArray(d.spiele).join(', '));
+  add('⚽ Lieblingsverein',d.fussball);
+  add('🎸 Musik',plusArray(d.musik).join(', '));
+  add('🚴 Hobbys',d.hobbys);
+  add('🤝 Hier für',plusArray(d.hier_fuer).join(', '));
+  add('📝 Über mich',d.ueber_mich);
+  if(container.childElementCount)box.append(container);
+}
+
+// Betreiber-Geburtstagsliste: genau wie die Statistik ausschließlich auf Abruf.
+const plusGebPanel=plusById('plus-geburtstage'),plusGebListe=plusById('plus-geb-liste'),plusGebMeldung=plusById('plus-geb-meldung');
+const plusGebRefresh=plusById('plus-geb-aktualisieren');
+let plusGebToken=0,plusGebBusy=false;
+function plusGebSchliessen(){
+  ++plusGebToken;plusGebPanel.open=false;plusGebListe.replaceChildren();plusGebMeldung.textContent='';plusGebRefresh.disabled=false;plusGebBusy=false;
+}
+function plusGebAnzeigen(data) {
+  if(!Array.isArray(data?.geburtstage)||!plusDatum(data.heute))throw new Error('Geburtstagsliste fehlt.');
+  plusGebListe.replaceChildren();
+  if(data.geburtstage.length===0){plusGebMeldung.textContent='Noch keine Geburtstage eingetragen.';return;}
+  plusGebMeldung.textContent='Stand '+plusDatum(data.heute)+' · '+data.geburtstage.length+' eingetragene Geburtstage';
+  for(const b of data.geburtstage) {
+    if(typeof b.mitglied_id!=='string'||!Number.isInteger(b.in_tagen)||b.in_tagen<0)continue;
+    const item=document.createElement('article');item.className='plus-geb-item';
+    const name=document.createElement('strong');name.textContent=(b.in_tagen===0?'🎂 ':'')+(b.name||'Mitglied');
+    const termin=document.createElement('p');
+    termin.textContent=(b.in_tagen===0?'Heute Geburtstag':b.in_tagen===1?'Morgen Geburtstag':'In '+b.in_tagen+' Tagen')+' · '+plusDatum(b.termin);
+    item.append(name,termin);
+    const add=t=>{const p=document.createElement('p');p.className='plus-note';p.textContent=t;item.append(p);};
+    if(b.geaendert_am){
+      const tage=(new Date(data.heute+'T00:00:00Z').getTime()-new Date(b.geaendert_am).getTime())/86400000;
+      add((tage<30?'⚠️ Kürzlich geändert: ':'Geburtstag geändert: ')+plusTimestamp(b.geaendert_am));
+    }else if(b.erstmals_am)add('Erstmals eingetragen: '+plusTimestamp(b.erstmals_am));
+    if(b.letztes_geschenk)add('Letztes Geburtstags-Freibier: '+plusDatum(b.letztes_geschenk));
+    if(b.geschenk_moeglich===true&&b.in_tagen===0){
+      const btn=plusButton('🎁 10 Freibier schenken',()=>plusGebSchenken(b));
+      btn.classList.add('primary');btn.disabled=plusGebBusy;item.append(btn);
+    }else if(b.in_tagen===0)add('Heute kein weiteres Geburtstagsgeschenk möglich.');
+    plusGebListe.append(item);
+  }
+}
+async function plusGebLaden(){
+  if(eigeneId!==statistikBetreiberId||!plusGebPanel.open||plusGebBusy)return;
+  const token=++plusGebToken;
+  plusGebRefresh.disabled=true;plusGebMeldung.textContent='Geburtstage werden geladen …';plusGebListe.replaceChildren();
+  try{
+    const{data,error}=await supabase.rpc('profilplus_geburtstage');
+    if(token!==plusGebToken||eigeneId!==statistikBetreiberId||!plusGebPanel.open)return;
+    if(error)throw error;plusGebAnzeigen(data);
+  }catch(error){
+    if(token===plusGebToken&&eigeneId===statistikBetreiberId&&plusGebPanel.open)plusGebMeldung.textContent='Geburtstage konnten nicht geladen werden.';
+  }finally{if(token===plusGebToken)plusGebRefresh.disabled=false;}
+}
+async function plusGebSchenken(b){
+  if(eigeneId!==statistikBetreiberId||plusGebBusy||!plusGebPanel.open)return;
+  if(!confirm('10 virtuelle Freibier an '+b.name+' verschenken?'))return;
+  plusGebBusy=true;++plusGebToken;
+  plusGebRefresh.disabled=true;
+  plusGebListe.querySelectorAll('button').forEach(btn=>btn.disabled=true);
+  plusGebMeldung.textContent='Geschenk wird gebucht …';
+  let ok=false;
+  try{
+    const{data,error}=await supabase.rpc('profilplus_geburtstagsgeschenk',{p_ziel:b.mitglied_id});
+    if(eigeneId!==statistikBetreiberId)return;
+    if(error||data!==true)throw error||new Error('Geschenk konnte nicht gebucht werden.');
+    ok=true;
+  }catch(error){
+    if(eigeneId===statistikBetreiberId&&plusGebPanel.open)plusGebMeldung.textContent=error?.message||'Geschenk fehlgeschlagen.';
+  }finally{
+    if(eigeneId===statistikBetreiberId){
+      plusGebBusy=false;plusGebRefresh.disabled=false;
+      if(plusGebPanel.open&&ok){
+        await plusGebLaden();
+        if(eigeneId===statistikBetreiberId&&plusGebPanel.open)plusGebMeldung.textContent='✓ 10 Freibier an '+b.name+' verschenkt.';
+        if(statistikPanel.open)statistikLaden();
+      }
+    }
+  }
+}
+plusGebPanel.addEventListener('toggle',()=>{
+  if(plusGebPanel.open)plusGebLaden();
+  else{++plusGebToken;plusGebListe.replaceChildren();plusGebMeldung.textContent='';if(!plusGebBusy)plusGebRefresh.disabled=false;}
+});
+plusGebRefresh.addEventListener('click',plusGebLaden);
+
 function anzeigen() {
   const suchwort = suche.value.trim().toLowerCase();
 
-  const treffer = mitglieder.filter(m =>
-    [m.spitzname, m.wohnort, m.lieblingsbier]
-      .some(wert => (wert || '').toLowerCase().includes(suchwort))
-  );
+  const treffer = mitglieder.filter(m => plusSuchTreffer(m,suchwort));
 
   liste.replaceChildren();
 
@@ -849,6 +1324,7 @@ if (teamrolle === 'betreiber' || teamrolle === 'ki_team') {
       new Date(m.mitglied_seit).toLocaleDateString('de-DE');
 
     box.append(name, ort, bier, datum);
+    plusProfilAnzeigen(box,m);
     prostZaehlerAnzeigen(box, m);
     freundschaftAnzeigen(box, m);
     zuprostenAnzeigen(box, m);
@@ -1065,11 +1541,16 @@ function statistikAnzeigen(daten, zeitraum) {
     ['🍻 Zuprosten angenommen', a.zuprosten],
     ['🃏 Tupp-Partien gestartet', a.tuppen],
     ['📖 Gästebucheinträge', a.gaestebuch],
-    ['🤝 Freundschaftsanfragen', a.freundschaften]
+    ['🤝 Freundschaftsanfragen', a.freundschaften],
+    ['👤 Profilaktualisierungen',a.profil_aenderungen],
+    ['💞 Partneranfragen',a.partner_anfragen],
+    ['🎁 Geburtstagsgeschenke',a.geburtstagsgeschenke]
   ].map(([label,n]) => [label,statistikZahl(n)]).sort((a,b) => b[1]-a[1]);
 
   const details = [
     ['Zuprosten-Einladungen gesendet', d.prost_einladungen],
+    ['Partnerverknüpfungen bestätigt',d.partner_bestaetigt],
+    ['Geburtstags-Freibier verschenkt',d.geburtstags_freibier],
     ['Gästebucheinträge freigegeben¹', d.gaestebuch_freigegeben],
     ['Freundschaften angenommen', d.freundschaften_angenommen],
     ['Tupp-Partien beendet¹', d.tuppen_fertig],
@@ -1426,6 +1907,8 @@ async function blockierungAendern(zielId, name) {
 
     if (sollBlockieren) {
       eigeneBlockierungen.add(zielId);
+      plusMap.delete(zielId);
+      for(const [id,p] of plusMap)if(p.partner_id===zielId)plusMap.set(id,{...p,partner_id:null,partner_name:null});
     } else {
       eigeneBlockierungen.delete(zielId);
     }
@@ -2137,7 +2620,11 @@ punkt.setAttribute('aria-label', punkt.title);
         .textContent = '';
 }
 
-    if (geaendert) anzeigen();
+    const plusSignal=einladungen.data?.profilplus_version;
+    const plusNeu=plusSignal!==null&&plusSignal!==undefined&&String(plusSignal)!==plusVersion;
+    if(plusNeu)await plusLaden(false,false);
+    if(aktuell!==generation)return;
+    if (geaendert||plusNeu) anzeigen();
   } catch (fehler) {
     console.warn('Aktualisierung fehlgeschlagen', fehler);
   } finally {
@@ -2225,6 +2712,8 @@ zuprosten = prostDaten?.einladungen || [];
 prostZaehler = zaehlerNormalisieren(prostDaten?.zaehler);
 eigeneBlockierungen = new Set((blockierDaten || []).map(b => b.blockiert_id));
     mitglieder = data || [];
+    await plusLaden(false,false);
+    if (aktuell !== generation) return;
     const eigenesProfil = mitglieder.find(m => m.id === eigeneId);
 
 document.getElementById('angemeldet-als').textContent =
@@ -2289,6 +2778,7 @@ glocke.setAttribute('aria-label', 'Benachrichtigungen');
     document.getElementById('bierguthaben').hidden = true;
     document.getElementById('betreiberbereich').hidden = true;
     statistikSchliessen();
+    plusReset();
 document.getElementById('betreiber-meldung').textContent = '';
 document.getElementById('freibier-anzeige').textContent = '';
 document.getElementById('kaufbier-anzeige').textContent = '';
