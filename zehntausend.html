@@ -206,7 +206,7 @@ header{flex-wrap:wrap}
 <tr><td>⚀ ⚁ ⚂ ⚃ ⚄ ⚅ Straße</td><td>1.000</td></tr><tr><td>3 verschiedene Paare</td><td>1.000</td></tr></tbody></table>
 <p>Vier oder fünf gleiche Würfel zählen als ein Drilling; übrige Einsen und Fünfen zählen zusätzlich einzeln. Sechs gleiche sind zwei Drillinge. Straße und drei Paare müssen in einem Wurf fallen; keine doppelte Wertung derselben Würfel.</p>
 <h3>Schlussrunde und Stechen</h3><p>Erreicht jemand 10.000 oder mehr, spielen nur noch die nachfolgenden Spieler bis zum ursprünglichen Startspieler. Wer dann die meisten Punkte hat, gewinnt. Bei Gleichstand spielen nur die punktgleichen Führenden je einen neuen Zug; der beste Stechzug gewinnt, bei erneutem Gleichstand wird wieder gestochen. Die normalen Gesamtpunkte bleiben dabei unverändert.</p>
-<p>25 Sekunden pro Entscheidung. Danach übernimmt die KI bis zum Partieende. Keine Bierabbuchungen im Alphatest.</p>
+<p>Allein gegen KI hast du keine Zugfrist. Bei mehreren echten Spielern hast du 25 Sekunden pro Entscheidung. Bei Ablauf übernimmt die KI vorübergehend. Mit „Wieder selbst spielen“ holst du deinen eigenen Platz zurück. Keine Bierabbuchungen im Alphatest.</p>
 <p><a href="spielanleitungen.html#wuerfel10000" target="_blank" rel="noopener" class="link-button">Ausführliche Anleitung für Anfänger</a></p>
 <form method="dialog"><button class="primary">Verstanden</button></form>
 </dialog>
@@ -219,7 +219,7 @@ const $=id=>document.getElementById(id);
 let member=null,authGeneration=0,lobby={mein_tisch:null,tische:[]},snapshot=null,gameMode=false;
 let queue=Promise.resolve(),polling=false,manualPending=false,timer=null,failures=0;
 let messageText="Die Würfelstube wird geladen …",messageWarn=false,messageUntil=Infinity;
-let selection=new Set(),shownVersion=null,clockSync=null,wasInGame=false,rollKey=null,grussEnd=0;
+let selection=new Set(),shownVersion=null,clockSync=null,wasInGame=false,renderedGameKey=null,rollKey=null,grussEnd=0;
 const GRUESSE={hallo:'👋 Hallo zusammen!',viel_glueck:'🎲 Viel Glück!',prost:'🍻 Prost!',stark:'💪 Starker Wurf!',gut_gespielt:'👏 Gut gespielt!',tschuess:'👋 Tschüss!'};
 const fmt=n=>Number(n).toLocaleString('de-DE');
 function augenOK(a){return Array.isArray(a)&&a.length<=6&&a.every(v=>Number.isInteger(v)&&v>=1&&v<=6)}
@@ -330,6 +330,11 @@ function doMove(zug,indices,rollAgain=false){
     }
   })
 }
+function reclaimPlace(){
+  const s=snapshot,g=s?.partie;
+  if(!g||g.beendet||g.abgebrochen||!g.can?.zurueck)return;
+  manual(async()=>{const r=await edgeCall({aktion:'zurueck',tisch_id:s.tisch_id,partie_id:g.id});if(r.ok)showMessage('Du spielst wieder selbst!');});
+}
 function makeDie(v,mode='normal',i=-1){
   const node=el(mode==='pick'?'button':'div','die'+(mode==='locked'?' locked':'')+(v==null?' empty':''));
   if(v==null){node.textContent='·';node.setAttribute('aria-hidden','true');return node}
@@ -437,7 +442,7 @@ function gameRender(){
     else if(g.letzterZug?.patzer){const row=el('div','dice-row');for(const v of g.letzterZug.wurf)row.append(makeDie(v));result.append(row)}
   }
   $('history').replaceChildren(...(g.log??[]).map(m=>el('li','',m)));
-  $('help').textContent=g.spieler[g.platz]?.kiVertretung?'Die KI vertritt dich bis zum Ende dieser Partie.':g.stechen?'Stechen: Nur die punktgleichen Führenden spielen.':g.schlussrunde?'Die laufende Runde wird zu Ende gespielt.':'Pro Zug mindestens 200 Punkte zum Anschreiben.';
+  $('help').textContent=g.spieler[g.platz]?.kiVertretung?'Die KI vertritt dich vorübergehend. Hole deinen Platz zurück, wenn du wieder bereit bist.':g.stechen?'Stechen: Nur die punktgleichen Führenden spielen.':g.schlussrunde?'Die laufende Runde wird zu Ende gespielt.':'Pro Zug mindestens 200 Punkte zum Anschreiben.';
   for(const b of $('grussButtons').querySelectorAll('button'))b.disabled=manualPending;
   updateActions();paintClock();paintGruesse();
 }
@@ -445,6 +450,7 @@ function updateActions(){
   const area=$('actions');area.replaceChildren();const g=snapshot?.partie;
   const btn=(label,cls,fn,disabled=false)=>area.append(button(label,cls,fn,manualPending||disabled));
   if(!g||g.beendet||g.abgebrochen){btn('Zurück zum Tisch','primary',backToLobby);return}
+  if(g.can?.zurueck){btn('👤 Wieder selbst spielen','primary',reclaimPlace);return}
   if(g.status==='rundenende'){btn('Nächster Zug startet …','',()=>{},true);return}
   if(g.can?.wuerfeln){
     btn(g.turn.anzahl?'🎲 Weiterwürfeln':'🎲 Würfeln','primary',()=>doMove('wuerfeln'));
@@ -471,7 +477,12 @@ function render(){
   $('lobby').hidden=!member||inGame;$('game').hidden=!inGame;
   if(inGame&&!wasInGame)window.scrollTo(0,0);
   wasInGame=inGame;document.body.setAttribute('aria-busy',String(manualPending));paintNotice();
-  if(member){if(inGame)gameRender();else lobbyRender()}
+  if(member&&inGame){
+    // Während einer unveränderten Entscheidung keine Würfel oder Buttons
+    // neu aufbauen. Ein Hintergrundabruf darf einen Fingertipp nicht stören.
+    const g=snapshot?.partie,key=[snapshot?.tisch_id,g?.id,g?.version,!!g?.abgebrochen,!!g?.beendet,manualPending,!!snapshot?.kann_gruss].join(':');
+    if(renderedGameKey!==key){renderedGameKey=key;gameRender()}else{paintClock();paintGruesse()}
+  }else{renderedGameKey=null;if(member)lobbyRender()}
 }
 async function init(){
   const epoch=++authGeneration;clearTimeout(timer);
@@ -498,7 +509,7 @@ supabase.auth.onAuthStateChange((event,session)=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else pollOnce()});
 window.addEventListener('online',()=>{showMessage('');pollOnce()});
-window.addEventListener('offline',()=>showMessage('Verbindung unterbrochen. Nach Fristablauf übernimmt die KI.',true,Infinity));
+window.addEventListener('offline',()=>showMessage('Verbindung unterbrochen. Sobald du wieder online bist, kannst du weiterspielen oder deinen Platz zurückholen.',true,Infinity));
 for(const [code,label] of Object.entries(GRUESSE))$('grussButtons').append(button(label,'',()=>{if(snapshot?.partie&&snapshot.kann_gruss)manual(()=>edgeCall({aktion:'gruss',tisch_id:snapshot.tisch_id,partie_id:snapshot.partie.id,gruss:code}))}));
 setInterval(()=>{if(!document.hidden){paintClock();paintNotice();paintGruesse()}},250);
 render();init();
