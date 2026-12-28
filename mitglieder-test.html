@@ -248,6 +248,22 @@ a {
   color: #ffe08a;
   font-size: .85rem;
 }
+.prost-zaehler {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px 12px;
+  color:#ffe08a;
+  background:rgba(0,0,0,.16);
+  border:1px solid rgba(232,198,106,.42);
+  border-radius:9px;
+  font-size:13px;
+  line-height:1.35;
+  padding:7px 9px;
+  margin:8px 0 10px;
+}
+.prost-zaehler strong{color:#fff1b1;font-variant-numeric:tabular-nums;}
+.prost-zaehler .prost-label{font-weight:bold;}
 </style>
 </head>
 <body>
@@ -448,6 +464,7 @@ let freundschaften = [];
 let eigeneBlockierungen = new Set();
 const blockierVorgaenge = new Set();
   let zuprosten = [];
+  let prostZaehler = null;
   let onlineMitglieder = new Set();
 let onlineTimer = null;
   let aktualisierungsTimer = null;
@@ -775,6 +792,7 @@ if (teamrolle === 'betreiber' || teamrolle === 'ki_team') {
       new Date(m.mitglied_seit).toLocaleDateString('de-DE');
 
     box.append(name, ort, bier, datum);
+    prostZaehlerAnzeigen(box, m);
     freundschaftAnzeigen(box, m);
     zuprostenAnzeigen(box, m);
     blockierungAnzeigen(box, m);
@@ -806,6 +824,56 @@ if (teamrolle === 'betreiber' || teamrolle === 'ki_team') {
         restMinuten + ' Min. gültig';
     });
 }
+function zaehlerNormalisieren(daten) {
+  if (!Array.isArray(daten)) return null;
+  const ergebnis = new Map();
+  for (const z of daten) {
+    if (typeof z?.partner_id !== 'string') continue;
+    const gesendet = Number(z.gesendet), erhalten = Number(z.erhalten);
+    if (!Number.isSafeInteger(gesendet) || gesendet < 0 ||
+        !Number.isSafeInteger(erhalten) || erhalten < 0) continue;
+    ergebnis.set(z.partner_id, { gesendet, erhalten });
+  }
+  return ergebnis;
+}
+
+function prostZaehlerAnzeigen(box,m) {
+  if (!prostZaehler || m.id === eigeneId || eigeneBlockierungen.has(m.id)) return;
+  const z = prostZaehler.get(m.id) || { gesendet: 0, erhalten: 0 };
+  const zeile = document.createElement('div');
+  zeile.className = 'prost-zaehler';
+  zeile.title = 'Nur angenommene Zuprosten-Vorgänge seit Projektbeginn';
+  const label = document.createElement('span');
+  label.className = 'prost-label';
+  label.textContent = '🍻 Zugeprostet';
+  const vonDir = document.createElement('span');
+  vonDir.append('Von dir: ');
+  const gesendet = document.createElement('strong');
+  gesendet.textContent = String(z.gesendet);
+  vonDir.append(gesendet);
+  const anDich = document.createElement('span');
+  anDich.append('An dich: ');
+  const erhalten = document.createElement('strong');
+  erhalten.textContent = String(z.erhalten);
+  anDich.append(erhalten);
+  zeile.append(label,vonDir,anDich);
+  box.append(zeile);
+}
+
+async function prostUebersichtLaden() {
+  const r = await supabase.rpc('meine_zuprost_uebersicht');
+  if (!r.error && Array.isArray(r.data?.einladungen) && Array.isArray(r.data?.zaehler)) {
+    return { data: r.data, error: null };
+  }
+  // Ein fehlender Zähler darf die Zuprosten-Funktion nicht unterbrechen.
+  const fallback = await supabase
+    .from('zuprosten')
+    .select('id, absender, empfaenger, status, erstellt_am, beantwortet_am')
+    .eq('status','offen')
+    .order('erstellt_am', { ascending: false });
+  return { data: { einladungen: fallback.data || [], zaehler: null }, error: fallback.error };
+}
+
   function zuprostenAnzeigen(box, m) {
   if (m.id === eigeneId) return;
 const istChatFreund = freundschaften.some(f =>
@@ -1804,10 +1872,7 @@ punkt.setAttribute('aria-label', punkt.title);
           .select('id, absender, empfaenger, status')
           .order('id'),
 
-        supabase
-          .from('zuprosten')
-          .select('id, absender, empfaenger, status, erstellt_am, beantwortet_am')
-          .order('erstellt_am', { ascending: false }),
+        prostUebersichtLaden(),
 
         supabase
           .from('bierkonten')
@@ -1827,7 +1892,8 @@ punkt.setAttribute('aria-label', punkt.title);
         konto.error || blockierungen.error) return;
 
     const neueFreunde = freunde.data || [];
-    const neueEinladungen = einladungen.data || [];
+    const neueEinladungen = einladungen.data?.einladungen || [];
+    const neueProstZaehler = zaehlerNormalisieren(einladungen.data?.zaehler);
     const neueBlockierungen = new Set(
       (blockierungen.data || []).map(b => b.blockiert_id)
     );
@@ -1840,11 +1906,14 @@ punkt.setAttribute('aria-label', punkt.title);
       JSON.stringify(sortieren(freundschaften)) ||
       JSON.stringify(sortieren(neueEinladungen)) !==
       JSON.stringify(sortieren(zuprosten)) ||
+      JSON.stringify(neueProstZaehler ? [...neueProstZaehler.entries()].sort() : null) !==
+      JSON.stringify(prostZaehler ? [...prostZaehler.entries()].sort() : null) ||
       JSON.stringify([...neueBlockierungen].sort()) !==
       JSON.stringify([...eigeneBlockierungen].sort());
 
     freundschaften = neueFreunde;
     zuprosten = neueEinladungen;
+    prostZaehler = neueProstZaehler;
     eigeneBlockierungen = neueBlockierungen;
 
     if (konto.data) {
@@ -1924,11 +1993,7 @@ if (freundFehler) throw freundFehler;
     document.getElementById('betreiberbereich').hidden =
     eigeneId !== '486adbf1-49f8-4468-9c91-7ed6308a88d5';
 freundschaften = freundDaten || [];
-    const { data: prostDaten, error: prostFehler } =
-  await supabase
-    .from('zuprosten')
-    .select('id, absender, empfaenger, status, erstellt_am, beantwortet_am')
-    .order('erstellt_am', { ascending: false });
+    const { data: prostDaten, error: prostFehler } = await prostUebersichtLaden();
 
 if (aktuell !== generation) return;
 if (prostFehler) throw prostFehler;
@@ -1942,7 +2007,8 @@ const { data: blockierDaten, error: blockierFehler } =
 if (aktuell !== generation) return;
 if (blockierFehler) throw blockierFehler;
 
-zuprosten = prostDaten || [];
+zuprosten = prostDaten?.einladungen || [];
+prostZaehler = zaehlerNormalisieren(prostDaten?.zaehler);
 eigeneBlockierungen = new Set((blockierDaten || []).map(b => b.blockiert_id));
     mitglieder = data || [];
     const eigenesProfil = mitglieder.find(m => m.id === eigeneId);
@@ -1996,6 +2062,7 @@ eigeneBlockierungen.clear();
 blockierVorgaenge.clear();
 freundschaften = [];
     zuprosten = [];
+    prostZaehler = null;
     liste.replaceChildren();
     suche.value = '';
     meldungsPanel.hidden = true;
