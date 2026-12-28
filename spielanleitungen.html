@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#391b10">
+<title>Gerstengruss – Spielanleitungen</title>
+<style>
+:root{color-scheme:dark;--gold:#ffdf89;--light:#fff1cf;--muted:#e1c9ad;--line:#bd9356;--panel:#40271b;--green:#164b36;--paper:#fff6df;--ink:#33241a;font:16px/1.55 system-ui,"Segoe UI",sans-serif;background:#291a12;color:var(--light)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#744b2b,#3a2318 38%,#281a12 100%);padding:16px 14px max(24px,env(safe-area-inset-bottom))}
+main{max-width:790px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-size:clamp(19px,4.7vw,25px);color:var(--gold);font-weight:850;letter-spacing:-.4px}
+a{color:var(--gold)}
+.nav{display:flex;flex-wrap:wrap;gap:7px}
+.button{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:11px;background:#50311e;color:var(--gold);font-weight:700;text-decoration:none}
+.button:hover{filter:brightness(1.12)}
+.primary{color:#2c1a0e;background:linear-gradient(140deg,#fff1ad,#e7b854);border-color:#ffe0a0}
+a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1{font-size:clamp(24px,6vw,32px);line-height:1.2;color:var(--gold);margin:14px 0 8px}
+h2{font-size:clamp(22px,5.5vw,28px);line-height:1.2;color:var(--gold);margin:6px 0 10px}
+h3{font-size:19px;color:var(--gold);line-height:1.3;margin:1.25em 0 .45em}
+h4{font-size:16px;color:#ffe8b1;margin:13px 0 5px}
+p{margin:.5em 0 .75em}
+.muted{color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:17px 0}
+.tabs a{font-size:16px}
+.tabs a[aria-current="true"]{color:#2c1a0e;background:#ffdf89;border-color:#ffe9ac}
+.guide{background:#39241acc;border:1px solid #b78e51;border-radius:20px;padding:clamp(13px,3.8vw,26px);box-shadow:0 6px 20px #0003}
+.guide[hidden]{display:none}
+.goal{display:flex;align-items:center;gap:12px;background:#164b36;border:1px solid #83a389;border-radius:12px;padding:12px 14px;margin:12px 0 17px}
+.goal .symbol{font-size:31px;flex-shrink:0}
+.goal strong{color:#ffdf89}
+.toc{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 23px}
+.toc a{padding:7px 10px;border:1px solid #b18b52;background:#53351f;border-radius:8px;text-decoration:none;font-size:13px;font-weight:650}
+ol,ul{padding-left:22px;margin:8px 0 13px}
+li{margin:6px 0}
+.chapter{border-top:1px solid #a87d4566;margin:22px 0 0;padding-top:1px}
+.example{background:linear-gradient(150deg,#214b36,#15372a);border:1px solid #819a7b;border-radius:13px;padding:13px;margin:12px 0 17px}
+.example h4{margin:0 0 7px;color:#ffe09a}
+.callout{background:#553721;border:1px solid #ba9459;border-radius:11px;padding:11px 13px;margin:11px 0}
+.callout strong{color:var(--gold)}
+.mini{font-size:13px;color:var(--muted)}
+.cards{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.card{display:inline-flex;min-width:36px;height:53px;align-items:center;justify-content:center;flex-direction:column;border:1px solid #d3b88a;border-radius:7px;background:var(--paper);color:#242322;box-shadow:0 3px 4px #0003;font-weight:850;font-size:17px;line-height:1.05;padding:4px 5px}
+.card.red{color:#a12729}
+.rank-arrow{font-size:16px;color:var(--gold);font-weight:700}
+.card-cell{flex:1;min-width:58px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0}
+.card-cell .card{min-width:45px;height:65px;font-size:21px}
+.card-cell .label{font-size:12px;color:#e0e9ce;text-align:center}
+.winner{outline:3px solid #f7d77e;outline-offset:2px}
+.figure-caption{font-size:13px;color:#dce7d3;margin:8px 0 2px}
+.step-list{display:grid;gap:7px;margin:10px 0}
+.step{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #a7844e80;border-radius:11px;background:#4b301f}
+.step .number{font-weight:850;border-radius:50%;background:#ffdf89;color:#3b2411;min-width:28px;min-height:28px;display:grid;place-items:center;flex-shrink:0}
+.step p{margin:1px 0;font-size:14px}
+.table-scroll{overflow:auto;max-width:100%;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #a97f4966;vertical-align:top}
+th{color:var(--gold);background:#4b311e}
+td:last-child,th:last-child{text-align:right}
+details{border:1px solid #a7834e;border-radius:10px;margin:10px 0;background:#492f20}
+summary{cursor:pointer;font-weight:750;color:#ffe09a;padding:11px 13px}
+details .content{padding:0 13px 11px}
+details p:last-child{margin-bottom:2px}
+.dice-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}
+.die{display:inline-flex;align-items:center;justify-content:center;width:42px;height:43px;line-height:1;border:1px solid #e8d2a3;border-radius:8px;background:#fff6df;color:#312216;box-shadow:0 2px 3px #0005;font-size:38px;flex-shrink:0; font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif}
+.die.kept{background:#f6d881;border:2px solid #ffebac}
+.die-label{font-size:13px;font-weight:650;margin-top:8px}
+.deckels{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.deckel{width:22px;height:22px;display:inline-grid;place-items:center;border-radius:50%;background:#d5a659;color:#3a2617;border:2px solid #f2d89a;box-shadow:inset 0 0 0 2px #ad7936;font-size:10px;font-weight:bold}
+.deckel.off{opacity:.30}
+.phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.phase-card{border:1px solid #b28a51;border-radius:11px;padding:11px;background:#4c3121}
+.phase-card h4{margin:0 0 6px;color:var(--gold)}
+.phase-card p{font-size:14px;margin:3px 0}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 2px}
+.actions .button{flex:1;min-width:140px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin:20px 0 5px}
+@media(max-width:390px){body{padding:10px 8px}header{gap:4px}.nav .button{font-size:12px;min-height:39px;padding:7px 9px}.guide{padding:12px}.card{min-width:31px;height:46px;font-size:15px}.card-cell .card{min-width:40px;height:56px}.die{width:37px;height:39px;font-size:33px}.dice-row{gap:5px}.phase-grid{gap:6px}.phase-card{padding:9px}.toc a{font-size:12px}.table-scroll table{font-size:13px}}
+@media print{body{background:white;color:#111;padding:0}.guide{border:none;background:white;color:#111;box-shadow:none}.guide[hidden]{display:block}.tabs,.nav,.actions,.toc{display:none}.goal,.example,.callout,details,.phase-card,.step{color:#111;background:#f4f4f4;border-color:#888}.goal strong,.example h4,.phase-card h4,h1,h2,h3,h4,summary,.callout strong,.brand,th{color:#222}.muted,.mini,.figure-caption,.card-cell .label{color:#333}th{background:#eee}.deckel{print-color-adjust:exact}footer{color:#444}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">🍻 Gerstengruss</div>
+<nav class="nav" aria-label="Hauptnavigation">
+<a class="button" href="spiele.html">🎲 Zu den Spielen</a>
+<a class="button" href="mitglieder-test.html">Zum Stammtisch</a>
+</nav>
+</header>
+<h1>Unsere Spielanleitungen</h1>
+<p class="muted">Du hast noch nie gespielt? Kein Problem. Hier lernst du unsere Kneipenspiele Schritt für Schritt.</p>
+<nav class="tabs" aria-label="Spiel auswählen">
+<a class="button" data-guide="tuppen" href="#tuppen">🃏 Tuppen</a>
+<a class="button" data-guide="wuerfel4218" href="#wuerfel4218">🎲 42/18</a>
+</nav>
+
+<article class="guide" id="tuppen" aria-labelledby="tuppen-titel">
+<h2 id="tuppen-titel">🃏 Tuppen für Anfänger</h2>
+<p class="mini">Gerstengruss-Kneipenregeln · vier Spieler · 32 Karten</p>
+<div class="goal"><span class="symbol" aria-hidden="true">🍺</span><div><strong>Dein Ziel:</strong> Sammle möglichst keine Strafpunkte. Der endgültige Verlierer gibt den anderen eine virtuelle Bierrunde aus. Im Alphatest wird kein Bier abgebucht.</div></div>
+<p>Tuppen ist ein Stichspiel. Eine Partie besteht aus mehreren Runden. Strafpunkte (am Kneipentisch auch Striche genannt) werden über die ganze Partie gesammelt. Du musst nicht möglichst viele Stiche gewinnen – entscheidend ist der <strong>letzte Stich einer Runde</strong>. Und du darfst bluffen!</p>
+<nav class="toc" aria-label="Tuppen – Kapitel">
+<a href="#t-karten">Karten</a><a href="#t-stiche">Stiche</a><a href="#t-klopfen">Klopfen &amp; Punkte</a><a href="#t-sonderregeln">Sonderregeln</a><a href="#t-ende">Spielende</a>
+</nav>
+<section id="t-karten" class="chapter">
+<h3>1. Welche Karten gibt es?</h3>
+<p>Wir spielen mit 32 Karten. Jede der vier Farben (Kreuz ♣, Pik ♠, <span style="color:#ffabab">Herz ♥ und Karo ♦</span>) hat dieselben acht Kartenwerte. Die Rangfolge ist bei Tuppen anders als bei vielen Kartenspielen:</p>
+<div class="cards" role="img" aria-label="Vom schwächsten zum stärksten: Bauer, Dame, König, Ass, Sieben, Acht, Neun, Zehn">
+<span class="card">B<span>♣</span></span><span class="card">D<span>♣</span></span><span class="card">K<span>♣</span></span><span class="card">A<span>♣</span></span><span class="card">7<span>♣</span></span><span class="card">8<span>♣</span></span><span class="card">9<span>♣</span></span><span class="card winner">10<span>♣</span></span>
+</div>
+<p class="figure-caption" style="color:var(--muted)">Bauer am schwächsten → Dame → König → Ass → 7 → 8 → 9 → 10 am stärksten.</p>
+<p>Es gibt <strong>keinen Trumpf</strong>. Herz ist nicht von sich aus besser als Kreuz oder Pik. Entscheidend ist, welche Farbe zuerst ausgespielt wird.</p>
+</section>
+<section class="chapter" id="t-start">
+<h3>2. So beginnt eine Partie</h3>
+<div class="step-list">
+<div class="step"><span class="number">1</span><p>Setze dich an einen Vierertisch und klicke auf „Ich bin bereit“. Der Gastgeber startet. Freie Plätze werden mit gekennzeichneten KI-Spielern besetzt.</p></div>
+<div class="step"><span class="number">2</span><p>Zu Beginn zieht jeder eine Karte. Wer die höchste Karte zieht, hat das erste Aufspiel. Bei Gleichstand ziehen die Betroffenen erneut.</p></div>
+<div class="step"><span class="number">3</span><p>Der Spieler vor dem Aufspieler im Uhrzeigersinn gibt. Alle Karten werden neu gemischt. Jeder erhält zwei Karten und anschließend weitere zwei, insgesamt vier.</p></div>
+<div class="step"><span class="number">4</span><p>Die Karten bleiben zunächst verdeckt. Du kannst sie ansehen – oder blind klopfen. Der Spieler links vom Geber beginnt.</p></div>
+</div>
+<p>Nach jeder Runde gibt der Gewinner dieser Runde. Sein linker Nachbar spielt als Erster auf.</p>
+</section>
+<section id="t-stiche" class="chapter">
+<h3>3. Was ist ein Stich?</h3>
+<p>Der Aufspieler legt eine Karte auf den Tisch. Die anderen aktiven Spieler spielen im Uhrzeigersinn jeweils eine Karte dazu. Diese Karten zusammen sind ein <strong>Stich</strong>.</p>
+<ul>
+<li>Hast du eine Karte der zuerst ausgespielten Farbe, musst du diese Farbe spielen. Das heißt „bedienen“.</li>
+<li>Hast du die Farbe nicht, darfst du eine beliebige andere Karte abwerfen.</li>
+<li>Die höchste Karte der ausgespielten Farbe gewinnt den Stich. Der Stichgewinner spielt als Nächstes auf.</li>
+</ul>
+<div class="example">
+<h4>Beispiel: Herz wurde aufgespielt</h4>
+<div class="cards">
+<div class="card-cell"><span class="card red">7<span>♥</span></span><span class="label">Aufspieler</span></div>
+<div class="card-cell"><span class="card red">B<span>♥</span></span><span class="label">Spieler 2</span></div>
+<div class="card-cell"><span class="card red winner">9<span>♥</span></span><span class="label">Spieler 3 gewinnt</span></div>
+<div class="card-cell"><span class="card">10<span>♣</span></span><span class="label">Spieler 4 hat kein Herz</span></div>
+</div>
+<p>Herz 9 gewinnt. Kreuz 10 ist zwar die höchste Kreuz-Karte, sie ist hier aber nicht in der geforderten Farbe.</p>
+</div>
+<div class="callout"><strong>Der entscheidende Stich:</strong> Normalerweise werden vier Stiche gespielt. Die ersten drei Stiche bringen keine Strafpunkte und bestimmen jeweils, wer als Nächstes aufspielt. Nur der vierte Stich entscheidet über den Rundengewinner. Steigen vorher alle anderen aus, gewinnt der letzte verbleibende Spieler sofort.</div>
+<p><strong>Gut zu wissen:</strong> Am echten Kneipentisch hat falsches Bedienen Folgen: Wer falsch bedient, verliert. Bei Gerstengruss kannst du nicht falsch bedienen. Die Software erlaubt nur regelgerechte Karten – ein falsches Antippen führt nicht zu einer Strafe.</p>
+</section>
+<section id="t-klopfen" class="chapter">
+<h3>4. Klopfen, Halten und Passen</h3>
+<p>Der normale Spielwert ist <strong>1</strong>. Spielst du eine Runde zu Ende und verlierst, bekommst du diesen Wert als Strafpunkte. Wer die Runde gewinnt, bekommt 0.</p>
+<p>Wer gute Karten hat oder bluffen möchte, kann den Spielwert erhöhen („klopfen“). Beim ersten Klopfen steigt er gewöhnlich von 1 auf 2. Du darfst auch klopfen, wenn gerade ein anderer am Zug ist, sofern die Aktion erlaubt ist. Die anderen müssen entscheiden:</p>
+<div class="phase-grid">
+<div class="phase-card"><h4>🤝 Halten</h4><p>Du spielst weiter. Verlierst du die Runde, erhältst du den gehaltenen Spielwert als Strafpunkte. Gewinnst du, bleibst du bei deinen bisherigen Punkten.</p></div>
+<div class="phase-card"><h4>✋ Passen</h4><p>Du steigst sofort aus der laufenden Runde aus. Beim normalen Klopfen erhältst du nur den Wert, der vor der Erhöhung gegolten hat.</p></div>
+</div>
+<div class="example">
+<h4>Beispiel: Du klopfst 2</h4>
+<ul>
+<li>Hopfen-Harry hat schlechte Karten und passt: <strong>+1</strong>.</li>
+<li>Malz-Manni und Schaum-Schorsch halten. Du spielst weiter und gewinnst den letzten Stich.</li>
+<li>Du bekommst <strong>0</strong>, Manni und Schorsch jeweils <strong>+2</strong> Strafpunkte.</li>
+</ul>
+</div>
+<p>Hat jemand auf 2 geklopft und mindestens zwei Spieler spielen noch mit, kann ein anderer berechtigter Spieler auf 3 erhöhen, danach ein anderer auf 4 usw. Derselbe Spieler darf normalerweise nicht zweimal direkt hintereinander klopfen. Bei uns ist 7 die Obergrenze des Spielwerts.</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Situation</th><th>Passen</th><th>Halten und verlieren</th></tr></thead>
+<tbody><tr><td>Wert 1, noch nicht geklopft</td><td>+1</td><td>+1</td></tr><tr><td>Erhöhung auf 2</td><td>+1</td><td>+2</td></tr><tr><td>Erhöhung auf 3</td><td>+2</td><td>+3</td></tr><tr><td>Erhöhung auf 4</td><td>+3</td><td>+4</td></tr></tbody>
+</table>
+</div>
+<p>Auch ohne neue Erhöhung kannst du freiwillig passen, sofern keine Sonderregel das verbietet. Dann bekommst du den aktuellen, bereits gültigen Spielwert.</p>
+<div class="callout"><strong>Einsteigertipp:</strong> Mit einer hohen Karte in der ausgespielten Farbe hast du eine gute Chance im letzten Stich. Schlechte Karten? Lieber früh passen, wenn der Spielwert steigt. Ob du hältst oder bluffst, entscheidest aber immer du.</div>
+</section>
+<section id="t-sonderregeln" class="chapter">
+<h3>5. Unsere drei Sonderregeln</h3>
+<p>Du musst diese Regeln nicht sofort auswendig lernen. Das Spiel zeigt dir an, welche Aktionen zulässig sind.</p>
+<details open>
+<summary>Blindklopfen – ohne die eigenen Karten zu kennen</summary>
+<div class="content">
+<p>Solange du deine Karten noch nicht angesehen hast, kannst du blind klopfen. Der Blindklopfer hat das Sonderrecht, selbst direkt noch einmal zu erhöhen, auch wenn sonst nicht zweimal hintereinander geklopft werden darf.</p>
+<p>Beispiel: Du klopfst blind 2. Danach siehst du gute Karten und klopfst selbst 3. Danach gilt wieder das normale Wechselprinzip. Solltest du weiterhin blind bleiben und blind 3 klopfen, bleibt das Sonderrecht für eine weitere Erhöhung bestehen.</p>
+</div>
+</details>
+<details open>
+<summary>Armut – bei genau 6 Strafpunkten</summary>
+<div class="content">
+<p>Wer 6 Punkte hat, ist „arm“. Sobald mindestens ein Spieler arm ist, beginnt die Runde automatisch mit Spielwert 2. Arme Spieler dürfen nicht passen und nicht klopfen.</p>
+<p>Die anderen können die Armut halten oder passen. Wer passt, bekommt 1 Punkt. Wer hält und verliert, bekommt 2 Punkte. Wenn mindestens zwei nicht arme Spieler halten, dürfen diese sich gegenseitig weiter hochklopfen.</p>
+<p>Beispiel: Du hast 6 Punkte. Gewinnst du die Runde, bleibst du bei 6. Verlierst du sie, bist du mit mindestens 8 Punkten über der Verlustgrenze.</p>
+</div>
+</details>
+<details open>
+<summary>„2 an 3“ – bei genau einem Spieler mit 5 Punkten</summary>
+<div class="content">
+<p>Hat genau ein Spieler 5 Punkte und ist niemand arm, darf dieser Spieler als Erstes entscheiden, ob er blind „2 an 3“ klopft. Er darf seine Karten dazu noch nicht angesehen haben.</p>
+<p>Wer „2 an 3“ nicht hält, bekommt 1 Punkt. Wer hält und verliert, bekommt 3 Punkte. Halten mindestens zwei der anderen Spieler, dürfen diese sich untereinander höher klopfen. Der ursprüngliche Blindklopfer mit 5 Punkten bleibt davon unberührt: Er spielt weiterhin um 3 Punkte, darf nicht passen und darf nach dem „2 an 3“ nicht mit den anderen weiter erhöhen.</p>
+<p>Verzichtet der Spieler mit 5 Punkten auf „2 an 3“, ist das normale Klopfen wieder möglich.</p>
+</div>
+</details>
+</section>
+<section id="t-ende" class="chapter">
+<h3>6. Wann ist die ganze Partie verloren?</h3>
+<p>Ab <strong>7 Strafpunkten</strong> (auch bei mehr als 7) hat man verloren. Hat nur ein Spieler diese Grenze erreicht, ist die Partie vorbei.</p>
+<p>Erreichen zwei oder drei Spieler gleichzeitig mindestens 7 Punkte, wird zwischen ihnen ein Stechen gespielt. Dort gibt es kein Klopfen und kein Passen. Der vierte Stich entscheidet jeweils, wer gerettet ist. Sind noch mehrere Spieler übrig, wird weiter gestochen, bis der endgültige Verlierer feststeht.</p>
+<div class="example"><h4>Beispiel: 7 und 9 Punkte</h4><p>Zwei Spieler erreichen gleichzeitig 7 und 9 Punkte. Beide haben verloren: Sie spielen eine letzte Runde unter sich. Wer den vierten Stich gewinnt, ist gerettet. Der andere gibt einen aus.</p></div>
+<p>Es gibt im Kneipenmodus keinen Gesamtsieger mit Platzierung. Nur derjenige, der am Ende verloren hat, spendiert den anderen eine virtuelle Bierrunde. Im Alphatest wird nichts verbucht.</p>
+</section>
+<div class="callout"><strong>Auf dem Bildschirm:</strong> Achte auf „DU BIST DRAN!“, die Kartenhand und die Aktionsknöpfe. Für eine Pflichtentscheidung hast du 25 Sekunden. Wenn die Frist abläuft, übernimmt die KI bis zum Ende der Partie. Bei einer neuen Partie spielst du wieder selbst.</div>
+<div class="actions"><a class="button primary" href="tuppstube.html">🎮 Jetzt Tuppen spielen</a><a class="button" href="spiele.html">Zu den Spielen</a></div>
+</article>
+
+<article class="guide" id="wuerfel4218" aria-labelledby="wuerfel-titel">
+<h2 id="wuerfel-titel">🎲 42/18 für Anfänger</h2>
+<p class="mini">Gerstengruss-Kneipenregeln · drei oder vier Spieler · fünf Würfel · sieben Bierdeckel</p>
+<div class="goal"><span class="symbol" aria-hidden="true">🎲</span><div><strong>Dein Ziel:</strong> Bekomme möglichst wenige Bierdeckel – und werde sie danach wieder los. Wer als Letzter noch Deckel hat, gibt einen aus.</div></div>
+<p>Das Spiel besteht aus zwei Phasen: Zuerst werden die sieben Deckel aus der Mitte verteilt, danach werden sie wieder abgelegt.</p>
+<nav class="toc" aria-label="42/18 – Kapitel"><a href="#w-wertung">Würfelwertung</a><a href="#w-wurf">So würfelst du</a><a href="#w-deckel">Deckel</a><a href="#w-gleichstand">Gleichstand</a><a href="#w-ende">Spielende</a></nav>
+<section id="w-wertung" class="chapter">
+<h3>1. Was bedeutet 42/18?</h3>
+<p>Du brauchst unter deinen fünf Würfeln mindestens eine <strong>4 und eine 2</strong>. Diese beiden bilden die „42“. Die Summe der drei anderen Würfel ist dein Ergebnis – je höher, desto besser.</p>
+<div class="example">
+<h4>Der bestmögliche Wurf: 42/18</h4>
+<div class="dice-row" role="img" aria-label="Vier, zwei, sechs, sechs, sechs">
+<span class="die kept">⚃</span><span class="die kept">⚁</span><span class="rank-arrow">+</span><span class="die">⚅</span><span class="die">⚅</span><span class="die">⚅</span>
+</div>
+<p>4 und 2 bilden die Pflichtwürfel. 6 + 6 + 6 ergibt 18. Dein Ergebnis lautet <strong>42/18</strong>.</p>
+<h4>Ein anderer gültiger Wurf: 42/12</h4>
+<div class="dice-row" role="img" aria-label="Vier, zwei, sechs, vier, zwei">
+<span class="die kept">⚃</span><span class="die kept">⚁</span><span class="rank-arrow">+</span><span class="die">⚅</span><span class="die">⚃</span><span class="die">⚁</span>
+</div>
+<p>6 + 4 + 2 = 12. Gibt es mehrere Vierer oder Zweier, wird nur je einer als Pflichtwürfel benötigt. Die übrigen zählen mit.</p>
+</div>
+<div class="callout"><strong>Sand (0):</strong> Fehlt am Ende die 4 oder die 2, ist dein Wurf ungültig und zählt 0 – selbst wenn du mehrere Sechser gewürfelt hast.</div>
+</section>
+<section id="w-wurf" class="chapter">
+<h3>2. So würfelst du am Tisch</h3>
+<ol>
+<li>Wenn du dran bist, klicke auf „Würfeln“. Beim ersten Wurf werden alle fünf Würfel geworfen.</li>
+<li>Tippe mindestens einen Würfel an, den du behalten möchtest.</li>
+<li>Klicke auf „Festlegen &amp; weiterwürfeln“. Nur die übrigen Würfel werden neu geworfen. Bereits festgelegte Würfel bleiben unverändert liegen.</li>
+<li>Wiederhole das, bis alle fünf Würfel festgelegt sind. Maximal fünf Würfe sind möglich. Möchtest du alle übrigen Würfel behalten, klicke auf „Alle behalten“.</li>
+</ol>
+<div class="example">
+<h4>Beispiel: Drei Würfe bis 42/17</h4>
+<div class="die-label">Wurf 1 – Du behältst 4, 2 und 6.</div>
+<div class="dice-row" role="img" aria-label="Vier, zwei, sechs behalten, drei und eins erneut würfeln">
+<span class="die kept">⚃</span><span class="die kept">⚁</span><span class="die kept">⚅</span><span class="die">⚂</span><span class="die">⚀</span>
+</div>
+<div class="die-label">Wurf 2 – Die beiden übrigen Würfel zeigen 6 und 4. Du behältst die 6.</div>
+<div class="dice-row" role="img" aria-label="Vier, zwei, sechs, sechs festgelegt, vier erneut würfeln">
+<span class="die kept">⚃</span><span class="die kept">⚁</span><span class="die kept">⚅</span><span class="die kept">⚅</span><span class="die">⚃</span>
+</div>
+<div class="die-label">Wurf 3 – Der letzte Würfel zeigt 5. Alle fünf liegen fest.</div>
+<div class="dice-row" role="img" aria-label="Vier, zwei, sechs, sechs, fünf festgelegt">
+<span class="die kept">⚃</span><span class="die kept">⚁</span><span class="die kept">⚅</span><span class="die kept">⚅</span><span class="die kept">⚄</span>
+</div>
+<p>6 + 6 + 5 = 17 → <strong>42/17</strong>.</p>
+</div>
+<div class="callout"><strong>Einsteigertipp:</strong> Versuche zuerst, die 4 und die 2 zu sichern. Danach sind hohe Würfelaugen gut. Aber: Nach jedem Wurf muss mindestens ein Würfel liegen bleiben; du kannst nicht einfach alle erneut werfen.</div>
+</section>
+<section id="w-deckel" class="chapter">
+<h3>3. Die beiden Spielphasen</h3>
+<div class="phase-grid">
+<div class="phase-card"><h4>Phase 1 – Aufnehmen</h4><div class="deckels" role="img" aria-label="Sieben Bierdeckel"><span class="deckel">🍺</span><span class="deckel">🍺</span><span class="deckel">🍺</span><span class="deckel">🍺</span><span class="deckel">🍺</span><span class="deckel">🍺</span><span class="deckel">🍺</span></div><p>Alle Spieler würfeln. Der schlechteste Wert erhält einen Bierdeckel aus der Mitte. Das wiederholt sich, bis die Mitte leer ist.</p></div>
+<div class="phase-card"><h4>Phase 2 – Ablegen</h4><div class="deckels" role="img" aria-label="Zwei von drei Deckeln verbleiben"><span class="deckel">🍺</span><span class="deckel">🍺</span><span class="deckel off">🍺</span></div><p>Nur Spieler mit Deckeln würfeln weiter. Der beste Wert darf einen eigenen Deckel ablegen. Wer keinen mehr hat, ist gerettet.</p></div>
+</div>
+<div class="example">
+<h4>Beispiel in Phase 1</h4>
+<table><thead><tr><th>Spieler</th><th>Wurf</th><th>Deckel</th></tr></thead><tbody><tr><td>Du</td><td>42/14</td><td>–</td></tr><tr><td>Hopfen-Harry</td><td>Sand (0)</td><td>+1</td></tr><tr><td>Malz-Manni</td><td>42/10</td><td>–</td></tr></tbody></table>
+<p>Harry hat den schlechtesten Wurf und muss einen Deckel nehmen.</p>
+</div>
+<div class="example">
+<h4>Beispiel in Phase 2</h4>
+<table><thead><tr><th>Spieler</th><th>Wurf</th><th>Deckel</th></tr></thead><tbody><tr><td>Du</td><td>42/18</td><td>−1</td></tr><tr><td>Hopfen-Harry</td><td>42/13</td><td>–</td></tr><tr><td>Malz-Manni</td><td>42/15</td><td>–</td></tr></tbody></table>
+<p>Du hast den besten Wurf und darfst einen Deckel ablegen.</p>
+</div>
+</section>
+<section id="w-gleichstand" class="chapter">
+<h3>4. Was passiert bei Gleichstand?</h3>
+<p>Wenn mehrere Spieler den entscheidenden Wert (in Phase 1 den niedrigsten, in Phase 2 den höchsten) haben, würfeln nur die betreffenden Spieler erneut. Alle anderen warten.</p>
+<p>Beispiel: Du und Harry habt beide 42/12, Manni hat 42/15. Beim Aufnehmen würfeln nur du und Harry noch einmal. Ihr beginnt jeweils neu mit allen fünf Würfeln. Bei erneutem Gleichstand wiederholt sich das.</p>
+</section>
+<section id="w-ende" class="chapter">
+<h3>5. Wann ist das Spiel vorbei?</h3>
+<p>Sobald nur noch ein Spieler Bierdeckel besitzt, ist die Partie beendet. Dieser Spieler gibt die virtuelle Runde aus. Alle anderen sind gerettet. Erhält jemand in Phase 1 sämtliche sieben Deckel, hat er sofort verloren.</p>
+<p>Du kannst an einem Dreier- oder Vierertisch spielen. Der erste Startspieler wird ausgelost, danach wechselt er im Uhrzeigersinn zum nächsten beteiligten Spieler. Freie Plätze übernehmen gekennzeichnete KI-Spieler. Alle würfeln mit demselben serverseitigen Zufallsverfahren.</p>
+</section>
+<div class="callout"><strong>Auf dem Bildschirm:</strong> Die Fläche „Festgelegte Würfel“ zeigt die Würfel, die du behältst. Unter „Noch freie Würfel“ kannst du deine Auswahl treffen. Du hast pro Entscheidung 25 Sekunden. Danach übernimmt die KI deinen Platz bis zum Partieende. In der Alpha-Version werden keine Bierguthaben geändert.</div>
+<div class="actions"><a class="button primary" href="wuerfelstube.html">🎮 Jetzt 42/18 spielen</a><a class="button" href="spiele.html">Zu den Spielen</a></div>
+</article>
+<footer>Gerstengruss · Unsere regionalen Kneipenregeln · Alphatest</footer>
+</main>
+<script>
+const guides=[...document.querySelectorAll('.guide')],tabs=[...document.querySelectorAll('[data-guide]')];
+function showGuide(){
+  const wanted=location.hash.slice(1);
+  const target=document.getElementById(wanted),selected=target?.closest('.guide')?.id||'tuppen';
+  guides.forEach(g=>g.hidden=g.id!==selected);
+  tabs.forEach(a=>a.setAttribute('aria-current',String(a.dataset.guide===selected)));
+  if(target){requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}
+}
+window.addEventListener('hashchange',showGuide);
+showGuide();
+</script>
+</body>
+</html>
