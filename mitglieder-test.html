@@ -1551,6 +1551,7 @@ function statistikAnzeigen(daten, zeitraum) {
     ['🍻 Zuprosten angenommen', a.zuprosten],
     ['🃏 Tupp-Partien gestartet', a.tuppen],
     ['🎲 42/18-Partien gestartet', a.wuerfel4218],
+    ['🎲 10.000-Partien gestartet', a.wuerfel10000],
     ['📮 Kummerkasten-Einsendungen', a.kummerkasten],
     ['📖 Gästebucheinträge', a.gaestebuch],
     ['🤝 Freundschaftsanfragen', a.freundschaften],
@@ -1578,7 +1579,14 @@ function statistikAnzeigen(daten, zeitraum) {
     ['Kummerkasten neu¹', d.kummerkasten_neu],
     ['Kummerkasten in Bearbeitung¹', d.kummerkasten_in_bearbeitung],
     ['Kummerkasten erledigt¹', d.kummerkasten_erledigt],
-    ['Kummerkasten-Antworten gesendet', d.kummerkasten_antworten]
+    ['Kummerkasten-Antworten gesendet', d.kummerkasten_antworten],
+    ['10.000-Partien beendet¹', d.wuerfel10000_fertig],
+    ['10.000-Partien abgebrochen¹', d.wuerfel10000_abgebrochen],
+    ['10.000-Partien noch laufend¹', d.wuerfel10000_laufend],
+    ['10.000-Partien mit mindestens 2 realen Mitgliedern gestartet', d.wuerfel10000_mehrere_mitglieder],
+    ['10.000-Partien an Zweiertischen', d.wuerfel10000_zweier],
+    ['10.000-Partien an Dreiertischen', d.wuerfel10000_dreier],
+    ['10.000-Partien an Vierertischen', d.wuerfel10000_vierer]
   ].map(([label,n]) => [label,statistikZahl(n)]);
 
   const stand = new Date(daten.stand);
@@ -1643,7 +1651,7 @@ async function statistikLaden() {
   statistikAktualisieren.disabled = true;
   statistikMeldung.textContent = 'Statistik wird geladen …';
   try {
-    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_kummerkasten',{p_zeitraum:zeitraum});
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_10000',{p_zeitraum:zeitraum});
     if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
     if (error) throw error;
     statistikAnzeigen(data,zeitraum);
