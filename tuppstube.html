@@ -12,6 +12,8 @@
 
 header{align-items:flex-start;flex-wrap:wrap}.header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}.header-actions a, .link-button{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.quiet:hover{background:#5b3721}.notice{margin:8px 0;padding:11px 13px;border:1px solid #c99c5a;background:#51311d;color:#ffe1ad;border-radius:11px;overflow-wrap:anywhere;font-size:14px}.notice.warn{border-color:#d28367;background:#5a2620;color:#ffe3d7}.lobby-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0 8px}.lobby-title h2{color:var(--gold);font-size:clamp(20px,5vw,25px);margin:0}.lobby-title small{color:var(--muted)}.table-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:13px}.lobby-card{background:linear-gradient(145deg,#4c2b1c,#352016);border:1px solid #b8894b;border-radius:18px;padding:13px;min-width:0}.lobby-card.mine{border:2px solid #f5ce71;box-shadow:0 0 0 1px #70431e}.lobby-card h3{margin:0;color:#ffdd91;font-size:20px}.lobby-card .table-count{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:8px}.lobby-seats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 13px}.lobby-seat{background:#243e30;border:1px solid #657f64;min-height:56px;display:flex;flex-direction:column;justify-content:center;padding:7px 8px;border-radius:10px;overflow-wrap:anywhere;font-size:13px;color:#ffe7bb}.lobby-seat strong{color:#fff7e2}.lobby-seat.empty{background:#382419;border:1px dashed #aa8350;color:var(--muted)}.lobby-seat small{font-size:11px;color:#e3cda9}.lobby-actions{display:flex;gap:7px;flex-wrap:wrap}.lobby-actions button{flex:1;min-width:115px}.table-note{font-size:14px;color:var(--muted);margin:7px 0}.login-panel{padding:18px;text-align:center;border:1px solid var(--line);border-radius:16px;background:#3c2317;margin-top:12px}.login-panel h2{color:var(--gold);margin:0 0 7px}.login-panel p{color:var(--muted)}.login-panel a{display:inline-block;text-decoration:none}.empty-state{text-align:center;padding:24px;border:1px dashed #c99c5a;border-radius:13px;color:var(--muted)}.waiting{display:inline-block;font-size:12px;color:#f5d69f}.cpu{color:#f2e7fb;background:#49345d;border-color:#a48cc2}.human{background:#18432e}.result-note{font-size:13px;color:#e2cba8;padding-top:5px}.actions .action.red{background:#713025}.actions .action.dull{background:#45281b}.actions .action:disabled{opacity:.5}.action.full{width:100%;margin-top:5px}.game-topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.game-topline .quiet{white-space:normal}.rules-dialog{max-height:min(86vh,760px);max-width:680px;width:calc(100% - 24px);background:#342016;color:#fff4dc;border:1px solid #c89b56;border-radius:16px;padding:0;box-shadow:0 24px 70px #000b}.rules-dialog::backdrop{background:#130b08bd}.rules-head{position:sticky;top:0;z-index:1;background:#462817;border-bottom:1px solid #a87d45;display:flex;justify-content:space-between;align-items:center;padding:13px 15px;gap:8px}.rules-head h2{margin:0;color:var(--gold);font-size:21px}.rules-body{padding:10px 15px 20px;font-size:15px}.rules-body h3{margin:17px 0 5px;color:var(--gold);font-size:18px}.rules-body p{margin:6px 0}.rules-body ul,.rules-body ol{padding-left:22px;margin:6px 0}.rules-body li{margin:5px 0}.ranks{display:flex;flex-wrap:wrap;gap:4px;padding:5px 0}.ranks span{border:1px solid #b9a98c;background:#fff9ee;color:#342314;border-radius:5px;min-width:30px;text-align:center;padding:3px 4px;font-weight:750}.rules-callout{padding:10px 12px;border:1px solid #b79056;border-radius:9px;background:#4b2c1c}.rule-table{width:100%;border-collapse:collapse;font-size:14px}.rule-table th,.rule-table td{border-bottom:1px solid #936e43;padding:6px 5px;text-align:left}.rule-table th{color:var(--gold)}.game-empty{border:1px solid #b8894b;text-align:center;padding:30px 12px;border-radius:15px;background:#3c2317}.game-empty h2{margin:0;color:var(--gold)}.back:focus-visible{outline:2px solid white}.disabled-look{opacity:.66}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}body[aria-busy="true"] .table-list{opacity:.87}
 @media(max-width:480px){header{padding-inline:10px;gap:8px}.header-actions{width:100%;justify-content:space-between}.header-actions .quiet{padding:7px 8px;font-size:12px}.lobby-card{padding:10px}.lobby-seats{gap:5px}.lobby-seat{padding:6px}.rules-body{padding-inline:12px;font-size:14px}.seat .badge{font-size:10px;padding:1px 4px}.table{min-height:392px}.name{overflow-wrap:anywhere}.game-topline .quiet{font-size:12px}}
+.turn-alert{position:sticky;top:6px;z-index:4;margin:8px 0;padding:10px 13px;border:2px solid #d5b06a;border-radius:13px;background:#3e281b;box-shadow:0 4px 12px #160e0b99;display:flex;align-items:center;justify-content:space-between;gap:12px}.turn-alert strong{display:block;color:#ffe7ab;font-size:17px;overflow-wrap:anywhere}.turn-alert p{margin:2px 0 0;font-size:13px;color:#ffeccf}.turn-alert.mine{background:#ffdf8a;border-color:#fff4d3;color:#2d200d;animation:turn-pulse 1.6s ease-in-out infinite}.turn-alert.mine strong,.turn-alert.mine p{color:#2d200d}.turn-alert.urgent{border-color:#ff906c;background:#7a2c20;color:#fff4dc;animation:none}.turn-alert.urgent strong,.turn-alert.urgent p{color:#fff4dc}.turn-alert .seconds{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.turn-alert .seconds:empty{display:none}@keyframes turn-pulse{50%{box-shadow:0 0 0 3px #ffd65f77,0 4px 12px #160e0b99}}@media(prefers-reduced-motion:reduce){.turn-alert.mine{animation:none}}
+.lobby-seat .ready-yes{color:#b4f1bd;font-weight:800}.lobby-seat .ready-no{color:#ffdc97;font-weight:700}
 </style>
 </head>
 <body>
@@ -31,11 +33,12 @@ header{align-items:flex-start;flex-wrap:wrap}.header-actions{display:flex;flex-w
   </section>
   <section id="lobby" class="hide">
     <div class="lobby-title"><div><h2>Unsere Tupp­tische</h2><small>Vier Plätze pro Tisch</small></div><button id="createTable" class="action" type="button">＋ Tisch eröffnen</button></div>
-    <p class="table-note">Freie Plätze werden beim Start mit KI-Spielern besetzt. Jeder KI-Spieler ist klar gekennzeichnet.</p>
+    <p class="table-note">Bestätige am Tisch, dass du bereit bist. Freie Plätze werden beim Start mit gekennzeichneten KI-Spielern besetzt.</p>
     <div id="tableList" class="table-list"></div>
   </section>
   <section id="game" class="hide">
     <div class="scorebar game-topline"><span id="roundLabel">Aufspiel auslosen</span><strong id="phaseLabel">Kneipentuppen</strong><span id="tableNumber"></span></div>
+    <div id="turnAlert" class="turn-alert hide"><div><strong id="turnTitle" role="status" aria-live="polite"></strong><p id="turnHint"></p></div><span class="seconds" id="turnSeconds" aria-label="Verbleibende Sekunden"></span></div>
     <div id="gameTable" class="table" aria-label="Tuppstisch">
       <div id="seat2" class="seat north"></div>
       <div id="seat1" class="seat west"></div>
@@ -92,7 +95,7 @@ header{align-items:flex-start;flex-wrap:wrap}.header-actions{display:flex;flex-w
     <h3>8. Spielende und Stechen</h3>
     <p>Ab 7 Strafpunkten hat ein Spieler verloren. Erreicht nur einer diese Grenze, ist er der endgültige Verlierer. Erreichen zwei oder drei Spieler gleichzeitig die Grenze, spielen sie ein Stechen. Dabei entfallen Klopfen und Passen. Der vierte Stich entscheidet: Der Gewinner ist gerettet, bis nur noch der endgültige Verlierer übrig bleibt. Im Online-Test wird der Geber im Stechen neu ausgelost.</p>
     <h3>9. Online spielen</h3>
-    <p>🤖 KI-Spieler sind ausdrücklich gekennzeichnet. Die Karten werden auf dem Server zufällig gemischt; weder die anderen Spieler noch die KI bekommen Einblick in deine Hand. Bei einer Verbindungsunterbrechung kann man sich erneut anmelden und weiterspielen. Während der kostenlosen Alpha-Version kann ein Mitspieler die Partie ohne Bierbuchung abbrechen.</p>
+    <p>🤖 KI-Spieler sind ausdrücklich gekennzeichnet. Die Karten werden auf dem Server zufällig gemischt; weder die anderen Spieler noch die KI bekommen Einblick in deine Hand. Vor jeder Partie bestätigen alle realen Spieler ihre Bereitschaft am wartenden Tisch. Nicht bereite Plätze darf der Gastgeber freigeben; ohne Lebenszeichen aus der Tuppstube wird ein wartender Sitzplatz nach 60 Sekunden bei der nächsten Lobby-Abfrage freigegeben. Wer am Zug ist oder eine Pflichtentscheidung treffen muss, hat 60 Sekunden Zeit. In den letzten 15 Sekunden erscheint eine Warnung. Nach Ablauf übernimmt die KI den Sitzplatz bis zum Ende der Partie. Bei einer kurzen Verbindungsunterbrechung kann man innerhalb der verbleibenden Zeit zurückkehren. Bei einer neuen Partie spielt man wieder selbst. Während der kostenlosen Alpha-Version kann ein Mitspieler die Partie ohne Bierbuchung abbrechen.</p>
   </div>
 </dialog>
 <script type="module" id="app">
@@ -106,6 +109,7 @@ let member=null,authGeneration=0,lobbyData={mein_tisch:null,tische:[]},snapshot=
 let queue=Promise.resolve(),polling=false,manualPending=false,timer=null,failures=0;
 let messageText="Tuppstube wird geladen …",messageWarn=false,messageUntil=Infinity;
 let soundOn=false,ac=null,heardId=null,heardSequence=0;
+let clockSync=null,announcedTurn=null,warnedTurn=null;
 const el=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e;};
 function badge(text,kind=""){return el("span","badge "+kind,text);}
 function showMessage(text="",warn=false,duration=7000){messageText=text;messageWarn=warn;messageUntil=duration===Infinity?Infinity:Date.now()+duration;paintNotice();}
@@ -118,7 +122,7 @@ function currentTable(){return lobbyData.tische.find(t=>t.id===lobbyData.mein_ti
 function assertGeneration(epoch){if(epoch!==authGeneration||!member)throw new Error("SESSION_CHANGED");}
 async function lobbyCall(aktion="liste",tisch=null){
   const epoch=authGeneration,params={aktion};if(tisch!==null)params.gewuenschter_tisch=tisch;
-  const {data,error}=await supabase.rpc("tuppen_lobby",params);assertGeneration(epoch);
+  const {data,error}=await supabase.rpc("tuppen_lobby_bereit",params);assertGeneration(epoch);
   if(error)throw new Error(error.message||"Tischverwaltung nicht erreichbar.");
   if(!data||!Array.isArray(data.tische))throw new Error("Ungültige Antwort der Tischverwaltung.");
   lobbyData=data;return data;
@@ -137,6 +141,8 @@ async function edgeCall(body){
     const s=data.tisch,g=s.partie;
     if(g?.id!==heardId){heardId=g?.id??null;heardSequence=g?.knock?.sequence??0;}
     else if(g?.knock&&g.knock.sequence>heardSequence){heardSequence=g.knock.sequence;knock(g.knock.value);}
+    const c=g?.turnClock;
+    clockSync=c&&Number.isFinite(c.remainingMs)?{id:g.id,key:c.key,end:performance.now()+Math.max(0,c.remainingMs)}:null;
     snapshot=s;
   }
   if(!data.ok)showMessage(data.fehler||"Bitte erneut versuchen.",true,6500);
@@ -192,7 +198,7 @@ function backToLobby(){
 }
 function doMove(zug,karte){
   const s=snapshot,g=s?.partie;
-  if(!s||!g||g.beendet||g.abgebrochen)return;
+  if(!s||!g||g.beendet||g.abgebrochen||g.seats.find(x=>x.binIch)?.kiVertretung)return;
   // Die Versionsnummer des tatsächlich angezeigten Spielzugs mitsenden.
   const body={aktion:"zug",tisch_id:s.tisch_id,partie_id:g.id,version:g.version,zug};
   if(karte)body.karte=karte;
@@ -237,6 +243,7 @@ function lobbyRender(){
       seat.append(el("strong","",s?"👤 "+(s.name||"Mitglied"):"Freier Platz"));
       seat.append(el("small","",s?(s.bin_ich?"Du":s.gastgeber?"Gastgeber":"Mitglied"):"Wird bei Spielstart mit KI besetzt"));
       if(s?.bin_ich&&s.gastgeber)seat.append(el("small","","Gastgeber"));
+      if(s&&t.status==="wartet")seat.append(el("small",s.bereit?"ready-yes":"ready-no",s.bereit?"✓ Spielbereit":"Noch nicht bereit"));
       seats.append(seat);
     }
     card.append(seats);
@@ -244,8 +251,18 @@ function lobbyRender(){
     if(own){
       if(t.status==="spielt")actions.append(btn("Zum laufenden Spiel",()=>manual(async()=>{await edgeCall({aktion:"laden",tisch_id:t.id});gameMode=true;})));
       else{
-        if(t.bin_gastgeber)actions.append(btn("🃏 Übungsspiel starten",()=>startTisch(t.id),"green"));
-        else card.append(el("p","table-note","Der Gastgeber startet die Partie."));
+        const me=t.sitze.find(x=>x.bin_ich);
+        const allReady=t.sitze.length>0&&t.sitze.every(x=>x.bereit);
+        const waiting=t.sitze.filter(x=>!x.bereit);
+        const note=allReady?"Alle sind bereit!":("Noch nicht bereit: "+waiting.map(x=>x.name).join(", "));
+        card.append(el("p","table-note",note));
+        actions.append(btn(me?.bereit?"✓ Bereit – zurücknehmen":"✓ Ich bin bereit",()=>manual(()=>lobbyCall(me?.bereit?"nicht_bereit":"bereit",t.id)),me?.bereit?"dull":"green"));
+        if(t.bin_gastgeber){
+          actions.append(btn("🃏 Übungsspiel starten",()=>startTisch(t.id),"green",!allReady));
+          if(me?.bereit&&waiting.some(x=>!x.bin_ich))actions.append(btn("Nicht bereite Plätze freigeben",()=>{
+            if(confirm("Nicht bereite Mitspieler vom wartenden Tisch entfernen? Sie können erneut beitreten; freie Plätze kann die KI besetzen."))manual(()=>lobbyCall("freigeben",t.id));
+          },"dull"));
+        }else card.append(el("p","table-note","Nur "+(t.sitze.find(x=>x.gastgeber)?.name||"der Gastgeber")+" startet die Partie."));
         actions.append(btn("Tisch verlassen",leaveTisch,"dull"));
       }
     }else actions.append(btn(t.sitze.length===4?"Tisch ist voll":"Beitreten",()=>manual(()=>lobbyCall("beitreten",t.id)),"",lobbyData.mein_tisch!==null||t.sitze.length===4||t.status!=="wartet"));
@@ -267,8 +284,8 @@ function renderSeat(g,s){
   const inRound=["play","respond","trickEnd","specialChoice"].includes(g.state),inDraw=["draw","drawDone"].includes(g.state);
   const current=g.state==="play"&&g.turn===s.platz||g.state==="respond"&&g.pending===s.platz||g.state==="specialChoice"&&g.specialPlayer===s.platz;
   seat.className="seat "+["south","west","north","east"][i]+(current?" current":"")+(inRound&&!s.active?" out":"");
-  seat.replaceChildren(el("div","name",(s.ki?"🤖 ":"👤 ")+s.name));
-  if(s.ki)seat.append(badge("KI-Spieler","cpu"));else if(s.binIch)seat.append(badge("Du","human"));
+  seat.replaceChildren(el("div","name",(s.ki||s.kiVertretung?"🤖 ":"👤 ")+s.name));
+  if(s.ki)seat.append(badge("KI-Spieler","cpu"));if(s.kiVertretung)seat.append(badge("KI-Vertretung","cpu"));if(s.binIch)seat.append(badge("Du","human"));
   const pts=el("div","points");pts.append(el("strong","",String(s.score))," / 7 Punkte");seat.append(pts);
   if(g.dealer===s.platz)seat.append(badge("Geber","dealer"));
   if(g.state==="drawDone"&&g.firstLead===s.platz)seat.append(badge("Aufspiel","saved"));
@@ -282,7 +299,7 @@ function renderSeat(g,s){
     if(drawn){const d=el("div","draw-cards");d.append(cardNode(drawn.card,{mini:true}));seat.append(d);}
     return;
   }
-  if(!s.binIch){
+  if(!s.binIch||s.kiVertretung){
     const backs=el("div","backs");if(inRound&&s.active)for(let k=0;k<s.handCount;k++)backs.append(el("span","back"));
     seat.append(backs);return;
   }
@@ -314,7 +331,7 @@ function gameRender(){
     $("emptyMessage").textContent="Es wurde kein Bier abgebucht.";
     status("Du kannst zum Tisch zurückkehren.","");
     actionsAdd("Zurück zum Tisch",backToLobby,"dull");
-    if(s?.bin_gastgeber&&s.status==="wartet")actionsAdd("Neue Partie starten",()=>startTisch(s.tisch_id),"green");
+
     return;
   }
   for(const p of g.seats)renderSeat(g,p);
@@ -351,21 +368,53 @@ function gameRender(){
     if(g.state==="gameEnd"){
       status("🍺 "+nameOf(g,g.gameLoser)+" gibt einen aus!","Nur eine virtuelle Testabrechnung. Es wird nichts verbucht.");
       actionsAdd("Zurück zum Tisch",backToLobby,"dull");
-      if(s.bin_gastgeber&&s.status==="wartet")actionsAdd("Neue Partie starten",()=>startTisch(s.tisch_id),"green");
+
     }else if(g.playoff){
       status(g.result.wasPlayoff?nameOf(g,g.result.winner)+" ist gerettet!":"Stechen erforderlich!",g.playoffSeats.map(p=>nameOf(g,p)).join(" und ")+" spielen gleich weiter.");
     }else status(nameOf(g,g.result.winner)+" gewinnt die Runde.","Die nächste Runde beginnt gleich.");
     $("resultPanel").classList.remove("hide");
     $("resultTitle").textContent=g.state==="gameEnd"?"Virtuelle Bierrunde (Test)":g.result.wasPlayoff?"Spielstand":"Strafpunkte dieser Runde";
     $("results").replaceChildren(...g.seats.map(p=>{
-      const r=el("div");r.append(el("span","",(p.ki?"🤖 ":"")+p.name),el("strong","",g.state==="gameEnd"?(p.platz===g.gameLoser?"−3 🍺":"+1 🍺"):("+"+g.result.add[p.platz]+" → "+p.score)));return r;
+      const r=el("div");r.append(el("span","",(p.ki||p.kiVertretung?"🤖 ":"")+p.name+(p.kiVertretung?" (KI-Vertretung)":"")),el("strong","",g.state==="gameEnd"?(p.platz===g.gameLoser?"−3 🍺":"+1 🍺"):("+"+g.result.add[p.platz]+" → "+p.score)));return r;
     }));
     if(g.state==="gameEnd")$("resultNote").textContent="Es wurde kein Bier vom Konto abgezogen oder gutgeschrieben.";
   }
+  if(g.seats.find(x=>x.binIch)?.kiVertretung&&["play","respond","specialChoice"].includes(g.state))status("KI-Vertretung aktiv","Du siehst die Partie bis zum Ende zu. In der nächsten Partie spielst du wieder selbst.");
   $("log").replaceChildren(...g.logs.map(x=>el("li","",x)));
 }
+function alertTone(urgent=false){
+  if(!soundOn||!ac||ac.state!=="running"||document.hidden)return;
+  const base=ac.currentTime+.02;
+  for(let i=0;i<2;i++){
+    const o=ac.createOscillator(),gain=ac.createGain(),t=base+i*.23;
+    o.frequency.value=urgent?880:660+i*220;
+    gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.12,t+.025);gain.gain.exponentialRampToValueAtTime(.001,t+.16);
+    o.connect(gain);gain.connect(ac.destination);o.start(t);o.stop(t+.18);
+  }
+}
+function setAlertText(id,value){const e=$(id);if(e.textContent!==value)e.textContent=value;}
+function paintTurnAlert(){
+  const alert=$("turnAlert"),g=member&&gameMode?snapshot?.partie:null;
+  if(!g||g.beendet||g.abgebrochen){alert.classList.add("hide");announcedTurn=null;warnedTurn=null;return;}
+  const me=g.seats.find(s=>s.binIch);
+  const p=g.state==="play"?g.turn:g.state==="respond"?g.pending:g.state==="specialChoice"?g.specialPlayer:null;
+  const actor=g.seats.find(s=>s.platz===p);
+  const mine=!!actor?.binIch&&!actor?.ki&&!actor?.kiVertretung;
+  const clock=g.turnClock;
+  const key=actor?g.id+":"+(clock?.key??[g.round,g.trick,g.state,p,g.value].join(":")):null;
+  const remaining=clock&&clockSync?.id===g.id&&clockSync.key===clock.key?Math.max(0,Math.ceil((clockSync.end-performance.now())/1000)):null;
+  if(!actor&&!me?.kiVertretung){alert.classList.add("hide");announcedTurn=null;warnedTurn=null;return;}
+  const urgent=mine&&remaining!==null&&remaining<=15;
+  alert.className="turn-alert"+(mine?" mine":"")+(urgent?" urgent":"");
+  setAlertText("turnTitle",me?.kiVertretung?"🤖 Die KI spielt für dich":mine?"🔔 DU BIST DRAN!":actor?.kiVertretung?"🤖 KI spielt für "+actor.name:actor?.ki?"🤖 "+actor.name+" ist dran":"Warten auf "+(actor?.name||"Mitspieler")+" …");
+  const hint=me?.kiVertretung?"Du kannst bis zum Ende zuschauen.":mine?(remaining===0?"Zeit abgelaufen – Server prüft die Übernahme.":urgent?"Jetzt entscheiden – sonst übernimmt die KI!":g.state==="respond"?"Halten oder passen":g.state==="specialChoice"?"Über 2 an 3 entscheiden":g.ownHand?"Spiele eine Karte":"Karten ansehen oder blind klopfen"):"";
+  setAlertText("turnHint",hint);
+  setAlertText("turnSeconds",remaining!==null&&!actor?.ki&&!actor?.kiVertretung?remaining+" s":"");
+  if(key!==announcedTurn){announcedTurn=key;warnedTurn=null;if(mine)alertTone(false);}
+  if(urgent&&remaining>0&&warnedTurn!==key){warnedTurn=key;alertTone(true);}
+}
 function render(){
-  paintNotice();
+  paintNotice();paintTurnAlert();
   $("loginPanel").classList.toggle("hide",!!member||messageText==="Tuppstube wird geladen …");
   $("lobby").classList.toggle("hide",!member||gameMode);
   $("game").classList.toggle("hide",!member||!gameMode);
@@ -389,7 +438,8 @@ supabase.auth.onAuthStateChange((event,session)=>{
 });
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else pollOnce();});
 window.addEventListener("online",()=>{showMessage("");pollOnce();});
-window.addEventListener("offline",()=>showMessage("Verbindung unterbrochen. Du kannst nach dem Wiederverbinden weiterspielen.",true,Infinity));
+window.addEventListener("offline",()=>showMessage("Verbindung unterbrochen. Die KI übernimmt bei Fristablauf.",true,Infinity));
+setInterval(()=>{if(!document.hidden)paintTurnAlert();},250);
 render();init();
 </script>
 </body>
