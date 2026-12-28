@@ -169,7 +169,7 @@ a {
     padding: 8px 5px;
     font-size: clamp(12px,3.8vw,15px);
   }
-  .feste-navigation .kummerkasten-nav { grid-column: 1 / -1; }
+  .feste-navigation .kummerkasten-nav { grid-column: auto; }
 }
 @media (max-width: 1179px) {
   #chat-panel { scroll-margin-top: calc(122px + env(safe-area-inset-top, 0px)); }
@@ -337,6 +337,7 @@ a {
 .plus-mark[hidden]{display:none}
 @media(max-width:370px){.plus-choice,.plus-filter-grid{grid-template-columns:1fr}.plus-panel{padding:9px}}
 </style>
+<link rel="stylesheet" href="kneipenholz.css">
 </head>
 <body>
 <main>
@@ -350,6 +351,7 @@ a {
     </a>
     <a href="spiele.html" class="wechsel-knopf">🎲 Spiele</a>
     <a href="kummerkasten.html" class="wechsel-knopf kummerkasten-nav">📮 Kummerkasten</a>
+    <a href="kneipe.html" class="wechsel-knopf">🚪 Kneipeneingang</a>
   </nav>
   <div class="benachrichtigungsleiste">
   <button id="ton-schalter"
