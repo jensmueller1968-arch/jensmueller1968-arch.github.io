@@ -143,6 +143,7 @@
   async function enter(tuer){
     if(!session||!kabinen?.[tuer]||kabinen[tuer].besetzt||busy||lease)return;
     const g=generation,token=crypto.randomUUID();
+    void window.gerstengrussTon?.play('klopf');
     busy=true;note("");paint();
     try{
       await work(async()=>{
@@ -180,6 +181,7 @@
   async function leave(expired=false){
     if(!lease||busy)return;
     const old=lease,g=generation;
+    if(!expired)void window.gerstengrussTon?.play('spuelung');
     busy=true;lease=null;hall();paint();
     note(expired?"Die 30 Sekunden sind vorbei – die Kabine ist wieder frei.":"Tür wird freigegeben …");
     try{

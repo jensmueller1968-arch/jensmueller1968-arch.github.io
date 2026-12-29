@@ -127,12 +127,13 @@ dialog::backdrop{background:#160a05bd}dialog h2{font-size:24px}dialog p,dialog l
 @media(max-height:700px) and (max-width:729px){#lane{height:clamp(155px,30dvh,205px)}.status{min-height:36px;padding:7px 9px}.throw-panel{gap:5px;padding:7px}.sub{display:none}.footer{margin-top:5px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
+<script defer src="kneipenton.js?v=1"></script>
 </head>
 <body>
 <main>
 <header>
 <div><h1>🎳 Gerstengruss · Kegelbahn</h1><p class="sub">Alphatest · Übungsspiel ohne Bierabbuchung</p></div>
-<div class="header-actions"><a class="link-button" href="spiele.html#kegelspiele">Spiele</a><button type="button" id="rulesButton" aria-haspopup="dialog">Regeln</button><button type="button" id="soundButton" aria-pressed="false">🔇 Ton</button></div>
+<div class="header-actions"><a class="link-button" href="spiele.html#kegelspiele">Spiele</a><button type="button" id="rulesButton" aria-haspopup="dialog">Regeln</button><button type="button" id="soundButton" data-gg-ton aria-pressed="true">🔊 Ton</button></div>
 </header>
 <div id="notice" class="notice" role="status">Die Kegelbahn wird geladen …</div>
 <section class="panel" id="loginPanel" hidden>
@@ -195,6 +196,6 @@ dialog::backdrop{background:#160a05bd}dialog h2{font-size:24px}dialog p,dialog l
 <a class="link-button" href="spielanleitungen.html#kegeln">Ausführliche Spielanleitung</a>
 <form method="dialog"><button class="primary">Alles klar!</button></form>
 </dialog>
-<script type="module" src="kegelbahn-ui.js"></script>
+<script type="module" src="kegelbahn-ui.js?v=2"></script>
 </body>
 </html>

@@ -118,12 +118,15 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
 .jukebox-sign img{height:48px;width:32px;object-fit:cover;border-radius:5px;border:1px solid #ca9d5a}
 .brett-sign{grid-column:1/-1;min-height:75px!important}.jukebox-sign span{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 @media(min-width:720px) and (max-width:799px){.room-grid .signs{grid-template-columns:repeat(4,minmax(0,1fr))}.room-grid .sign strong{font-size:17px}}
+.pub-tone{display:flex;justify-content:center;margin:0 0 8px}.pub-tone button{background:#3d2418;color:#ffe9b2;border:1px solid #d5ab61;border-radius:9px;padding:8px 15px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}.pub-tone button:focus-visible{outline:2px solid #fff3ca;outline-offset:3px}
 </style>
+<script defer src="kneipenton.js?v=1"></script>
 </head>
 <body>
 <main>
 <h1 class="brand">🍻 Gerstengruss</h1>
 <p class="subtitle">Deine virtuelle Kneipe</p>
+<div class="pub-tone"><button id="kneipen-ton" data-gg-ton type="button" aria-pressed="true" aria-label="Ton ausschalten">🔊 Ton</button></div>
 <div class="stage" id="stage">
   <section class="room" id="room" aria-labelledby="room-title">
     <div class="lamps" aria-hidden="true"><i class="lamp"></i><i class="lamp"></i></div>
@@ -191,7 +194,7 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
   <form method="dialog" class="wc-back"><button type="submit">Zurück in die Kneipe</button></form>
 </dialog>
 <script src="kneipenstatistik.js"></script>
-<script src="toilettentueren.js"></script>
+<script src="toilettentueren.js?v=2"></script>
 <script>
 (() => {
   "use strict";
@@ -223,6 +226,7 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
   }
   function enter(animate){
     if(opening||entrance.hidden)return;
+    if(animate)void window.gerstengrussTon?.play('tuer');
     if(!animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return;}
     opening=true;
     stage.classList.add("opening");

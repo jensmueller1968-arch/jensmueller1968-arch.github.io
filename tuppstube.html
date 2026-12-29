@@ -111,6 +111,7 @@ header{align-items:flex-start;flex-wrap:wrap}.header-actions{display:flex;flex-w
 
 </style>
 <link rel="stylesheet" href="kneipenholz.css">
+<script defer src="kneipenton.js?v=1"></script>
 </head>
 <body>
 <header>
@@ -118,7 +119,7 @@ header{align-items:flex-start;flex-wrap:wrap}.header-actions{display:flex;flex-w
   <div class="header-actions">
     <a class="quiet" href="mitglieder-test.html" title="Zum Stammtisch" aria-label="Zum Stammtisch"><span class="nav-full">🍻 Zum Stammtisch</span><span class="nav-short">🍻</span></a>
     <button id="ruleButton" class="quiet" type="button" aria-label="Spielregeln" title="Spielregeln"><span class="nav-full">📖 Spielregeln</span><span class="nav-short">📖</span></button>
-    <button id="sound" class="quiet" type="button" aria-pressed="false" aria-label="Ton einschalten" title="Ton"><span class="nav-full" id="soundFull">🔇 Ton</span><span class="nav-short" id="soundShort">🔇</span></button>
+    <button id="sound" data-gg-ton class="quiet" type="button" aria-pressed="true" aria-label="Ton ausschalten" title="Ton"><span class="nav-full" id="soundFull" data-gg-ton-full>🔊 Ton</span><span class="nav-short" id="soundShort" data-gg-ton-short>🔊</span></button>
   </div>
 </header>
 <main class="wrap">
@@ -216,7 +217,7 @@ const SUITS=["♣","♠","♥","♦"],SUIT_NAMES={"♣":"Kreuz","♠":"Pik","♥
 let member=null,authGeneration=0,lobbyData={mein_tisch:null,tische:[]},snapshot=null,gameMode=false;
 let queue=Promise.resolve(),polling=false,manualPending=false,timer=null,failures=0;
 let messageText="Tuppstube wird geladen …",messageWarn=false,messageUntil=Infinity;
-let soundOn=false,ac=null,heardId=null,heardSequence=0;
+let heardId=null,heardSequence=0;
 let clockSync=null,announcedTurn=null,warnedTurn=null;
 const GREETINGS={hallo:"👋 Hallo zusammen!",gut_blatt:"🃏 Gut Blatt!",prost:"🍻 Prost!",bluff:"😂 Gut geblufft!",gut_gespielt:"👍 Schön gespielt!",tschuess:"👋 Bis zum nächsten Mal!"};
 let grussSync=new Map(),grussPartie=null,nextGrussAt=0,compactPartie=null,wasInGame=false;
@@ -248,7 +249,12 @@ async function edgeCall(body){
   }
   if(!data||typeof data!=="object")throw new Error("Ungültige Antwort des Spielservers.");
   if(data.tisch){
-    const s=data.tisch,g=s.partie;
+    const s=data.tisch,g=s.partie,vorher=snapshot?.partie;
+    if(!document.hidden && g && vorher?.id===g.id){
+      const alt=new Set((vorher.cards??[]).map(x=>x.card?.id));
+      const neueKarte=(g.cards??[]).some(x=>x.card?.id!=null&&(!alt.has(x.card.id)||g.trick!==vorher.trick||g.round!==vorher.round));
+      if((body.aktion==='zug'&&body.zug==='play'&&data.ok)||neueKarte) void window.gerstengrussTon?.play('karte');
+    }
     if(g?.id!==heardId){heardId=g?.id??null;heardSequence=g?.knock?.sequence??0;}
     else if(g?.knock&&g.knock.sequence>heardSequence){heardSequence=g.knock.sequence;knock(g.knock.value);}
     const c=g?.turnClock;
@@ -358,20 +364,7 @@ $("abortGame").onclick=()=>{
 $("createTable").onclick=()=>manual(()=>lobbyCall("erstellen"));
 $("ruleButton").onclick=()=>{$("rules").showModal();};
 $("closeRules").onclick=()=>{$("rules").close();};
-function knock(n){
-  if(!soundOn||!ac)return;
-  const base=ac.currentTime+.02;
-  for(let j=0;j<Math.min(n,7);j++){
-    const len=Math.floor(ac.sampleRate*.08),buf=ac.createBuffer(1,len,ac.sampleRate),a=buf.getChannelData(0);
-    for(let i=0;i<len;i++){const t=i/ac.sampleRate;a[i]=.38*Math.exp(-t*66)*(Math.sin(2*Math.PI*180*t)+.4*Math.sin(2*Math.PI*360*t)+.24*(Math.random()*2-1));}
-    const src=ac.createBufferSource(),gain=ac.createGain();src.buffer=buf;gain.gain.value=.45;src.connect(gain);gain.connect(ac.destination);src.start(base+j*.16);
-  }
-}
-$("sound").onclick=async()=>{
-  try{soundOn=!soundOn;if(soundOn){ac??=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();knock(1);}}
-  catch{soundOn=false;}
-  $("soundFull").textContent=soundOn?"🔊 Ton":"🔇 Ton";$("soundShort").textContent=soundOn?"🔊":"🔇";$("sound").setAttribute("aria-pressed",String(soundOn));$("sound").setAttribute("aria-label",soundOn?"Ton ausschalten":"Ton einschalten");
-};
+function knock(n){ if(!document.hidden) void window.gerstengrussTon?.play('tuppklopf',n); }
 function btn(label,fn,cl="",disabled=false){
   const b=el("button","action "+cl,label);b.type="button";b.onclick=fn;b.disabled=disabled||manualPending;return b;
 }
@@ -530,16 +523,7 @@ function gameRender(){
   $("log").replaceChildren(...g.logs.map(x=>el("li","",x)));
   paintGruesse();
 }
-function alertTone(urgent=false){
-  if(!soundOn||!ac||ac.state!=="running"||document.hidden)return;
-  const base=ac.currentTime+.02;
-  for(let i=0;i<2;i++){
-    const o=ac.createOscillator(),gain=ac.createGain(),t=base+i*.23;
-    o.frequency.value=urgent?880:660+i*220;
-    gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.12,t+.025);gain.gain.exponentialRampToValueAtTime(.001,t+.16);
-    o.connect(gain);gain.connect(ac.destination);o.start(t);o.stop(t+.18);
-  }
-}
+function alertTone(urgent=false){ if(!document.hidden) void window.gerstengrussTon?.play('dran',urgent); }
 function setAlertText(id,value){const e=$(id);if(e.textContent!==value)e.textContent=value;}
 function paintTurnAlert(){
   const alert=$("turnAlert"),g=member&&gameMode?snapshot?.partie:null;

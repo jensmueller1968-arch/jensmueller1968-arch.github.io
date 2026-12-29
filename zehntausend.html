@@ -155,12 +155,13 @@ header{flex-wrap:wrap}
 @media(max-width:569px){.die{width:clamp(29px,calc((100vw - 92px)/6),49px);height:clamp(29px,calc((100vw - 92px)/6),49px);padding:4px}.dice-row{gap:4px}.open-buttons{gap:5px}.open-buttons button{font-size:13px;min-width:0;padding:7px 5px}#diceArea{min-height:106px}.middle{margin:6px 0}.seat{min-height:69px}.deckels b{font-size:19px}}
 </style>
 <link rel="stylesheet" href="kneipenholz.css">
+<script defer src="kneipenton.js?v=1"></script>
 </head>
 <body>
 <main>
 <header>
 <div><h1>🍻 Gerstengruss · 10.000</h1><p class="sub">Zehntausend · Alphatest ohne Bierabbuchung</p></div>
-<div class="header-actions"><a href="spiele.html">Spiele</a><button id="rulesButton" aria-haspopup="dialog">Regeln</button></div>
+<div class="header-actions"><a href="spiele.html">Spiele</a><button id="rulesButton" aria-haspopup="dialog">Regeln</button><button type="button" data-gg-ton aria-pressed="true" aria-label="Ton ausschalten">🔊 Ton</button></div>
 </header>
 <div id="notice" class="notice" role="status">Die Würfelstube wird geladen …</div>
 <section class="panel" id="loginPanel" hidden>
@@ -272,7 +273,12 @@ async function edgeCall(body){
   }
   if(!data||typeof data!=='object')throw Error('Ungültige Antwort des Spielservers.');
   if(data.tisch){
+    const vorher=snapshot?.partie;
     snapshot=data.tisch;grussEnd=performance.now();const g=snapshot.partie,id=g?.id??null;
+    const rollSoundKey=p=>p?.turn?.wurf?.length?p.id+':'+p.turn.serie+':'+p.turn.anzahl:p?.letzterZug?.patzer?p.id+':patzer:'+p.runde+':'+p.letzterZug.p+':'+(p.spieler?.[p.letzterZug.p]?.zuege??''):null;
+    const neuerWurf=rollSoundKey(g);
+    if(!document.hidden && ((body.aktion==='zug'&&body.zug==='wuerfeln'&&data.ok)||
+       (body.aktion==='laden'&&g&&vorher?.id===g.id&&neuerWurf&&neuerWurf!==rollSoundKey(vorher)))) void window.gerstengrussTon?.play('wuerfel');
     const c=g?.turnClock;
     clockSync=c&&Number.isFinite(c.remainingMs)?{id,key:c.key,end:performance.now()+Math.max(0,c.remainingMs)}:null;
     const version=g?id+':'+g.version:null;

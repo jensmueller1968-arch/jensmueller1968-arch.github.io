@@ -86,7 +86,7 @@ function doThrow(){
   if(!g||g.beendet||g.abgebrochen||!g.can?.werfen||manualPending||animationAktiv())return;
   const richtung=Number($('aimInput').value),staerke=powerAt(performance.now());
   if(!Number.isInteger(richtung)||richtung < -100||richtung>100||!Number.isInteger(staerke)||staerke<0||staerke>100)return;
-  if(soundOn)void audioStart();
+  if(window.gerstengrussTon?.enabled())void window.gerstengrussTon.unlock();
   manual(()=>edgeCall({aktion:'zug',tisch_id:s.tisch_id,partie_id:g.id,version:g.version,zug:'werfen',richtung,staerke}));
 }
 function reclaimPlace(){
@@ -157,7 +157,7 @@ function syncAnimation(g){
     // Bei Wiedereinstieg in eine neue Entscheidung keinen alten Wurf abspielen.
     if(!changed||g.status==='wurfende'){
       animation=reduced?null:{wurf:w,start:performance.now()};
-      if(soundOn&&!document.hidden)playThrowSound(w.wert);
+      if(!document.hidden)playThrowSound(w.wert);
     }
   }
   const nextTurn=g.turn?g.id+':'+g.turn.serie:null;
@@ -256,36 +256,7 @@ function drawLane(g,now){
   }
 }
 
-// Reine, synthetische Geräusche. Kein Musikstream und keine Audio-Datei.
-let soundOn=false,audioCtx=null,noise=null;
-async function audioStart(){
-  try{
-    if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;audioCtx=new Ctx();
-      noise=audioCtx.createBuffer(1,Math.round(audioCtx.sampleRate*1.3),audioCtx.sampleRate);
-      const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-    }
-    if(audioCtx.state==='suspended')await audioCtx.resume();
-    return audioCtx.state==='running';
-  }catch{return false}
-}
-function noiseSound(at,duration,frequency,volume,kind='lowpass'){
-  if(!audioCtx||!noise||!soundOn)return;
-  const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),amp=audioCtx.createGain();
-  src.buffer=noise;filter.type=kind;filter.frequency.setValueAtTime(frequency,at);filter.Q.value=1.1;
-  amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),at+.025);amp.gain.exponentialRampToValueAtTime(.0001,at+duration);
-  src.connect(filter);filter.connect(amp);amp.connect(audioCtx.destination);src.start(at);src.stop(at+duration+.01);
-}
-function playThrowSound(n){
-  if(!audioCtx||audioCtx.state!=='running'||!soundOn)return;
-  const t=audioCtx.currentTime;noiseSound(t,.86,250,.16);
-  if(n>0)for(let i=0;i<Math.min(n,6);i++)noiseSound(t+.87+i*.042,.10+i*.008,800+i*115,.10,'bandpass');
-  else noiseSound(t+.86,.14,180,.07);
-}
-$('soundButton').onclick=async()=>{
-  soundOn=!soundOn;
-  if(soundOn&&!(await audioStart()))soundOn=false;
-  $('soundButton').textContent=soundOn?'🔊 Ton':'🔇 Ton';$('soundButton').setAttribute('aria-pressed',String(soundOn));
-};
+function playThrowSound(n){ void window.gerstengrussTon?.play('kegel',n); }
 
 function paintPower(now){
   if($('throwPanel').hidden)return;

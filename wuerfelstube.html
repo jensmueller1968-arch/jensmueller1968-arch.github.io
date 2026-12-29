@@ -136,12 +136,13 @@ header{flex-wrap:wrap}
 @media(max-height:710px) and (max-width:560px){header h1{font-size:19px}.sub{font-size:10px}.header-actions a,.header-actions button{min-height:32px}.notice{font-size:12px;margin:3px 0 5px;padding:6px 9px}}
 </style>
 <link rel="stylesheet" href="kneipenholz.css">
+<script defer src="kneipenton.js?v=1"></script>
 </head>
 <body>
 <main>
 <header>
 <div><h1>🍻 Gerstengruss · 42/18</h1><p class="sub">Würfelstube · Alphatest ohne Bierabbuchung</p></div>
-<div class="header-actions"><a href="spiele.html">Spiele</a><button id="rulesButton" aria-haspopup="dialog">Regeln</button></div>
+<div class="header-actions"><a href="spiele.html">Spiele</a><button id="rulesButton" aria-haspopup="dialog">Regeln</button><button type="button" data-gg-ton aria-pressed="true" aria-label="Ton ausschalten">🔊 Ton</button></div>
 </header>
 <div id="notice" class="notice" role="status">Die Würfelstube wird geladen …</div>
 <section class="panel" id="loginPanel" hidden>
@@ -232,7 +233,12 @@ async function edgeCall(body){
   }
   if(!data||typeof data!=='object')throw Error('Ungültige Antwort des Spielservers.');
   if(data.tisch){
+    const vorher=snapshot?.partie;
     snapshot=data.tisch;const g=snapshot.partie,id=g?.id??null;
+    const rollSoundKey=p=>p?.turn?.wurf?.length?p.id+':'+p.runde+':'+p.stechen+':'+p.turn.p+':'+p.turn.anzahl:null;
+    const neuerWurf=rollSoundKey(g);
+    if(!document.hidden && ((body.aktion==='zug'&&body.zug==='wuerfeln'&&data.ok)||
+       (body.aktion==='laden'&&g&&vorher?.id===g.id&&neuerWurf&&neuerWurf!==rollSoundKey(vorher)))) void window.gerstengrussTon?.play('wuerfel');
     const c=g?.turnClock;
     clockSync=c&&Number.isFinite(c.remainingMs)?{id,key:c.key,end:performance.now()+Math.max(0,c.remainingMs)}:null;
     const version=g?id+':'+g.version:null;
