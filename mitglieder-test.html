@@ -336,6 +336,73 @@ a {
 .plus-mark{font-size:12px;font-weight:bold;color:#391b10;background:#ffe08a;border-radius:12px;display:inline-block;padding:3px 8px;margin-left:6px}
 .plus-mark[hidden]{display:none}
 @media(max-width:370px){.plus-choice,.plus-filter-grid{grid-template-columns:1fr}.plus-panel{padding:9px}}
+/* Kompakter Stammtisch – Hauptansichten, serverseitige Zehnerseiten. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{padding:12px;min-height:100vh}
+main{max-width:760px;margin:12px auto;padding:clamp(12px,3vw,20px);background:#2c1b13d9}
+h1{font-size:clamp(25px,6vw,36px);margin:4px 0 2px}
+main>h2{font-size:clamp(17px,4vw,23px);margin:0 0 12px}
+#status:empty{display:none}
+.stamm-nav-menu{border:1px solid #bc9857;border-radius:10px;padding:0 10px;margin-bottom:10px;background:#321f13e8}
+.stamm-nav-menu summary,.stamm-operator>summary{cursor:pointer;min-height:44px;padding:12px 4px;color:#ffe08a;font-weight:700}
+.stamm-nav-menu .feste-navigation{position:static;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:6px;padding:0 0 10px;margin:0;background:transparent;border:0;text-align:center}
+.stamm-nav-menu .wechsel-knopf{width:100%;min-width:0;white-space:normal;line-height:1.25;font-size:14px;padding:7px 5px}
+.stamm-account{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+#angemeldet-als{margin:0;text-align:left!important;font-size:15px;overflow-wrap:anywhere;flex:1}
+#bierguthaben{border:1px solid #d5af66!important;border-radius:9px!important;display:flex;gap:6px;align-items:center;justify-content:center;padding:7px 10px!important;margin:0!important;background:#3e2818;font-size:13px}
+#bierguthaben>div:first-child{display:none}
+#freibier-anzeige{font-size:17px!important;color:#ffe08a!important}
+.benachrichtigungsleiste{margin:8px 0 10px;justify-content:space-between}
+#ton-schalter{min-height:44px}
+#benachrichtigung-glocke{padding:4px 13px!important;font-size:23px!important;min-height:44px}
+.plus-panel,.stamm-operator{margin:8px 0 12px;padding:0 10px;border:1px solid #b88d48;border-radius:10px;background:#301c12e8}
+.plus-panel>summary{padding:12px 4px;min-height:44px}
+#betreiberbereich{border:0!important;padding:0 4px 10px!important;margin:0!important}
+#betreiberbereich h3:first-child{display:none}
+#betreiberbereich:not([hidden]){display:block}
+.stamm-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:13px 0 10px}
+.stamm-tabs button,.stamm-small,.stamm-pager button,.stamm-chat,.stamm-partner-pager button{
+  display:inline-flex;align-items:center;justify-content:center;font:700 14px/1.3 system-ui,sans-serif;cursor:pointer;min-height:44px;padding:8px 10px;border-radius:9px;border:1px solid #bd9757;background:#3c2618;color:#ffe3a2;text-align:center;min-width:0
+}
+.stamm-tabs button[aria-pressed=true],.stamm-small[aria-pressed=true]{background:#ffe08a;color:#34200d}
+.stamm-tabs button:hover,.stamm-small:hover,.stamm-chat:hover{border-color:#ffe8b1}
+.stamm-tabs button:focus-visible,.stamm-small:focus-visible,.stamm-chat:focus-visible,.stamm-profil-kopf:focus-visible,.stamm-pager button:focus-visible{outline:2px solid #fff3bd;outline-offset:2px}
+.stamm-pager button:disabled,.stamm-small:disabled,.stamm-partner-pager button:disabled{opacity:.5;cursor:default}
+#suche,#plus-partner-suche{width:100%;border:1px solid #c09a5a;border-radius:9px;background:#2c1a11;color:#fff4d8;min-height:44px;padding:10px 12px;margin:0 0 8px;font-size:16px}
+#suche::placeholder,#plus-partner-suche::placeholder{color:#d8c29f}
+.plus-filter{margin-bottom:8px;padding:7px 9px}
+.plus-filter summary{min-height:36px}
+.stamm-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.stamm-tools .stamm-small{min-height:38px;font-size:13px;padding:7px 10px}
+.stamm-info{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+#stamm-status{font-size:13px;color:#eed8b0;margin:0;line-height:1.45}
+.stamm-info #stamm-refresh{flex:none}
+.stamm-pager,.stamm-partner-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 2px}
+.stamm-pager span,.stamm-partner-pager span{font-size:13px;text-align:center;color:#e8d2a9;font-variant-numeric:tabular-nums}
+#mitglieder{display:grid;gap:7px}
+.mitglied.stamm-card{border:1px solid #b38d4b;border-radius:10px;background:#3c291dec;padding:0;margin:0;overflow:hidden}
+.stamm-head{display:flex;align-items:center;gap:5px;padding:0 7px 0 0}
+.stamm-profil-kopf{font:inherit;color:#ffe8ac;background:transparent;border:0;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;min-height:62px}
+.stamm-avatar{width:43px;height:43px;flex:none;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #c7a361;border-radius:50%;background:#34251a;color:#ffe1a0;font-size:20px;font-weight:700}
+.stamm-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stamm-identity{flex:1;min-width:0;display:grid;gap:3px}
+.stamm-name{font-size:16px;font-weight:750;color:#ffe5a0;overflow-wrap:anywhere}
+.stamm-sub{font-size:12px;line-height:1.3;color:#e2c99e;display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.stamm-dot{width:9px;height:9px;border-radius:50%;flex:none;background:#98928a}
+.stamm-dot.online{background:#75e08b;box-shadow:0 0 7px #75e08b99}
+.stamm-chevron{font-size:18px;color:#e8c66a;flex:none}
+.stamm-chat{min-height:38px;padding:7px 9px;max-width:110px;font-size:13px;flex:none}
+.stamm-detail{padding:12px;border-top:1px solid #a87b36;line-height:1.45;background:#291a12a0}
+.stamm-detail p{margin:8px 0;overflow-wrap:anywhere}
+.stamm-detail button{font:650 14px/1.3 system-ui,sans-serif;cursor:pointer;color:#ffe8b0;background:#492e1c;border:1px solid #bd9757;border-radius:8px;padding:8px 10px;min-height:42px;margin:4px 5px 4px 0}
+.stamm-detail button:disabled{opacity:.55;cursor:default}
+.stamm-empty{padding:16px;text-align:center;color:#eed6ae;border:1px dashed #bb9457;border-radius:9px;background:#2b1d13}
+#chat-panel{scroll-margin-top:12px}
+.stamm-partner-pager{margin:7px 0 10px}
+.stamm-partner-pager button{min-height:38px;font-size:13px;padding:7px}
+@media(max-width:520px){.stamm-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.stamm-profil-kopf{gap:8px;padding:8px;min-height:58px}.stamm-avatar{width:39px;height:39px}.stamm-name{font-size:15px}.stamm-chat{font-size:12px;padding:6px;max-width:94px}.stamm-head{gap:0;padding-right:6px}.stamm-chevron{font-size:15px}}
+
 </style>
 <link rel="stylesheet" href="kneipenholz.css">
 </head>
@@ -344,8 +411,9 @@ a {
 <h1>🍻 Gerstengruss</h1>
 <h2>Unsere Stammtischrunde</h2>
 <p id="status" role="status">Anmeldung wird geprüft ...</p>
+<p id="stamm-profil-anlegen" hidden><a href="profil-test.html">👤 Mein Profil erstellen</a></p>
 <section id="mitgliederbereich" hidden>
-  <nav class="feste-navigation" aria-label="Hauptnavigation">
+  <details class="stamm-nav-menu"><summary>🚪 Navigation · Kneipe, Spiele und mehr</summary><nav class="feste-navigation" aria-label="Hauptnavigation">
     <a href="index.html#gaestebuch-live" class="wechsel-knopf">
       📖 Zum Gästebuch
     </a>
@@ -353,8 +421,8 @@ a {
     <a href="kummerkasten.html" class="wechsel-knopf kummerkasten-nav">📮 Kummerkasten</a>
     <a href="schwarzesbrett.html" class="wechsel-knopf">📌 Schwarzes Brett</a>
     <a href="kneipe.html" class="wechsel-knopf">🚪 Kneipeneingang</a>
-  </nav>
-  <a class="kneipen-eingang-link" href="spielstatistik.html">🏆 Meine Spielstatistik &amp; Ranglisten</a>
+    <a href="spielstatistik.html" class="wechsel-knopf">🏆 Spielstatistik &amp; Ranglisten</a>
+  </nav></details>
   <div class="benachrichtigungsleiste">
   <button id="ton-schalter"
           type="button"
@@ -463,7 +531,7 @@ a {
   <p id="chat-status" role="status"></p>
 
 </div>
-  <p id="angemeldet-als"
+  <div class="stamm-account"><p id="angemeldet-als"
    style="text-align:center;color:#ffd700;font-weight:bold;">
 </p>
   <div id="bierguthaben" role="status" hidden
@@ -476,7 +544,7 @@ a {
     🍺 Wird geladen ...
   </div>
   <div id="kaufbier-anzeige"></div>
-</div>
+</div></div>
 <details class="plus-panel" id="profilplus-panel">
   <summary>👤 Mein Profil ergänzen <span class="plus-mark" id="plus-anfrage-mark" hidden>Partneranfrage</span></summary>
   <p class="plus-note">Alle Angaben sind freiwillig. Gespeicherte Angaben außer dem privaten Geburtstag sind für angemeldete Mitglieder sichtbar. Du kannst sie jederzeit ändern oder entfernen.</p>
@@ -530,8 +598,14 @@ a {
     <h3>💞 Partnerverknüpfung</h3>
     <div id="plus-partner-aktuell"></div>
     <div id="plus-partner-neu" hidden>
+      <label for="plus-partner-suche">Nach einem Mitglied suchen</label>
+      <input id="plus-partner-suche" type="search" maxlength="120" placeholder="Spitzname eingeben">
       <label for="plus-partner-wahl">Partner auswählen</label>
       <select id="plus-partner-wahl"></select>
+      <p class="plus-note" id="plus-partner-auswahlmeldung" role="status"></p>
+      <div id="plus-partner-pager" class="stamm-partner-pager" hidden>
+        <button type="button" id="plus-partner-zurueck">← Zurück</button><span id="plus-partner-seite"></span><button type="button" id="plus-partner-vor">Weiter →</button>
+      </div>
       <button type="button" class="plus-btn" id="plus-partner-senden">Bestätigung anfragen</button>
       <p class="plus-note">Speichere zuerst „In einer Beziehung“, „Verlobt“ oder „Verheiratet“. Eine offene Anfrage verfällt nach 14 Tagen.</p>
     </div>
@@ -539,6 +613,7 @@ a {
   </div>
 </details>
 
+  <details class="stamm-operator" id="stamm-operator" hidden><summary>👑 Betreiberbereich</summary>
   <div id="betreiberbereich" hidden
      style="border:2px solid #ffd700;
             border-radius:12px;padding:15px;
@@ -598,8 +673,15 @@ a {
     </details>
 
 
-</div>
-<input id="suche" type="search"
+</div></details>
+<section id="stamm-ansicht" aria-label="Mitgliederübersicht">
+  <div class="stamm-tabs" role="group" aria-label="Stammtischansichten">
+    <button type="button" data-stamm-bereich="alle" aria-pressed="true">👥 Alle Mitglieder</button>
+    <button type="button" data-stamm-bereich="online" aria-pressed="false">🟢 Gerade online</button>
+    <button type="button" data-stamm-bereich="freunde" aria-pressed="false">🤝 Meine Freunde</button>
+    <button type="button" data-stamm-bereich="chats" aria-pressed="false">💬 Meine Chats</button>
+  </div>
+<input id="suche" type="search" maxlength="120"
 aria-label="Mitglieder suchen"
 placeholder="Mitglieder suchen ...">
 <details class="plus-filter" id="plus-filter">
@@ -613,7 +695,22 @@ placeholder="Mitglieder suchen ...">
   <p class="plus-note">Es werden nur die von Mitgliedern veröffentlichten Angaben durchsucht.</p>
 </details>
 
-<div id="mitglieder"></div>
+<div class="stamm-tools">
+  <button class="stamm-small" type="button" data-stamm-bereich="anfragen" aria-pressed="false">📩 Anfragen</button>
+  <button class="stamm-small" type="button" data-stamm-bereich="blockiert" aria-pressed="false">🚫 Blockierte</button>
+  <button class="stamm-small" type="button" id="stamm-direkt-zurueck" hidden>← Zur Übersicht</button>
+</div>
+  <div class="stamm-info">
+    <p id="stamm-status" role="status" aria-live="polite"></p>
+    <button class="stamm-small" type="button" id="stamm-refresh" aria-label="Mitglieder aktualisieren">↻ Aktualisieren</button>
+  </div>
+  <div id="mitglieder"></div>
+  <div id="stamm-pager" class="stamm-pager" hidden>
+    <button type="button" id="stamm-zurueck">← Zurück</button>
+    <span id="stamm-seiteninfo"></span>
+    <button type="button" id="stamm-vor">Weiter →</button>
+  </div>
+</section>
 </section>
 <p><a href="anmeldung-test.html">Zurück zur Anmeldung</a></p>
 </main>
@@ -980,6 +1077,52 @@ function plusButton(label,aktion) {
   btn.className='plus-btn'; btn.type='button';btn.textContent=label;btn.addEventListener('click',aktion);
   return btn;
 }
+let partnerSeite=1,partnerSeiten=1,partnerAbfrage=0,partnerLadenBusy=false,partnerGeladen=false,partnerTimer=null;
+const partnerSuche=plusById('plus-partner-suche'),partnerWahl=plusById('plus-partner-wahl');
+const partnerVor=plusById('plus-partner-vor'),partnerZurueck=plusById('plus-partner-zurueck');
+const partnerSeiteninfo=plusById('plus-partner-seite'),partnerMeldung=plusById('plus-partner-auswahlmeldung');
+function partnerAuswahlSperren(){
+  partnerWahl.disabled=partnerLadenBusy||plusPartnerBusy;
+  partnerVor.disabled=partnerLadenBusy||partnerSeite>=partnerSeiten;
+  partnerZurueck.disabled=partnerLadenBusy||partnerSeite<=1;
+  plusById('plus-partner-senden').disabled=partnerLadenBusy||plusPartnerBusy||!partnerWahl.value;
+  partnerSeiteninfo.textContent='Seite '+partnerSeite+' von '+partnerSeiten;
+  plusById('plus-partner-pager').hidden=partnerSeiten<=1;
+}
+function partnerAuswahlReset(){
+  ++partnerAbfrage;clearTimeout(partnerTimer);partnerTimer=null;partnerLadenBusy=false;partnerGeladen=false;
+  partnerSeite=partnerSeiten=1;partnerSuche.value='';partnerWahl.replaceChildren(new Option('Mitglied auswählen',''));
+  partnerMeldung.textContent='';partnerAuswahlSperren();
+}
+async function partnerAuswahlLaden(){
+  if(!eigeneId||!plusPanel.open||plusById('plus-partner-neu').hidden)return;
+  const ich=eigeneId,aktuell=generation,abfrage=++partnerAbfrage,bisher=partnerWahl.value;
+  partnerLadenBusy=true;partnerAuswahlSperren();partnerMeldung.textContent='Mitglieder werden gesucht …';
+  try{
+    const{data,error}=await supabase.rpc('stammtisch_liste',{p_bereich:'partner',p_seite:partnerSeite,p_suche:partnerSuche.value.trim(),p_limit:10});
+    if(abfrage!==partnerAbfrage||aktuell!==generation||eigeneId!==ich)return;
+    if(error)throw error;
+    const d=stammSeitenDaten(data);partnerSeite=d.seite;partnerSeiten=d.seiten;partnerGeladen=true;
+    partnerWahl.replaceChildren(new Option('Mitglied auswählen',''));
+    for(const m of d.daten)if(m.id!==eigeneId&&!eigeneBlockierungen.has(m.id))partnerWahl.append(new Option(m.spitzname,m.id));
+    if([...partnerWahl.options].some(o=>o.value===bisher))partnerWahl.value=bisher;
+    partnerMeldung.textContent=d.gesamt?d.gesamt+' passende Mitglieder':'Keine passenden Mitglieder gefunden.';
+  }catch(error){
+    if(abfrage!==partnerAbfrage||aktuell!==generation||eigeneId!==ich)return;
+    partnerGeladen=false;partnerWahl.replaceChildren(new Option('Mitglied auswählen',''));
+    partnerMeldung.textContent='Mitgliedersuche fehlgeschlagen. Bitte erneut suchen.';
+  }finally{if(abfrage===partnerAbfrage&&aktuell===generation){partnerLadenBusy=false;partnerAuswahlSperren();}}
+}
+partnerSuche.addEventListener('input',()=>{
+  ++partnerAbfrage;clearTimeout(partnerTimer);partnerLadenBusy=false;partnerGeladen=false;partnerSeite=1;partnerSeiten=1;
+  partnerWahl.replaceChildren(new Option('Mitglied auswählen',''));partnerAuswahlSperren();
+  partnerMeldung.textContent='Mitglieder werden gesucht …';
+  partnerTimer=setTimeout(()=>{partnerTimer=null;void partnerAuswahlLaden();},300);
+});
+partnerWahl.addEventListener('change',partnerAuswahlSperren);
+partnerVor.addEventListener('click',()=>{if(!partnerLadenBusy&&partnerSeite<partnerSeiten){partnerSeite++;void partnerAuswahlLaden();}});
+partnerZurueck.addEventListener('click',()=>{if(!partnerLadenBusy&&partnerSeite>1){partnerSeite--;void partnerAuswahlLaden();}});
+
 function plusPartnerAnzeigen() {
   const bereich=plusById('plus-partnerbereich');
   bereich.hidden=!plusGeladen;
@@ -993,14 +1136,8 @@ function plusPartnerAnzeigen() {
   if(!verbindung) {
     if(neu.hidden && plusGeladen) aktuell.textContent='Kein Partner verknüpft. Speichere zuerst einen passenden Beziehungsstatus.';
     if(!neu.hidden) {
-      const wahl=plusById('plus-partner-wahl');
-      const bisher=wahl.value;
-      wahl.replaceChildren(new Option('Mitglied auswählen',''));
-      for(const m of mitglieder) if(m.id!==eigeneId && !eigeneBlockierungen.has(m.id)) {
-        wahl.append(new Option(m.spitzname,m.id));
-      }
-      if([...wahl.options].some(o=>o.value===bisher))wahl.value=bisher;
-      plusById('plus-partner-senden').disabled=plusPartnerBusy;
+      if(plusPanel.open&&!partnerGeladen&&!partnerLadenBusy&&!partnerTimer&&!plusPartnerBusy)void partnerAuswahlLaden();
+      partnerAuswahlSperren();
     }
     return;
   }
@@ -1027,7 +1164,7 @@ function plusPartnerAnzeigen() {
 function plusReset() {
   ++plusAbfrage;plusMap=new Map();plusMein={};plusPartner=[];plusVersion=null;
   plusOwner=null;plusDirty=false;plusGeladen=false;plusSpeichert=false;plusPartnerBusy=false;
-  plusPanel.open=false;
+  plusPanel.open=false;partnerAuswahlReset();
   plusFormFuellen({});plusFormFelder.disabled=true;plusMeldung.textContent='';plusPartnerStatus.textContent='';
   plusById('plus-geschenk-status').hidden=true;plusById('plus-geschenk-status').textContent='';
   plusPartnerAnzeigen();
@@ -1040,12 +1177,11 @@ async function plusLaden(neuZeichnen=true,formularNeu=false) {
   const ich=eigeneId,abfrage=++plusAbfrage,aktuell=generation;
   if(plusOwner!==ich){plusOwner=ich;plusMap=new Map();plusMein={};plusPartner=[];plusDirty=false;plusGeladen=false;plusVersion=null;}
   try {
-    const {data,error}=await supabase.rpc('profilplus_uebersicht');
+    const {data,error}=await supabase.rpc('stammtisch_eigen');
     if(abfrage!==plusAbfrage||eigeneId!==ich||aktuell!==generation)return false;
     if(error)throw error;
-    if(!Array.isArray(data?.profile)||!Array.isArray(data?.partner)||typeof data?.mein!=='object'||
+    if(!Array.isArray(data?.partner)||typeof data?.mein!=='object'||
       data.mein===null||data.version===null||data.version===undefined)throw new Error('Profilzusätze fehlen.');
-    plusMap=new Map(data.profile.filter(x=>typeof x.mitglied_id==='string'&&!eigeneBlockierungen.has(x.mitglied_id)).map(x=>[x.mitglied_id,x]));
     plusMein=data.mein;plusPartner=data.partner;plusVersion=String(data.version);plusGeladen=true;
     if(formularNeu||!plusDirty){
       plusFormFuellen(plusMein);
@@ -1058,7 +1194,7 @@ async function plusLaden(neuZeichnen=true,formularNeu=false) {
     gift.hidden=!data.letztes_geschenk;
     gift.textContent=data.letztes_geschenk?'🎁 Letztes Geburtstagsgeschenk: 10 Freibier am '+plusDatum(data.letztes_geschenk):'';
     plusPartnerAnzeigen();
-    if(neuZeichnen&&!ladevorgangLaeuft)anzeigen();
+    if(neuZeichnen&&!ladevorgangLaeuft)await stammLaden({leise:true,erzwingen:true});
     return true;
   }catch(error){
     if(abfrage!==plusAbfrage||eigeneId!==ich||aktuell!==generation)return false;
@@ -1072,7 +1208,8 @@ async function plusLaden(neuZeichnen=true,formularNeu=false) {
 }
 
 plusPanel.addEventListener('toggle',()=>{
-  if(plusPanel.open&&eigeneId)plusLaden(true,false);
+  if(plusPanel.open&&eigeneId){partnerGeladen=false;plusLaden(true,false);}
+  else{++partnerAbfrage;clearTimeout(partnerTimer);partnerTimer=null;partnerLadenBusy=false;}
 });
 plusById('plus-neu-laden').addEventListener('click',async()=>{
   if(plusDirty&&!confirm('Ungespeicherte Eingaben verwerfen?'))return;
@@ -1141,20 +1278,11 @@ function plusFilterBeschriftung(){
   plusById('plus-filter').querySelector('summary').textContent='🔎 Mitgliedersuche filtern'+(n?' · '+n+' aktiv':'');
 }
 for(const feld of [plusFilterBeziehung,plusFilterSpiele,plusFilterKontakte]){
-  feld.addEventListener('change',()=>{plusFilterBeschriftung();anzeigen();});
+  feld.addEventListener('change',()=>{plusFilterBeschriftung();stammFilterWechsel();});
 }
 plusById('plus-filter-reset').addEventListener('click',()=>{
-  plusFilterBeziehung.value='';plusFilterSpiele.value='';plusFilterKontakte.checked=false;plusFilterBeschriftung();anzeigen();
+  plusFilterBeziehung.value='';plusFilterSpiele.value='';plusFilterKontakte.checked=false;plusFilterBeschriftung();stammFilterWechsel();
 });
-function plusSuchTreffer(m,suchwort){
-  const d=plusMap.get(m.id)||{};
-  if(plusFilterBeziehung.value&&d.beziehung!==plusFilterBeziehung.value)return false;
-  if(plusFilterSpiele.value&&!plusArray(d.spiele).includes(plusFilterSpiele.value))return false;
-  if(plusFilterKontakte.checked&&!plusArray(d.hier_fuer).includes('Neue Bekanntschaften'))return false;
-  const werte=[m.spitzname,m.wohnort,m.lieblingsbier,plusLabel(d.beziehung),d.partner_name,d.fussball,
-    ...plusArray(d.spiele),...plusArray(d.musik),d.hobbys,...plusArray(d.hier_fuer),d.ueber_mich];
-  return werte.some(wert=>String(wert||'').toLocaleLowerCase('de-DE').includes(suchwort));
-}
 function plusProfilAnzeigen(box,m){
   const d=plusMap.get(m.id);
   if(!d||eigeneBlockierungen.has(m.id))return;
@@ -1253,103 +1381,196 @@ plusGebPanel.addEventListener('toggle',()=>{
 });
 plusGebRefresh.addEventListener('click',plusGebLaden);
 
-function anzeigen() {
-  const suchwort = suche.value.trim().toLowerCase();
-
-  const treffer = mitglieder.filter(m => plusSuchTreffer(m,suchwort));
-
-  liste.replaceChildren();
-
-  status.textContent =
-    treffer.length + ' von ' + mitglieder.length + ' Mitgliedern';
-
-  for (const m of treffer) {
-    const box = document.createElement('article');
-    box.className = 'mitglied';
-    box.style.position = 'relative';
-
-const onlinePunkt = document.createElement('span');
-onlinePunkt.dataset.mitgliedId = m.id;
-onlinePunkt.style.cssText =
-  'position:absolute;top:12px;right:12px;width:12px;height:12px;border-radius:50%;background:#32cd32;box-shadow:0 0 6px #32cd32;';
-onlinePunkt.title = 'Online';
-onlinePunkt.setAttribute('aria-label', 'Online');
-onlinePunkt.style.background =
-  onlineMitglieder.has(m.id) ? '#32cd32' : '#808080';
-
-onlinePunkt.style.boxShadow =
-  onlineMitglieder.has(m.id) ? '0 0 6px #32cd32' : 'none';
-
-onlinePunkt.title =
-  onlineMitglieder.has(m.id) ? 'Online' : 'Offline';
-
-onlinePunkt.setAttribute('aria-label', onlinePunkt.title);
-box.append(onlinePunkt);
-if (m.profilbild) {
-  const foto = document.createElement('img');
-  foto.alt = 'Profilbild';
-  foto.hidden = true;
-  foto.loading = 'lazy';
-  foto.style.cssText = 'width:80px;height:80px;object-fit:cover;border-radius:50%;border:3px solid #ffd700;margin:0 auto 10px;';
-  box.append(foto);
-
-  supabase.storage
-    .from('profilbilder-freigegeben')
-    .createSignedUrl(m.profilbild, 300)
-    .then(({ data, error }) => {
-      if (!error && data?.signedUrl && box.isConnected) {
-        foto.src = data.signedUrl;
-        foto.hidden = false;
-        foto.style.display = 'block';
-      }
-    });
+// Jeweils nur eine Seite im Speicher; Profile einzeln aufklappen.
+const stammStatus=document.getElementById('stamm-status');
+const stammPager=document.getElementById('stamm-pager');
+const stammVor=document.getElementById('stamm-vor');
+const stammZurueck=document.getElementById('stamm-zurueck');
+const stammSeiteninfo=document.getElementById('stamm-seiteninfo');
+const stammRefresh=document.getElementById('stamm-refresh');
+const stammDirektZurueck=document.getElementById('stamm-direkt-zurueck');
+const stammTabs=[...document.querySelectorAll('[data-stamm-bereich]')];
+let stammBereich='alle',stammSeite=1,stammSeiten=1,stammGesamt=0,stammZiel=null,stammOffen=null;
+let stammAbfrage=0,stammBusy=false,stammSuchTimer=null,stammSignatur='';
+let stammFotoCache=new Map(),meldungsNamen=new Map(),meldungsNamenZeit=0,meldungsNamenSchluessel='';
+let chatPartnerName='';
+function stammZahl(wert){
+  const n=Number(wert);
+  if(wert===null||wert===undefined||!Number.isSafeInteger(n)||n<0)throw Error('Ungültige Seitenzahl');
+  return n;
 }
-    const name = document.createElement('h3');
-    name.textContent = m.spitzname;
-const teamrolle = Array.isArray(m.teamrollen)
-    ? m.teamrollen[0]?.rolle
-    : m.teamrollen?.rolle;
-
-if (teamrolle === 'betreiber' || teamrolle === 'ki_team') {
-    const abzeichen = document.createElement('span');
-    abzeichen.style.cssText =
-        'display:block;font-size:12px;font-weight:bold;margin-top:5px;';
-
-    if (teamrolle === 'betreiber') {
-        name.textContent += ' 👑';
-        abzeichen.textContent = 'Betreiber & Gründer';
-        abzeichen.style.color = '#ffd700';
-    } else {
-        name.textContent += ' 🤖';
-        abzeichen.textContent = 'KI · Gerstengruss-Team';
-        abzeichen.style.color = '#60a5fa';
-    }
-
-    name.append(abzeichen);
+function stammSeitenDaten(data){
+  if(!data||!Array.isArray(data.daten)||data.daten.length>10)throw Error('Mitgliederseite fehlt.');
+  const gesamt=stammZahl(data.gesamt),seite=stammZahl(data.seite),seiten=stammZahl(data.seiten);
+  if(seite<1||seiten<1||seite>seiten||data.daten.some(m=>!m||typeof m.id!=='string'))throw Error('Ungültige Mitgliederseite.');
+  return {gesamt,seite,seiten,daten:data.daten};
 }
-    const ort = document.createElement('p');
-    ort.textContent = '📍 Wohnort: ' + (m.wohnort || 'Keine Angabe');
-
-    const bier = document.createElement('p');
-    bier.textContent = '🍺 Lieblingsbier: ' + (m.lieblingsbier || 'Keine Angabe');
-
-    const datum = document.createElement('p');
-    datum.textContent = 'Mitglied seit: ' +
-      new Date(m.mitglied_seit).toLocaleDateString('de-DE');
-
-    box.append(name, ort, bier, datum);
-    plusProfilAnzeigen(box,m);
-    prostZaehlerAnzeigen(box, m);
-    freundschaftAnzeigen(box, m);
-    zuprostenAnzeigen(box, m);
-    blockierungAnzeigen(box, m);
-    liste.append(box);
+function stammTabAnzeige(){
+  for(const button of stammTabs)button.setAttribute('aria-pressed',String(!stammZiel&&button.dataset.stammBereich===stammBereich));
+  stammDirektZurueck.hidden=!stammZiel;
+}
+function stammPagerAnzeige(){
+  stammPager.hidden=!!stammZiel||stammSeiten<=1;
+  stammZurueck.disabled=stammBusy||stammSeite<=1;stammVor.disabled=stammBusy||stammSeite>=stammSeiten;
+  stammRefresh.disabled=stammBusy;
+  stammSeiteninfo.textContent='Seite '+stammSeite+' von '+stammSeiten;
+}
+function stammLeeren(){
+  mitglieder=[];plusMap=new Map();onlineMitglieder.clear();stammSignatur='';
+  liste.replaceChildren();stammPager.hidden=true;
+}
+function stammReset(){
+  ++stammAbfrage;clearTimeout(stammSuchTimer);stammSuchTimer=null;stammBusy=false;
+  stammBereich='alle';stammSeite=stammSeiten=1;stammGesamt=0;stammZiel=stammOffen=null;
+  stammFotoCache.clear();meldungsNamen.clear();meldungsNamenZeit=0;meldungsNamenSchluessel='';chatPartnerName='';
+  stammLeeren();stammStatus.textContent='';stammTabAnzeige();stammPagerAnzeige();
+}
+function stammName(id){return mitglieder.find(m=>m.id===id)?.spitzname||meldungsNamen.get(id)||(id===chatPartner?chatPartnerName:'')||'';}
+function stammFilterWechsel(verzoegert=false){
+  if(!eigeneId)return;
+  ++stammAbfrage;clearTimeout(stammSuchTimer);stammSuchTimer=null;stammBusy=false;
+  stammZiel=null;stammOffen=null;stammSeite=stammSeiten=1;stammGesamt=0;
+  stammTabAnzeige();stammLeeren();stammPagerAnzeige();stammStatus.textContent='Mitglieder werden gesucht …';
+  if(verzoegert)stammSuchTimer=setTimeout(()=>{stammSuchTimer=null;void stammLaden();},300);
+  else void stammLaden();
+}
+function stammDirektOeffnen(id){
+  if(!eigeneId||!id)return;
+  ++stammAbfrage;clearTimeout(stammSuchTimer);stammSuchTimer=null;stammBusy=false;
+  stammZiel=id;stammOffen=id;stammSeite=stammSeiten=1;stammGesamt=0;
+  stammTabAnzeige();stammLeeren();stammPagerAnzeige();
+  void stammLaden();document.getElementById('stamm-ansicht').scrollIntoView({block:'start',behavior:'smooth'});
+}
+async function stammLaden({leise=false,erzwingen=false}={}){
+  if(!eigeneId)return false;
+  if(stammSuchTimer&&leise)return false;
+  if(stammBusy&&leise&&!erzwingen)return false;
+  const ich=eigeneId,aktuell=generation,abfrage=++stammAbfrage;
+  stammBusy=true;stammPagerAnzeige();
+  if(!leise)stammStatus.textContent='Mitglieder werden geladen …';
+  try{
+    const args={p_bereich:stammBereich,p_seite:stammSeite,p_suche:suche.value.trim(),p_beziehung:plusFilterBeziehung.value,
+      p_spiel:plusFilterSpiele.value,p_kontakte:plusFilterKontakte.checked,p_ziel:stammZiel,p_limit:10};
+    const {data,error}=await supabase.rpc('stammtisch_liste',args);
+    if(abfrage!==stammAbfrage||aktuell!==generation||eigeneId!==ich)return false;
+    if(error)throw error;
+    const d=stammSeitenDaten(data);
+    stammSeite=d.seite;stammSeiten=d.seiten;stammGesamt=d.gesamt;
+    mitglieder=d.daten;
+    plusMap=new Map(mitglieder.filter(m=>m.zusatz&&!eigeneBlockierungen.has(m.id)).map(m=>[m.id,m.zusatz]));
+    onlineMitglieder=new Set(mitglieder.filter(m=>m.online===true).map(m=>m.id));
+    if(stammOffen&&!mitglieder.some(m=>m.id===stammOffen))stammOffen=null;
+    const signatur=JSON.stringify([args.p_bereich,args.p_ziel,d.daten]);
+    if(erzwingen||signatur!==stammSignatur||!liste.childElementCount){stammSignatur=signatur;anzeigen();}
+    stammStatus.textContent=stammZiel?(stammGesamt?'Profil aus Benachrichtigung':'Profil nicht verfügbar'):
+      stammGesamt?((stammSeite-1)*10+1)+'–'+Math.min(stammSeite*10,stammGesamt)+' von '+stammGesamt+' Treffern':'0 Treffer';
+    return true;
+  }catch(error){
+    if(abfrage!==stammAbfrage||aktuell!==generation||eigeneId!==ich)return false;
+    stammGesamt=0;stammSeiten=1;stammLeeren();
+    stammStatus.textContent='Mitglieder konnten nicht geladen werden. Bitte aktualisieren.';
+    console.warn('Stammtisch:',error?.code||error?.message);
+    return false;
+  }finally{if(abfrage===stammAbfrage&&aktuell===generation){stammBusy=false;stammPagerAnzeige();}}
+}
+function stammElement(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el;}
+function stammFoto(avatar,m,box){
+  if(!m.profilbild)return;
+  const ich=eigeneId,aktuell=generation,key=m.profilbild;
+  function zeigen(url){
+    if(eigeneId!==ich||aktuell!==generation||!box.isConnected||!url)return;
+    const img=stammElement('img');img.alt='';img.loading='lazy';img.src=url;avatar.append(img);
+    img.addEventListener('error',()=>{img.remove();stammFotoCache.delete(key);},{once:true});
   }
-
-  countdownAktualisieren();
-  chatKnopfZaehlerAktualisieren();
-  chatBedienungAktualisieren();
+  const bisher=stammFotoCache.get(key);
+  if(bisher&&bisher.bis>Date.now()){zeigen(bisher.url);return;}
+  supabase.storage.from('profilbilder-freigegeben').createSignedUrl(key,300).then(({data,error})=>{
+    if(error||!data?.signedUrl||eigeneId!==ich||aktuell!==generation)return;
+    stammFotoCache.set(key,{url:data.signedUrl,bis:Date.now()+240000});
+    if(stammFotoCache.size>50)stammFotoCache.delete(stammFotoCache.keys().next().value);
+    zeigen(data.signedUrl);
+  }).catch(()=>{});
 }
+function stammProfilDetail(detail,m,chatSichtbar){
+  detail.replaceChildren();
+  detail.append(stammElement('p','','📍 Wohnort: '+(m.wohnort||'Keine Angabe')),
+    stammElement('p','','🍺 Lieblingsbier: '+(m.lieblingsbier||'Keine Angabe')));
+  if(m.mitglied_seit)detail.append(stammElement('p','','Mitglied seit: '+new Date(m.mitglied_seit).toLocaleDateString('de-DE')));
+  plusProfilAnzeigen(detail,m);prostZaehlerAnzeigen(detail,m);
+  freundschaftAnzeigen(detail,m);zuprostenAnzeigen(detail,m,chatSichtbar);blockierungAnzeigen(detail,m);
+}
+function stammKlappe(box,m,knopf,detail,pfeil,chatSichtbar){
+  const wirdOffen=stammOffen!==m.id;
+  for(const andere of liste.querySelectorAll('.stamm-card')){
+    const k=andere.querySelector('.stamm-profil-kopf'),d=andere.querySelector('.stamm-detail'),p=andere.querySelector('.stamm-chevron');
+    if(k)k.setAttribute('aria-expanded','false');
+    if(d){d.hidden=true;d.replaceChildren();}
+    if(p)p.textContent='⌄';
+  }
+  stammOffen=wirdOffen?m.id:null;
+  if(wirdOffen){stammProfilDetail(detail,m,chatSichtbar);detail.hidden=false;knopf.setAttribute('aria-expanded','true');pfeil.textContent='⌃';}
+  countdownAktualisieren();chatKnopfZaehlerAktualisieren();
+}
+function anzeigen(){
+  liste.replaceChildren();
+  if(!mitglieder.length){
+    const text=stammZiel?'Dieses Profil ist nicht mehr verfügbar.':
+      stammBereich==='online'?'Momentan ist niemand in dieser Auswahl online.':
+      stammBereich==='freunde'?'Keine Freunde in dieser Auswahl.':
+      stammBereich==='chats'?'Noch keine Unterhaltungen in dieser Auswahl.':
+      stammBereich==='anfragen'?'Keine offenen eingehenden Einladungen oder Freundschaftsanfragen.':
+      stammBereich==='blockiert'?'Keine blockierten Mitglieder in dieser Auswahl.':'Keine Mitglieder gefunden.';
+    liste.append(stammElement('p','stamm-empty',text));
+  }
+  for(const m of mitglieder){
+    const box=stammElement('article','mitglied stamm-card'),kopf=stammElement('div','stamm-head');
+    const knopf=stammElement('button','stamm-profil-kopf');knopf.type='button';
+    const offen=stammOffen===m.id,detail=stammElement('div','stamm-detail');
+    detail.id='stamm-profil-'+m.id;detail.hidden=!offen;
+    knopf.setAttribute('aria-controls',detail.id);knopf.setAttribute('aria-expanded',String(offen));
+    const avatar=stammElement('span','stamm-avatar',Array.from(m.spitzname||'?')[0]?.toLocaleUpperCase('de-DE')||'?');avatar.setAttribute('aria-hidden','true');
+    const identity=stammElement('span','stamm-identity');
+    const rollen=Array.isArray(m.teamrollen)?m.teamrollen:[m.teamrollen];
+    const rolle=rollen.some(r=>r?.rolle==='betreiber')?'betreiber':rollen.some(r=>r?.rolle==='ki_team')?'ki_team':'';
+    const name=stammElement('span','stamm-name',(m.spitzname||'Mitglied')+(rolle==='betreiber'?' 👑':rolle==='ki_team'?' 🤖':'')+(m.id===eigeneId?' (Du)':''));
+    const sub=stammElement('span','stamm-sub');
+    const dot=stammElement('span','stamm-dot'+(m.online?' online':''));dot.setAttribute('aria-hidden','true');
+    sub.append(dot,stammElement('span','',m.online?'Online':'Offline'));
+    if(rolle)sub.append(stammElement('span','',rolle==='betreiber'?'· Betreiber':'· KI-Team'));
+    if(eigeneBlockierungen.has(m.id))sub.append(stammElement('span','','· Blockiert'));
+    else if(istBefreundet(m.id))sub.append(stammElement('span','','· Freund'));
+    const offenEin=freundschaften.some(f=>f.status==='offen'&&f.empfaenger===eigeneId&&f.absender===m.id)
+      ||zuprosten.some(z=>z.status==='offen'&&z.empfaenger===eigeneId&&z.absender===m.id);
+    if(offenEin&&!eigeneBlockierungen.has(m.id))sub.append(stammElement('span','','· 📩 Anfrage'));
+    if(m.chat_zuletzt&&stammBereich==='chats')sub.append(stammElement('span','','· '+new Date(m.chat_zuletzt).toLocaleDateString('de-DE')));
+    identity.append(name,sub);
+    const pfeil=stammElement('span','stamm-chevron',offen?'⌃':'⌄');pfeil.setAttribute('aria-hidden','true');
+    knopf.append(avatar,identity,pfeil);kopf.append(knopf);
+    const chatSichtbar=m.id!==eigeneId&&(istBefreundet(m.id)||stammBereich==='chats');
+    if(chatSichtbar){
+      const chat=stammElement('button','stamm-chat','💬 Chat');chat.type='button';chat.dataset.chatPartner=m.id;
+      chat.addEventListener('click',()=>chatOeffnen(m.id,m.spitzname||'Mitglied'));kopf.append(chat);
+    }
+    knopf.addEventListener('click',()=>stammKlappe(box,m,knopf,detail,pfeil,chatSichtbar));
+    box.append(kopf,detail);liste.append(box);stammFoto(avatar,m,box);
+    if(offen)stammProfilDetail(detail,m,chatSichtbar);
+  }
+  countdownAktualisieren();chatKnopfZaehlerAktualisieren();chatBedienungAktualisieren();
+}
+for(const button of stammTabs)button.addEventListener('click',()=>{
+  stammBereich=button.dataset.stammBereich;stammFilterWechsel();
+});
+stammRefresh.addEventListener('click',()=>{clearTimeout(stammSuchTimer);stammSuchTimer=null;void stammLaden({erzwingen:true});});
+stammDirektZurueck.addEventListener('click',()=>stammFilterWechsel());
+function stammSeiteWechsel(delta){
+  if(stammBusy)return;
+  const neu=stammSeite+delta;if(neu<1||neu>stammSeiten)return;
+  stammOffen=null;stammSeite=neu;stammLeeren();void stammLaden();
+  document.getElementById('stamm-ansicht').scrollIntoView({block:'start',behavior:'smooth'});
+}
+stammVor.addEventListener('click',()=>stammSeiteWechsel(1));
+stammZurueck.addEventListener('click',()=>stammSeiteWechsel(-1));
+
   function countdownAktualisieren() {
   const jetzt = Date.now();
 
@@ -1421,7 +1642,7 @@ async function prostUebersichtLaden() {
   return { data: { einladungen: fallback.data || [], zaehler: null }, error: fallback.error };
 }
 
-  function zuprostenAnzeigen(box, m) {
+  function zuprostenAnzeigen(box, m, chatBereitsSichtbar=false) {
   if (m.id === eigeneId) return;
 const istChatFreund = freundschaften.some(f =>
     f.status === 'angenommen' &&
@@ -1431,7 +1652,7 @@ const istChatFreund = freundschaften.some(f =>
     )
 );
 
-if (istChatFreund) {
+if (istChatFreund && !chatBereitsSichtbar) {
     const chatKnopf = document.createElement('button');
     chatKnopf.type = 'button';
     chatKnopf.textContent = '💬 Chat';
@@ -1694,6 +1915,7 @@ statistikPanel.addEventListener('toggle', () => {
 });
 statistikZeitraum.addEventListener('change',statistikLaden);
 statistikAktualisieren.addEventListener('click',statistikLaden);
+document.getElementById('stamm-operator').addEventListener('toggle',e=>{if(!e.currentTarget.open){statistikSchliessen();plusGebSchliessen();}});
 
   document.getElementById('betreiber-auffuellen')
     .addEventListener('click', async () => {
@@ -1956,6 +2178,7 @@ async function blockierungAendern(zielId, name) {
 
     if (sollBlockieren) {
       eigeneBlockierungen.add(zielId);
+      partnerGeladen=false;
       plusMap.delete(zielId);
       for(const [id,p] of plusMap)if(p.partner_id===zielId)plusMap.set(id,{...p,partner_id:null,partner_name:null});
     } else {
@@ -2116,12 +2339,13 @@ function chatBedienungAktualisieren() {
 
 chatBlockieren.addEventListener('click', () => {
   if (!chatPartner) return;
-  const name = mitglieder.find(m => m.id === chatPartner)?.spitzname || 'Dieses Mitglied';
+  const name = stammName(chatPartner) || 'Dieses Mitglied';
   blockierungAendern(chatPartner, name);
 });
 
   function chatFensterSchliessen() {
     chatPartner = null;
+    chatPartnerName='';
     chatAbfrage++;
     chatPanel.hidden = true;
     chatVerlauf.replaceChildren();
@@ -2137,6 +2361,7 @@ function chatOeffnen(mitgliedId, spitzname) {
     chatFensterSchliessen();
 
     chatPartner = mitgliedId;
+    chatPartnerName=spitzname||'Mitglied';
     chatTitel.textContent = '💬 Chat mit ' + spitzname;
     chatPanel.hidden = false;
     chatBedienungAktualisieren();
@@ -2337,45 +2562,29 @@ function chatKnopfZaehlerAktualisieren() {
   });
 }
 
-async function ungeleseneChatsLaden(ich, aktuell, abfrage) {
-  const ergebnis = new Map();
-  let letzteId = null;
-
-  // Cursor-Paginierung: auch bei mehr als 1000 ungelesenen Nachrichten
-  // werden alle berücksichtigt, unabhängig vom API-Seitenlimit.
-  while (true) {
-    let abfrageBuilder = supabase
-      .from('chatnachrichten')
-      .select('id,absender,erstellt_am')
-      .eq('empfaenger', ich)
-      .is('gelesen_am', null)
-      .order('id', { ascending: false })
-      .limit(500);
-
-    if (letzteId !== null) abfrageBuilder = abfrageBuilder.lt('id', letzteId);
-    const { data, error } = await abfrageBuilder;
-
-    if (aktuell !== generation || ich !== eigeneId ||
-        abfrage !== meldungsAbfrage) return null;
-    if (error) throw error;
-    if (!data || !data.length) return ergebnis;
-
-    for (const n of data) {
-      const gruppe = ergebnis.get(n.absender);
-      if (gruppe) {
-        gruppe.anzahl++;
-      } else {
-        ergebnis.set(n.absender, {
-          anzahl: 1,
-          erstellt_am: n.erstellt_am
-        });
-      }
-    }
-
-    letzteId = data[data.length - 1].id;
-  }
+async function ungeleseneChatsLaden(ich,aktuell,abfrage){
+  const{data,error}=await supabase.rpc('stammtisch_ungelesen');
+  if(aktuell!==generation||ich!==eigeneId||abfrage!==meldungsAbfrage)return null;
+  if(error)throw error;
+  if(!Array.isArray(data))throw Error('Chat-Zähler fehlt.');
+  return new Map(data.filter(r=>typeof r.absender==='string').map(r=>[r.absender,{anzahl:stammZahl(r.anzahl),erstellt_am:r.erstellt_am}]));
 }
-
+// Namen von Benachrichtigungs-Absendern gezielt nachladen, nicht alle Mitglieder.
+// Bestehende Profil-RLS bleibt wirksam; Namen werden höchstens 60 s zwischengespeichert.
+async function meldungsNamenLaden(ich,aktuell,abfrage){
+  const ids=[...new Set([...sonstigeMeldungen.map(m=>m.absender),...ungeleseneChats.keys()].filter(id=>typeof id==='string'))].sort();
+  const key=ids.join(',');
+  if(key===meldungsNamenSchluessel&&Date.now()-meldungsNamenZeit<60000)return;
+  const map=new Map();
+  for(let i=0;i<ids.length;i+=50){
+    const{data,error}=await supabase.from('profile').select('id,spitzname').in('id',ids.slice(i,i+50));
+    if(aktuell!==generation||ich!==eigeneId||abfrage!==meldungsAbfrage)return;
+    if(error)throw error;
+    for(const m of data||[])map.set(m.id,m.spitzname);
+  }
+  if(aktuell!==generation||ich!==eigeneId||abfrage!==meldungsAbfrage)return;
+  meldungsNamen=map;meldungsNamenSchluessel=key;meldungsNamenZeit=Date.now();
+}
 function meldungsButton(beschriftung) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -2406,7 +2615,7 @@ function benachrichtigungenAnzeigen(fehler = []) {
     }))
   ].map(eintrag => ({
     ...eintrag,
-    name: mitglieder.find(m => m.id === eintrag.absender)?.spitzname || 'Ein Mitglied'
+    name: stammName(eintrag.absender) || 'Ein Mitglied'
   })).sort((a, b) => new Date(b.erstellt_am) - new Date(a.erstellt_am));
 
   const signatur = JSON.stringify([eintraege, sonstigeAnzahl, fehler]);
@@ -2494,7 +2703,13 @@ function benachrichtigungenAnzeigen(fehler = []) {
 
         await benachrichtigungenLaden();
       };
-      box.append(text, datum, gelesenButton);
+      box.append(text, datum);
+      if(meldung.absender&&meldung.absender!==eigeneId&&['bier_einladung','bier_angenommen','bier_abgelehnt','bier_abgelaufen','freundschaft_anfrage','freundschaft_angenommen'].includes(meldung.art)){
+        const profilButton=meldungsButton('👤 Profil öffnen');
+        profilButton.onclick=()=>{meldungsPanel.hidden=true;glocke.setAttribute('aria-expanded','false');stammDirektOeffnen(meldung.absender);};
+        box.append(profilButton);
+      }
+      box.append(gelesenButton);
     }
     meldungsListe.append(box);
   }
@@ -2540,6 +2755,10 @@ async function benachrichtigungenLaden() {
     console.warn('Chat-Zähler:', chats);
   }
 
+  try{await meldungsNamenLaden(ich,aktuell,abfrage);}catch(error){
+    if(aktuell===generation&&eigeneId===ich&&abfrage===meldungsAbfrage){meldungsNamen.clear();meldungsNamenSchluessel='';meldungsNamenZeit=0;}
+  }
+  if(aktuell!==generation||eigeneId!==ich||abfrage!==meldungsAbfrage)return;
   benachrichtigungenAnzeigen(fehler);
 }
 
@@ -2555,54 +2774,23 @@ setInterval(async () => {
 }, 5000);
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && eigeneId) benachrichtigungenLaden();
+  if (!document.hidden && eigeneId){benachrichtigungenLaden();onlineAktualisieren();}
 });
-  async function onlineAktualisieren() {
-  if (!eigeneId) return;
-
-  const aktuell = generation;
-
-  try {
-    const { error: meldeFehler } =
-      await supabase.rpc('anwesenheit_melden');
-
-    if (aktuell !== generation) return;
-    if (meldeFehler) throw meldeFehler;
-
-    const { data, error } =
-      await supabase.rpc('online_mitglieder');
-
-    if (aktuell !== generation) return;
-    if (error) throw error;
-
-    onlineMitglieder = new Set(
-      (data || []).map(m => m.mitglied_id)
-    );
-  } catch {
-    if (aktuell !== generation) return;
-    onlineMitglieder.clear();
-  }
-
-  liste.querySelectorAll('[data-mitglied-id]')
-    .forEach(punkt => {
-      const istOnline = onlineMitglieder.has(
-  punkt.dataset.mitgliedId
-);
-
-punkt.style.background =
-  istOnline ? '#32cd32' : '#808080';
-
-punkt.style.boxShadow =
-  istOnline ? '0 0 6px #32cd32' : 'none';
-
-punkt.title = istOnline ? 'Online' : 'Offline';
-punkt.setAttribute('aria-label', punkt.title);
-    });
+let onlineMeldungLaeuft=false;
+async function onlineAktualisieren(){
+  if(!eigeneId||document.hidden||ladevorgangLaeuft||onlineMeldungLaeuft)return;
+  const aktuell=generation,ich=eigeneId;onlineMeldungLaeuft=true;
+  try{
+    const{error}=await supabase.rpc('anwesenheit_melden');
+    if(aktuell!==generation||eigeneId!==ich)return;
+    if(error)throw error;
+    await stammLaden({leise:true});
+  }catch(error){if(aktuell===generation)console.warn('Anwesenheit:',error?.code||error?.message);}
+  finally{onlineMeldungLaeuft=false;}
 }
-  
   async function automatischAktualisieren() {
     countdownAktualisieren();
-  if (!eigeneId || aktualisierungLaeuft ||
+  if (!eigeneId || document.hidden || aktualisierungLaeuft ||
       ladevorgangLaeuft) return;
 
   aktualisierungLaeuft = true;
@@ -2673,7 +2861,8 @@ punkt.setAttribute('aria-label', punkt.title);
     const plusNeu=plusSignal!==null&&plusSignal!==undefined&&String(plusSignal)!==plusVersion;
     if(plusNeu)await plusLaden(false,false);
     if(aktuell!==generation)return;
-    if (geaendert||plusNeu) anzeigen();
+    if(geaendert||plusNeu){partnerGeladen=false;plusPartnerAnzeigen();await stammLaden({leise:true,erzwingen:true});}
+    chatBedienungAktualisieren();
   } catch (fehler) {
     console.warn('Aktualisierung fehlgeschlagen', fehler);
   } finally {
@@ -2682,6 +2871,8 @@ punkt.setAttribute('aria-label', punkt.title);
 }
   async function laden() {
     ladevorgangLaeuft = true;
+    ++stammAbfrage;stammBusy=false;clearTimeout(stammSuchTimer);stammSuchTimer=null;
+    ++partnerAbfrage;partnerLadenBusy=false;partnerGeladen=false;clearTimeout(partnerTimer);partnerTimer=null;
   const aktuell = ++generation;
 
   try {
@@ -2691,9 +2882,10 @@ punkt.setAttribute('aria-label', punkt.title);
     if (aktuell !== generation) return;
 
     if (authFehler || !auth.user) {
-      status.textContent = 'Bitte melde dich zuerst an.';
-      return;
+      stammAbmelden();return;
     }
+    if(eigeneId&&eigeneId!==auth.user.id){stammAbmelden();setTimeout(laden,0);return;}
+    document.getElementById('stamm-profil-anlegen').hidden=true;
 const guthabenBox = document.getElementById('bierguthaben');
 const freibierAnzeige = document.getElementById('freibier-anzeige');
 const kaufbierAnzeige = document.getElementById('kaufbier-anzeige');
@@ -2722,15 +2914,10 @@ kaufbierAnzeige.textContent = '';
 }
 
 guthabenBox.hidden = false;
-    const { data, error } = await supabase
-      .from('profile')
-      .select('id, spitzname, wohnort, lieblingsbier, mitglied_seit, profilbild, teamrollen(rolle)')
-      .order('spitzname')
-      .limit(1000);
-
-    if (aktuell !== generation) return;
-
-    if (error) throw error;
+    const {data:eigenesProfil,error}=await supabase.from('profile').select('id,spitzname').eq('id',auth.user.id).maybeSingle();
+    if(aktuell!==generation)return;
+    if(error)throw error;
+    if(!eigenesProfil){stammAbmelden();status.textContent='Profil noch nicht erstellt. Bitte erst dein Profil ergänzen.';document.getElementById('stamm-profil-anlegen').hidden=false;return;}
 const { data: freundDaten, error: freundFehler } =
   await supabase
     .from('freundschaften')
@@ -2741,6 +2928,7 @@ if (freundFehler) throw freundFehler;
     eigeneId = auth.user.id;
     document.getElementById('betreiberbereich').hidden =
     eigeneId !== statistikBetreiberId;
+    document.getElementById('stamm-operator').hidden=eigeneId!==statistikBetreiberId;
     if (eigeneId !== statistikBetreiberId) statistikSchliessen();
 freundschaften = freundDaten || [];
     const { data: prostDaten, error: prostFehler } = await prostUebersichtLaden();
@@ -2760,20 +2948,22 @@ if (blockierFehler) throw blockierFehler;
 zuprosten = prostDaten?.einladungen || [];
 prostZaehler = zaehlerNormalisieren(prostDaten?.zaehler);
 eigeneBlockierungen = new Set((blockierDaten || []).map(b => b.blockiert_id));
-    mitglieder = data || [];
     await plusLaden(false,false);
     if (aktuell !== generation) return;
-    const eigenesProfil = mitglieder.find(m => m.id === eigeneId);
 
 document.getElementById('angemeldet-als').textContent =
   '👤 Angemeldet als: ' +
   (eigenesProfil?.spitzname || 'Profil noch nicht erstellt');
     bereich.hidden = false;
     ladevorgangLaeuft = false;
-    anzeigen();
+    status.textContent='';
+    // Erst eigene Anwesenheit melden, dann die aktuelle Seite aufrufen.
+    try{if(!document.hidden)await supabase.rpc('anwesenheit_melden');}catch(error){}
+    if(aktuell!==generation)return;
+    await stammLaden({erzwingen:true});
+    if(aktuell!==generation)return;
     benachrichtigungenLaden();
     clearInterval(onlineTimer);
-onlineAktualisieren();
 onlineTimer = setInterval(onlineAktualisieren, 30000);
     clearInterval(aktualisierungsTimer);
 aktualisierungsTimer = setInterval(automatischAktualisieren, 15000);
@@ -2788,10 +2978,9 @@ aktualisierungsTimer = setInterval(automatischAktualisieren, 15000);
   }
 }
 
-suche.addEventListener('input', anzeigen);
+suche.addEventListener('input',()=>stammFilterWechsel(true));
 
-supabase.auth.onAuthStateChange((event) => {
-  if (event === 'SIGNED_OUT') {
+function stammAbmelden(){
     generation++;
     clearInterval(onlineTimer);
 onlineTimer = null;
@@ -2803,6 +2992,7 @@ ladevorgangLaeuft = false;
 onlineMitglieder.clear();
     mitglieder = [];
     eigeneId = null;
+    stammReset();
     tonStandZuruecksetzen();
     chatFensterSchliessen();
 meldungsAbfrage++;
@@ -2824,16 +3014,22 @@ meldungsListe.replaceChildren();
 glocke.setAttribute('aria-expanded', 'false');
 glocke.setAttribute('aria-label', 'Benachrichtigungen');
     bereich.hidden = true;
+    document.querySelector('.stamm-nav-menu').open=false;
     document.getElementById('bierguthaben').hidden = true;
     document.getElementById('betreiberbereich').hidden = true;
+    document.getElementById('stamm-operator').hidden=true;document.getElementById('stamm-operator').open=false;
     statistikSchliessen();
     plusReset();
 document.getElementById('betreiber-meldung').textContent = '';
 document.getElementById('freibier-anzeige').textContent = '';
 document.getElementById('kaufbier-anzeige').textContent = '';
     document.getElementById('angemeldet-als').textContent = '';
+    document.getElementById('stamm-profil-anlegen').hidden=true;
     status.textContent = 'Bitte melde dich zuerst an.';
-  }
+}
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT')stammAbmelden();
+  else if(event==='SIGNED_IN'&&session?.user&&session.user.id!==eigeneId&&(eigeneId||!ladevorgangLaeuft)){stammAbmelden();setTimeout(laden,0);}
 });
 
 laden();
