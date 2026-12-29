@@ -109,6 +109,11 @@ footer{color:#dfc4a0;font-size:11px;text-align:center;margin:10px 0}
 @media(max-width:659px){.hand{grid-template-columns:repeat(6,minmax(0,1fr))}.hand .card{min-height:58px}.open-controls{grid-template-columns:1fr 1.1fr}.open-controls button{grid-column:1/-1}.center{min-height:68px}.center-meta strong{font-size:16px}.header-actions a,.header-actions button{font-size:11px;padding:4px 6px;min-height:34px}}
 @media(max-width:380px){body{padding-left:6px;padding-right:6px}.table{border-width:3px;padding:7px}.hand{gap:4px}.hand .card{min-height:54px}.seat .name{font-size:11px}.table .score{font-size:17px}.center{gap:5px}.center-meta{min-width:65px;font-size:11px}.trickitem .who{max-width:58px}.card.tiny{width:39px;height:51px}.header-actions{gap:3px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Kleine, runde Spielerfotos. Kein zusätzlicher Platz für Spieler ohne Bild. */
+.gg-spielbild-name{display:inline;min-width:0;overflow-wrap:anywhere}
+.gg-spiel-avatar{display:inline-block;width:clamp(16px,1.65em,28px);height:clamp(16px,1.65em,28px);object-fit:cover;vertical-align:middle;border:1px solid #e8c77e;border-radius:50%;margin-right:4px;box-shadow:0 1px 3px #0005}
+.gg-spiel-avatar[hidden],.gg-bild-fallback[hidden]{display:none!important}
+
 </style>
 <script defer src="kneipenton.js?v=2"></script>
 </head>
@@ -143,4 +148,4 @@ footer{color:#dfc4a0;font-size:11px;text-align:center;margin:10px 0}
 <button id="leaveButton" class="quiet" type="button" style="width:100%;margin-top:8px">Übungsserie abbrechen</button>
 </section>
 <footer>Gerstengruss · Online-Alphatest · Kein Bier-Einsatz</footer>
-</main><script type="module" src="skatstube.js?v=2"></script></body></html>
+</main><script type="module" src="skatstube.js?v=3"></script></body></html>

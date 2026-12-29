@@ -295,7 +295,7 @@ function gameRender(){
   for(let i=0;i<g.spieler.length;i++){
     const p=g.spieler[(g.start+i)%g.spieler.length],active=t&&t.p===p.platz;
     const card=el('div','seat'+(active?' active':'')+(g.beendet&&p.platz===g.sieger?' winner':''));
-    const left=el('div'),name=el('div','name',(p.ki||p.kiVertretung?'🤖 ':'')+p.name),tags=el('div','badges');
+    const left=el('div'),name=spielbildName(el('div','name'),p,p.name,p.ki||p.kiVertretung?'🤖 ':''),tags=el('div','badges');
     if(p.binIch)tags.append(el('span','tag','Du'));
     if(p.ki||p.kiVertretung)tags.append(el('span','tag ki',p.kiVertretung?'Vertretung':'KI'));
     if(active)tags.append(el('span','tag','Am Zug'));
@@ -345,8 +345,107 @@ function paintClock(){
     $('status').classList.toggle('urgent',!!g.can?.werfen&&secs<=10);
   }else $('status').classList.remove('urgent');
 }
+
+// Profilbilder sind ausschließlich eine optionale Anzeige: kein Warten auf
+// Bilder beim Spielzug, keine Änderung an den Spielserver-Aufrufen.
+const SPIELBILDER_SPIEL='kegeln';
+let spielbildState={key:'',serial:0,next:0,pending:false,bilder:new Map()};
+function spielbildContext(inGame=!!member&&gameMode){
+  const g=snapshot?.partie;
+  const reale=(g?.seats??g?.spieler??[]).filter(p=>!p.ki&&!p.kiVertretung);
+  if(!inGame||!member||!g||g.abgebrochen||reale.length<2||!snapshot?.tisch_id||!g.id)
+    return {key:'',reale:[]};
+  const plaetze=reale.map(p=>p.platz).sort((a,b)=>a-b);
+  return {key:[authGeneration,member.id,snapshot.tisch_id,g.id,...plaetze].join(':'),reale:plaetze,tisch:snapshot.tisch_id,partie:g.id};
+}
+function spielbildPaintSlot(slot){
+  const b=slot.dataset.ggContext===String(spielbildState.serial)
+    ?spielbildState.bilder.get(Number(slot.dataset.ggPlatz)):null;
+  const url=b&&b.exp>Date.now()?b.url:null;
+  const fallback=slot.querySelector('.gg-bild-fallback'),old=slot.querySelector('img');
+  if(old&&old.getAttribute('src')===url)return;
+  old?.remove();
+  if(fallback)fallback.hidden=false;
+  if(!url)return;
+  const img=document.createElement('img');img.className='gg-spiel-avatar';img.alt='';
+  img.hidden=true;img.decoding='async';img.referrerPolicy='no-referrer';
+  img.addEventListener('load',()=>{
+    if(!slot.contains(img))return;
+    if(fallback)fallback.hidden=true;
+    img.hidden=false;
+  },{once:true});
+  img.addEventListener('error',()=>{
+    if(!slot.contains(img))return;
+    img.remove();if(fallback)fallback.hidden=false;
+    const p=Number(slot.dataset.ggPlatz);
+    if(slot.dataset.ggContext===String(spielbildState.serial)&&spielbildState.bilder.get(p)?.url===url){
+      spielbildState.bilder.delete(p);
+    }
+  },{once:true});
+  slot.append(img);img.src=url;
+}
+function spielbildPaint(){
+  document.querySelectorAll('.gg-spielbild-slot').forEach(spielbildPaintSlot);
+}
+function spielbildName(node,p,label,prefix=''){
+  if(!spielbildState.key||p.ki||p.kiVertretung){
+    node.textContent=prefix+label;return node;
+  }
+  const wrap=document.createElement('span');wrap.className='gg-spielbild-name';
+  const slot=document.createElement('span');slot.className='gg-spielbild-slot';
+  slot.dataset.ggPlatz=String(p.platz);slot.dataset.ggContext=String(spielbildState.serial);
+  slot.setAttribute('aria-hidden','true');
+  const fallback=document.createElement('span');fallback.className='gg-bild-fallback';fallback.textContent=prefix;
+  slot.append(fallback);wrap.append(slot,document.createTextNode(label));node.replaceChildren(wrap);
+  spielbildPaintSlot(slot);return node;
+}
+function spielbildSync(inGame){
+  const ctx=spielbildContext(inGame);
+  if(ctx.key!==spielbildState.key){
+    spielbildState={key:ctx.key,serial:spielbildState.serial+1,next:0,pending:false,bilder:new Map()};
+    spielbildPaint();
+  }
+  const st=spielbildState;
+  if(!ctx.key||document.hidden||st.pending||Date.now()<st.next)return;
+  st.pending=true;st.next=Date.now()+60000;
+  const valid=()=>st===spielbildState&&ctx.key===spielbildContext().key;
+  void (async()=>{
+    try{
+      const {data,error}=await supabase.rpc('spiel_profilbilder',{p_spiel:SPIELBILDER_SPIEL,p_tisch:ctx.tisch,p_partie:ctx.partie});
+      if(!valid())return;
+      if(error||!Array.isArray(data))throw Error('Profilbilder nicht verfügbar');
+      const now=Date.now(),des=new Map();
+      for(const row of data){
+        if(!ctx.reale.includes(row?.platz)||typeof row.profilbild!=='string'||!row.profilbild)continue;
+        des.set(row.platz,row.profilbild);
+      }
+      // Entfernte/neu moderierte Bilder sofort ausblenden; vorhandene URLs
+      // wiederverwenden, solange sie sicher vor dem Ablauf liegen.
+      const behalten=new Map();
+      for(const [p,path] of des){
+        const alt=st.bilder.get(p);
+        if(alt?.path===path&&alt.exp>now)behalten.set(p,alt);
+      }
+      st.bilder=behalten;spielbildPaint();
+      const fehlend=[...des].filter(([p,path])=>!behalten.has(p)||behalten.get(p).exp<=now+60000);
+      const urls=await Promise.all(fehlend.map(async([p,path])=>{
+        try{
+          const {data,error}=await supabase.storage.from('profilbilder-freigegeben').createSignedUrl(path,300);
+          if(error||!data?.signedUrl)return null;
+          return [p,{path,url:data.signedUrl,exp:Date.now()+240000}];
+        }catch{return null;}
+      }));
+      if(!valid())return;
+      for(const pair of urls)if(pair)st.bilder.set(...pair);
+      spielbildPaint();
+    }catch{
+      if(valid()){st.bilder.clear();st.next=Date.now()+30000;spielbildPaint();}
+    }finally{if(st===spielbildState)st.pending=false;}
+  })();
+}
+
 function render(){
-  const inGame=!!member&&gameMode;
+  const inGame=!!member&&gameMode;spielbildSync(inGame);
   $('loginPanel').hidden=!!member||messageText==='Die Kegelbahn wird geladen …';
   $('lobby').hidden=!member||inGame;$('game').hidden=!inGame;
   if(inGame&&!wasInGame){window.scrollTo(0,0);dirtyLane=true}

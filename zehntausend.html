@@ -153,6 +153,11 @@ header{flex-wrap:wrap}
 .rolling{animation:dice-roll .28s ease-out}
 @media(prefers-reduced-motion:reduce){.rolling{animation:none}}
 @media(max-width:569px){.die{width:clamp(29px,calc((100vw - 92px)/6),49px);height:clamp(29px,calc((100vw - 92px)/6),49px);padding:4px}.dice-row{gap:4px}.open-buttons{gap:5px}.open-buttons button{font-size:13px;min-width:0;padding:7px 5px}#diceArea{min-height:106px}.middle{margin:6px 0}.seat{min-height:69px}.deckels b{font-size:19px}}
+/* Kleine, runde Spielerfotos. Kein zusätzlicher Platz für Spieler ohne Bild. */
+.gg-spielbild-name{display:inline;min-width:0;overflow-wrap:anywhere}
+.gg-spiel-avatar{display:inline-block;width:clamp(16px,1.65em,28px);height:clamp(16px,1.65em,28px);object-fit:cover;vertical-align:middle;border:1px solid #e8c77e;border-radius:50%;margin-right:4px;box-shadow:0 1px 3px #0005}
+.gg-spiel-avatar[hidden],.gg-bild-fallback[hidden]{display:none!important}
+
 </style>
 <link rel="stylesheet" href="kneipenholz.css">
 <script defer src="kneipenton.js?v=1"></script>
@@ -416,7 +421,7 @@ function gameRender(){
   const seats=$('seats');seats.replaceChildren();
   for(const p of ordered){
     const active=t&&p.platz===t.p,card=el('div','seat'+(active?' active':'')); 
-    const name=el('div','name',(p.ki||p.kiVertretung?'🤖 ':'👤 ')+p.name);
+    const name=spielbildName(el('div','name'),p,p.name,p.ki||p.kiVertretung?'🤖 ':'👤 ');
     if(p.binIch)name.append(el('span','you-tag','Du'));
     if(p.ki||p.kiVertretung)name.append(el('span','bot-tag',p.kiVertretung?'KI-Vertretung':'KI'));
     if(p.platz===g.start)name.append(el('span','you-tag','Start'));
@@ -478,8 +483,107 @@ function paintClock(){
   const elClock=$('turnSeconds');elClock.hidden=!show;
   if(show){const seconds=Math.max(0,Math.ceil((c.end-performance.now())/1000));elClock.textContent=seconds+' s';$('status').classList.toggle('urgent',!!g.can&&(g.can.wuerfeln||g.can.festlegen||g.can.anschreiben)&&seconds<=10);}
 }
+
+// Profilbilder sind ausschließlich eine optionale Anzeige: kein Warten auf
+// Bilder beim Spielzug, keine Änderung an den Spielserver-Aufrufen.
+const SPIELBILDER_SPIEL='10000';
+let spielbildState={key:'',serial:0,next:0,pending:false,bilder:new Map()};
+function spielbildContext(inGame=!!member&&gameMode){
+  const g=snapshot?.partie;
+  const reale=(g?.seats??g?.spieler??[]).filter(p=>!p.ki&&!p.kiVertretung);
+  if(!inGame||!member||!g||g.abgebrochen||reale.length<2||!snapshot?.tisch_id||!g.id)
+    return {key:'',reale:[]};
+  const plaetze=reale.map(p=>p.platz).sort((a,b)=>a-b);
+  return {key:[authGeneration,member.id,snapshot.tisch_id,g.id,...plaetze].join(':'),reale:plaetze,tisch:snapshot.tisch_id,partie:g.id};
+}
+function spielbildPaintSlot(slot){
+  const b=slot.dataset.ggContext===String(spielbildState.serial)
+    ?spielbildState.bilder.get(Number(slot.dataset.ggPlatz)):null;
+  const url=b&&b.exp>Date.now()?b.url:null;
+  const fallback=slot.querySelector('.gg-bild-fallback'),old=slot.querySelector('img');
+  if(old&&old.getAttribute('src')===url)return;
+  old?.remove();
+  if(fallback)fallback.hidden=false;
+  if(!url)return;
+  const img=document.createElement('img');img.className='gg-spiel-avatar';img.alt='';
+  img.hidden=true;img.decoding='async';img.referrerPolicy='no-referrer';
+  img.addEventListener('load',()=>{
+    if(!slot.contains(img))return;
+    if(fallback)fallback.hidden=true;
+    img.hidden=false;
+  },{once:true});
+  img.addEventListener('error',()=>{
+    if(!slot.contains(img))return;
+    img.remove();if(fallback)fallback.hidden=false;
+    const p=Number(slot.dataset.ggPlatz);
+    if(slot.dataset.ggContext===String(spielbildState.serial)&&spielbildState.bilder.get(p)?.url===url){
+      spielbildState.bilder.delete(p);
+    }
+  },{once:true});
+  slot.append(img);img.src=url;
+}
+function spielbildPaint(){
+  document.querySelectorAll('.gg-spielbild-slot').forEach(spielbildPaintSlot);
+}
+function spielbildName(node,p,label,prefix=''){
+  if(!spielbildState.key||p.ki||p.kiVertretung){
+    node.textContent=prefix+label;return node;
+  }
+  const wrap=document.createElement('span');wrap.className='gg-spielbild-name';
+  const slot=document.createElement('span');slot.className='gg-spielbild-slot';
+  slot.dataset.ggPlatz=String(p.platz);slot.dataset.ggContext=String(spielbildState.serial);
+  slot.setAttribute('aria-hidden','true');
+  const fallback=document.createElement('span');fallback.className='gg-bild-fallback';fallback.textContent=prefix;
+  slot.append(fallback);wrap.append(slot,document.createTextNode(label));node.replaceChildren(wrap);
+  spielbildPaintSlot(slot);return node;
+}
+function spielbildSync(inGame){
+  const ctx=spielbildContext(inGame);
+  if(ctx.key!==spielbildState.key){
+    spielbildState={key:ctx.key,serial:spielbildState.serial+1,next:0,pending:false,bilder:new Map()};
+    spielbildPaint();
+  }
+  const st=spielbildState;
+  if(!ctx.key||document.hidden||st.pending||Date.now()<st.next)return;
+  st.pending=true;st.next=Date.now()+60000;
+  const valid=()=>st===spielbildState&&ctx.key===spielbildContext().key;
+  void (async()=>{
+    try{
+      const {data,error}=await supabase.rpc('spiel_profilbilder',{p_spiel:SPIELBILDER_SPIEL,p_tisch:ctx.tisch,p_partie:ctx.partie});
+      if(!valid())return;
+      if(error||!Array.isArray(data))throw Error('Profilbilder nicht verfügbar');
+      const now=Date.now(),des=new Map();
+      for(const row of data){
+        if(!ctx.reale.includes(row?.platz)||typeof row.profilbild!=='string'||!row.profilbild)continue;
+        des.set(row.platz,row.profilbild);
+      }
+      // Entfernte/neu moderierte Bilder sofort ausblenden; vorhandene URLs
+      // wiederverwenden, solange sie sicher vor dem Ablauf liegen.
+      const behalten=new Map();
+      for(const [p,path] of des){
+        const alt=st.bilder.get(p);
+        if(alt?.path===path&&alt.exp>now)behalten.set(p,alt);
+      }
+      st.bilder=behalten;spielbildPaint();
+      const fehlend=[...des].filter(([p,path])=>!behalten.has(p)||behalten.get(p).exp<=now+60000);
+      const urls=await Promise.all(fehlend.map(async([p,path])=>{
+        try{
+          const {data,error}=await supabase.storage.from('profilbilder-freigegeben').createSignedUrl(path,300);
+          if(error||!data?.signedUrl)return null;
+          return [p,{path,url:data.signedUrl,exp:Date.now()+240000}];
+        }catch{return null;}
+      }));
+      if(!valid())return;
+      for(const pair of urls)if(pair)st.bilder.set(...pair);
+      spielbildPaint();
+    }catch{
+      if(valid()){st.bilder.clear();st.next=Date.now()+30000;spielbildPaint();}
+    }finally{if(st===spielbildState)st.pending=false;}
+  })();
+}
+
 function render(){
-  const inGame=!!member&&gameMode;
+  const inGame=!!member&&gameMode;spielbildSync(inGame);
   $('loginPanel').hidden=!!member||messageText==='Die Würfelstube wird geladen …';
   $('lobby').hidden=!member||inGame;$('game').hidden=!inGame;
   if(inGame&&!wasInGame)window.scrollTo(0,0);
