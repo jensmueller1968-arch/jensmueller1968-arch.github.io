@@ -73,6 +73,13 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
 @media(min-width:800px){.room-grid{max-width:850px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:14px}.room-grid .signs{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:9px}.room-grid .sign{min-height:95px}.wirtbild{margin:0}.room-grid .sign strong{font-size:18px}}
 @media(max-width:649px){.room-grid .sign{min-height:80px}.room-grid .sign em{font-size:24px}.room-grid .sign small{font-size:11px}.room-hdr{padding:10px 7px;margin-bottom:12px}.wirtbild{margin-bottom:12px}.room{padding-top:12px}.lamps{height:23px}}
 
+
+/* Virtueller Toilettenflur: beide Türen bleiben auch auf kleinen Bildschirmen sichtbar. */
+#toilet{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:clamp(10px,2.5vw,18px);overflow:auto}
+#toilet .toilettenbild{display:block;width:100%;height:auto;max-height:calc(100dvh - 155px);min-height:0;object-fit:contain;aspect-ratio:3/2;box-sizing:border-box;border:1px solid #dcb967;border-radius:10px;background:#28170d}
+#toilet form{margin:14px 0 0}
+#toilet button{width:min(310px,100%);white-space:normal}
+
 </style>
 </head>
 <body>
@@ -114,7 +121,11 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
 </div>
 <p class="foot">Geschlossener Alphatest · Für Mitglieder gelten die bisherigen Zugangsregeln.</p>
 </main>
-<dialog id="toilet"><h2>🚻 Die virtuelle Toilette</h2><p>Immer frei, immer sauber. 😄</p><p>Hier musst du nicht einmal warten!</p><form method="dialog"><button>Zurück in die Kneipe</button></form></dialog>
+<dialog id="toilet" aria-labelledby="toilet-title">
+  <h2 id="toilet-title">🚻 Toiletten</h2>
+  <img class="toilettenbild" src="kneipen-toiletten.webp" alt="Sauberer, rustikaler Kneipenflur mit zwei Holztüren. Links die Damentoilette, rechts die Herrentoilette, mit eindeutigen Piktogrammen." width="1200" height="800" loading="lazy" decoding="async">
+  <form method="dialog"><button type="submit">Zurück in die Kneipe</button></form>
+</dialog>
 <script>
 (() => {
   "use strict";
