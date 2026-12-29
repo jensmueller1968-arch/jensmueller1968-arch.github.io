@@ -386,6 +386,25 @@ main>h2{font-size:clamp(17px,4vw,23px);margin:0 0 12px}
 .stamm-profil-kopf{font:inherit;color:#ffe8ac;background:transparent;border:0;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;min-height:62px}
 .stamm-avatar{width:43px;height:43px;flex:none;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #c7a361;border-radius:50%;background:#34251a;color:#ffe1a0;font-size:20px;font-weight:700}
 .stamm-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stamm-foto-slot{display:grid;place-items:center;flex:none;width:54px;min-height:48px;margin-left:4px;padding:0;box-sizing:border-box}
+button.stamm-foto-slot{background:transparent;color:inherit;border:0;border-radius:10px;cursor:zoom-in}
+button.stamm-foto-slot:disabled{opacity:1;cursor:default}
+button.stamm-foto-slot:not(:disabled):hover .stamm-avatar{border-color:#ffe8a3;box-shadow:0 0 0 2px #e8c66a66}
+button.stamm-foto-slot:focus-visible{outline:2px solid #ffe08a;outline-offset:-1px}
+.stamm-head .stamm-profil-kopf{padding-left:0}
+#stamm-fotodialog{position:fixed;inset:0;width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);box-sizing:border-box;overflow:auto;margin:auto;padding:12px;border:1px solid #d5ab61;border-radius:15px;background:#302016;color:#ffe8b0;box-shadow:0 12px 42px #110b08c9;z-index:10001}
+#stamm-fotodialog:not([open]){display:none}
+#stamm-fotodialog::backdrop{background:rgba(15,9,5,.82)}
+#stamm-fotodialog .stamm-foto-titelzeile{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+#stamm-foto-titel{margin:0;color:#ffe5a0;font-size:clamp(16px,4vw,21px);text-align:left;overflow-wrap:anywhere;min-width:0}
+#stamm-foto-schliessen{flex:none;color:#ffe8b0;background:#492e1c;border:1px solid #bd9757;border-radius:9px;min-width:44px;min-height:44px;cursor:pointer;font:700 25px/1 system-ui,sans-serif}
+#stamm-foto-schliessen:focus-visible{outline:2px solid #ffe08a;outline-offset:2px}
+#stamm-foto-gross{display:block;width:100%;height:auto;max-height:calc(100vh - 108px);max-height:calc(100dvh - 108px);object-fit:contain;border-radius:8px;background:#1c120d}
+#stamm-foto-gross[hidden]{display:none}
+#stamm-foto-status{margin:15px 3px;text-align:center;color:#eed8b0;line-height:1.4}
+#stamm-foto-status:empty{display:none}
+@media(max-width:520px){.stamm-foto-slot{width:50px;min-height:46px}.stamm-head .stamm-profil-kopf{padding-left:1px}}
+
 .stamm-identity{flex:1;min-width:0;display:grid;gap:3px}
 .stamm-name{font-size:16px;font-weight:750;color:#ffe5a0;overflow-wrap:anywhere}
 .stamm-sub{font-size:12px;line-height:1.3;color:#e2c99e;display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
@@ -1254,6 +1273,68 @@ let stammBereich='alle',stammSeite=1,stammSeiten=1,stammGesamt=0,stammZiel=null,
 let stammAbfrage=0,stammBusy=false,stammSuchTimer=null,stammSignatur='';
 let stammFotoCache=new Map(),meldungsNamen=new Map(),meldungsNamenZeit=0,meldungsNamenSchluessel='';
 let chatPartnerName='';
+const stammFotoDialog=document.getElementById('stamm-fotodialog');
+const stammFotoTitel=document.getElementById('stamm-foto-titel');
+const stammFotoStatus=document.getElementById('stamm-foto-status');
+const stammFotoGross=document.getElementById('stamm-foto-gross');
+const stammFotoZu=document.getElementById('stamm-foto-schliessen');
+let stammFotoAnfrage=0,stammFotoAuswahl=null;
+function stammFotoLeeren(){
+  ++stammFotoAnfrage;
+  stammFotoAuswahl=null;
+  stammFotoGross.onload=null;stammFotoGross.onerror=null;
+  stammFotoGross.hidden=true;stammFotoGross.removeAttribute('src');stammFotoGross.alt='';
+  stammFotoTitel.textContent='';stammFotoStatus.textContent='';
+}
+function stammFotoSchliessen(fokus=true){
+  const auswahl=stammFotoAuswahl,warOffen=stammFotoDialog.open;
+  stammFotoLeeren();
+  if(warOffen){
+    if(typeof stammFotoDialog.close==='function')stammFotoDialog.close();
+    else stammFotoDialog.removeAttribute('open');
+    if(fokus&&eigeneId){
+      const neu=[...liste.querySelectorAll('.stamm-foto-knopf')].find(b=>b.dataset.fotoMitglied===auswahl?.id&&!b.disabled);
+      const ziel=auswahl?.knopf?.isConnected&&!auswahl.knopf.disabled?auswahl.knopf:neu||stammRefresh;
+      ziel?.focus({preventScroll:true});
+    }
+  }
+}
+stammFotoZu.addEventListener('click',()=>stammFotoSchliessen());
+stammFotoDialog.addEventListener('cancel',e=>{e.preventDefault();stammFotoSchliessen();});
+stammFotoDialog.addEventListener('click',e=>{if(e.target===stammFotoDialog)stammFotoSchliessen();});
+stammFotoDialog.addEventListener('close',()=>{if(!stammFotoDialog.open&&stammFotoAuswahl)stammFotoLeeren();});
+async function stammFotoOeffnen(m,knopf){
+  // Only an already displayed, approved member image may be opened.
+  if(!eigeneId||!knopf.isConnected||knopf.disabled||!m.profilbild)return;
+  const aktuell=mitglieder.find(x=>x.id===m.id&&x.profilbild===m.profilbild);
+  if(!aktuell)return;
+  const ich=eigeneId,stand=generation,key=aktuell.profilbild,id=aktuell.id;
+  stammFotoLeeren();
+  const anfrage=stammFotoAnfrage;
+  stammFotoAuswahl={id,key,knopf};
+  const name=aktuell.spitzname||'Mitglied';
+  stammFotoTitel.textContent=name;stammFotoGross.alt='Profilbild von '+name;
+  stammFotoStatus.textContent='Profilbild wird geladen …';
+  if(!stammFotoDialog.open){
+    if(typeof stammFotoDialog.showModal==='function')stammFotoDialog.showModal();
+    else stammFotoDialog.setAttribute('open','');
+  }
+  stammFotoZu.focus({preventScroll:true});
+  const gueltig=()=>stammFotoDialog.open&&anfrage===stammFotoAnfrage&&eigeneId===ich&&stand===generation
+    &&mitglieder.some(x=>x.id===id&&x.profilbild===key);
+  try{
+    // Sign the exact approved asset again on demand. No public URL and no
+    // unapproved bucket; no extra profile data or permissions are granted.
+    const {data,error}=await supabase.storage.from('profilbilder-freigegeben').createSignedUrl(key,300);
+    if(!gueltig())return;
+    if(error||!data?.signedUrl)throw Error('Profilbild nicht verfügbar');
+    stammFotoGross.onload=()=>{if(gueltig()){stammFotoGross.hidden=false;stammFotoStatus.textContent='';}};
+    stammFotoGross.onerror=()=>{if(gueltig()){stammFotoGross.hidden=true;stammFotoGross.removeAttribute('src');stammFotoStatus.textContent='Profilbild konnte nicht geladen werden.';}};
+    stammFotoGross.src=data.signedUrl;
+  }catch{
+    if(gueltig())stammFotoStatus.textContent='Profilbild konnte nicht geladen werden.';
+  }
+}
 function stammZahl(wert){
   const n=Number(wert);
   if(wert===null||wert===undefined||!Number.isSafeInteger(n)||n<0)throw Error('Ungültige Seitenzahl');
@@ -1276,6 +1357,7 @@ function stammPagerAnzeige(){
   stammSeiteninfo.textContent='Seite '+stammSeite+' von '+stammSeiten;
 }
 function stammLeeren(){
+  stammFotoSchliessen(false);
   mitglieder=[];plusMap=new Map();onlineMitglieder.clear();stammSignatur='';
   liste.replaceChildren();stammPager.hidden=true;
 }
@@ -1317,6 +1399,7 @@ async function stammLaden({leise=false,erzwingen=false}={}){
     const d=stammSeitenDaten(data);
     stammSeite=d.seite;stammSeiten=d.seiten;stammGesamt=d.gesamt;
     mitglieder=d.daten;
+    if(stammFotoAuswahl&&!mitglieder.some(m=>m.id===stammFotoAuswahl.id&&m.profilbild===stammFotoAuswahl.key))stammFotoSchliessen(false);
     plusMap=new Map(mitglieder.filter(m=>m.zusatz&&!eigeneBlockierungen.has(m.id)).map(m=>[m.id,m.zusatz]));
     onlineMitglieder=new Set(mitglieder.filter(m=>m.online===true).map(m=>m.id));
     if(stammOffen&&!mitglieder.some(m=>m.id===stammOffen))stammOffen=null;
@@ -1334,13 +1417,15 @@ async function stammLaden({leise=false,erzwingen=false}={}){
   }finally{if(abfrage===stammAbfrage&&aktuell===generation){stammBusy=false;stammPagerAnzeige();}}
 }
 function stammElement(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el;}
-function stammFoto(avatar,m,box){
+function stammFoto(avatar,m,box,knopf){
   if(!m.profilbild)return;
   const ich=eigeneId,aktuell=generation,key=m.profilbild;
   function zeigen(url){
     if(eigeneId!==ich||aktuell!==generation||!box.isConnected||!url)return;
-    const img=stammElement('img');img.alt='';img.loading='lazy';img.src=url;avatar.append(img);
-    img.addEventListener('error',()=>{img.remove();stammFotoCache.delete(key);},{once:true});
+    const img=stammElement('img');img.alt='';img.loading='lazy';
+    img.addEventListener('load',()=>{if(eigeneId===ich&&aktuell===generation&&box.isConnected)knopf.disabled=false;},{once:true});
+    img.addEventListener('error',()=>{img.remove();knopf.disabled=true;stammFotoCache.delete(key);},{once:true});
+    img.src=url;avatar.append(img);
   }
   const bisher=stammFotoCache.get(key);
   if(bisher&&bisher.bis>Date.now()){zeigen(bisher.url);return;}
@@ -1405,14 +1490,22 @@ function anzeigen(){
     if(m.chat_zuletzt&&stammBereich==='chats')sub.append(stammElement('span','','· '+new Date(m.chat_zuletzt).toLocaleDateString('de-DE')));
     identity.append(name,sub);
     const pfeil=stammElement('span','stamm-chevron',offen?'⌃':'⌄');pfeil.setAttribute('aria-hidden','true');
-    knopf.append(avatar,identity,pfeil);kopf.append(knopf);
+    const fotoSlot=stammElement(m.profilbild?'button':'span','stamm-foto-slot'+(m.profilbild?' stamm-foto-knopf':''));
+    if(m.profilbild){
+      fotoSlot.type='button';fotoSlot.disabled=true;fotoSlot.dataset.fotoMitglied=m.id;
+      fotoSlot.setAttribute('aria-label','Profilbild von '+(m.spitzname||'Mitglied')+' vergrößern');
+      fotoSlot.setAttribute('aria-haspopup','dialog');fotoSlot.title='Profilbild vergrößern';
+      fotoSlot.addEventListener('click',()=>stammFotoOeffnen(m,fotoSlot));
+    }
+    fotoSlot.append(avatar);kopf.append(fotoSlot);
+    knopf.append(identity,pfeil);kopf.append(knopf);
     const chatSichtbar=m.id!==eigeneId&&(istBefreundet(m.id)||stammBereich==='chats');
     if(chatSichtbar){
       const chat=stammElement('button','stamm-chat','💬 Chat');chat.type='button';chat.dataset.chatPartner=m.id;
       chat.addEventListener('click',()=>chatOeffnen(m.id,m.spitzname||'Mitglied'));kopf.append(chat);
     }
     knopf.addEventListener('click',()=>stammKlappe(box,m,knopf,detail,pfeil,chatSichtbar));
-    box.append(kopf,detail);liste.append(box);stammFoto(avatar,m,box);
+    box.append(kopf,detail);liste.append(box);stammFoto(avatar,m,box,fotoSlot);
     if(offen)stammProfilDetail(detail,m,chatSichtbar);
   }
   countdownAktualisieren();chatKnopfZaehlerAktualisieren();chatBedienungAktualisieren();
@@ -2916,6 +3009,14 @@ supabase.auth.onAuthStateChange((event,session)=>{
 
 laden();
 </script>
+<dialog id="stamm-fotodialog" aria-labelledby="stamm-foto-titel">
+  <div class="stamm-foto-titelzeile">
+    <h2 id="stamm-foto-titel"></h2>
+    <button id="stamm-foto-schliessen" type="button" aria-label="Profilbild schließen" title="Schließen" autofocus>×</button>
+  </div>
+  <p id="stamm-foto-status" role="status" aria-live="polite"></p>
+  <img id="stamm-foto-gross" alt="" hidden>
+</dialog>
 <div id="prost-hinweis" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
