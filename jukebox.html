@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#382013">
+<title>Gerstengruss – Jukebox</title>
+<link rel="stylesheet" href="kneipenholz.css">
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#29160e;color:#fff4d7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom))}
+main{max-width:1000px;margin:auto}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #fff4b8;outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.brand{font:800 clamp(22px,6vw,32px)/1.1 Georgia,serif;color:#ffe1a0;text-shadow:0 2px 6px #160c06}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border:1px solid #cfa763;border-radius:8px;background:#2c190ee8;color:#ffe3a2;font-size:14px;font-weight:700}
+.back:hover{background:#69431e}
+.shell{display:grid;grid-template-columns: minmax(0, .72fr) minmax(0,1.4fr);gap:22px;align-items:start;border:2px solid #dcb967;border-radius:19px;padding:clamp(12px,3vw,26px);background:linear-gradient(145deg,#3b2114ee,#201109ed);box-shadow:0 12px 35px #0f0705a8,inset 0 0 0 4px #a16a291c}
+.hero{margin:0;position:sticky;top:15px}
+.hero img{display:block;width:100%;height:auto;max-height:510px;object-fit:cover;object-position:center;border:2px solid #dcb967;border-radius:18px 18px 11px 11px;box-shadow:0 8px 18px #0008}
+.hero figcaption{text-align:center;padding:10px 0 0;color:#edd3ae;font-size:13px;font-weight:700;letter-spacing:.04em}
+.catalog{min-width:0}
+h1{font:800 clamp(28px,6vw,42px)/1.08 Georgia,serif;color:#ffe1a0;margin:0 0 7px;text-shadow:0 2px 4px #160c06}
+.intro{font-size:14px;color:#eddbc1;line-height:1.55;margin:0 0 16px}
+.controls{display:grid;gap:10px;padding:13px;border:1px solid #af884b;border-radius:11px;background:#170d07b0}
+label{display:block;font-size:13px;color:#ffe6b4;font-weight:700;margin-bottom:5px}
+input,select{width:100%;min-width:0;min-height:44px;border:1px solid #a87d45;border-radius:7px;background:#342015;color:#fff4d7;padding:9px 12px}
+input::placeholder{color:#c6af92}
+.filter-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{min-height:52px;margin:12px 0;padding:10px 12px;display:flex;align-items:center;gap:10px;border:1px solid #a57c40;border-radius:8px;background:#26180fc9;color:#ffe5ad;font-size:13px;line-height:1.35}
+.coin{font-size:25px;flex:none;display:inline-block}
+.coin.drop{animation:drop .45s ease-out}
+@keyframes drop{0%{transform:translateY(-8px) rotate(-18deg);opacity:.2}100%{transform:translateY(0) rotate(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.coin.drop{animation:none}}
+.count{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 7px;color:#f0d7b1;font-size:13px}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.song{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;min-height:62px;padding:10px 12px;border:1px solid #ae8751;border-left:4px solid #d1a459;border-radius:8px;background:linear-gradient(120deg,#f1dba5,#d8bb7e);color:#322211;box-shadow:0 2px 5px #0f080580}
+.song:hover{background:#ffe9b0;border-color:#fff1b1}
+.song-title{display:block;font-weight:850;font-size:15px;overflow-wrap:anywhere;line-height:1.25}
+.artist{display:block;font-size:12px;color:#594127;margin-top:3px;line-height:1.3}
+.yt{font-size:12px;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.play{color:#fff;background:#a42920;display:inline-grid;place-items:center;width:22px;height:20px;border-radius:5px;font-size:10px}
+.empty{font-size:14px;color:#ffe5b4;padding:16px;border:1px dashed #b18b50;border-radius:8px}
+.other{display:block;text-align:center;border:1px solid #dcb967;border-radius:8px;padding:12px;margin:10px 0;font-size:14px;font-weight:750;color:#ffe8b3;background:#52341d}
+.other:hover{background:#714b24}
+.foot{font-size:12px;color:#edd3ae;line-height:1.55;margin:15px 0 0;text-align:center}
+@media(max-width:680px){
+.shell{grid-template-columns:1fr;gap:14px}.hero{position:static;display:flex;align-items:center;gap:12px;justify-content:center}.hero img{width:92px;height:138px;flex:0 0 auto}.hero figcaption{font:700 clamp(17px,5vw,25px)/1.2 Georgia,serif;color:#ffe1a0;text-align:left;margin:0;padding:0;letter-spacing:0}.top{margin-bottom:10px}.shell{padding:12px}h1{font-size:30px}
+}
+@media(max-width:360px){.hero img{width:70px;height:105px}.song{padding:9px 8px;gap:5px}.yt{font-size:11px}.filter-row{gap:7px}.controls{padding:10px}.back{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<a class="brand" href="kneipe.html?drin=1">🍻 Gerstengruss</a>
+<a class="back" href="kneipe.html?drin=1">← Zurück in die Kneipe</a>
+</header>
+<section class="shell" aria-labelledby="title">
+  <figure class="hero">
+    <img src="kneipen-jukebox.webp" width="640" height="960" alt="Eine nostalgische, beleuchtete Musikbox mit goldfarbenen Verzierungen in unserer Kneipe." decoding="async">
+    <figcaption>Musikbox der Gerstengruss-Kneipe</figcaption>
+  </figure>
+  <div class="catalog">
+    <h1 id="title">Dein Wunschlied</h1>
+    <p class="intro">Such dir einen Titel aus! Die YouTube-Suche öffnet sich in einem neuen Tab. Wähle dort möglichst einen offiziellen Upload. Das Bier an der Musikbox ist nur symbolisch – dein Guthaben bleibt unverändert.</p>
+    <div class="controls" role="search" aria-label="Musikauswahl">
+      <div><label for="search">Titel oder Interpret</label><input id="search" type="search" placeholder="z. B. Genesis, Queen …" autocomplete="off" maxlength="160"></div>
+      <div class="filter-row">
+        <div><label for="genre">Musikrichtung</label><select id="genre"><option value="">Alle Richtungen</option><option>Rock &amp; Metal</option><option>Pop &amp; Disco</option><option>Deutsche Musik</option><option>Kneipenstimmung</option></select></div>
+        <div><label for="decade">Jahrzehnt</label><select id="decade"><option value="">Alle Jahre</option><option value="1960">60er</option><option value="1970">70er</option><option value="1980">80er</option><option value="1990">90er</option><option value="2000">2000er</option><option value="2010">2010er</option><option value="2020">2020er</option></select></div>
+      </div>
+    </div>
+    <div class="status" role="status" aria-live="polite"><span class="coin" id="coin" aria-hidden="true">🍺</span><span id="status">Die Jukebox ist bereit für deine Musikauswahl.</span></div>
+    <div class="count"><span id="count" aria-live="polite">Titel werden geladen …</span><span>Auswahl auf YouTube ↗</span></div>
+    <noscript><p>Bitte aktiviere JavaScript für die Titelauswahl.</p></noscript>
+    <ul class="list" id="songs" aria-label="Musiktitel"></ul>
+    <p class="empty" id="empty" hidden>Keine passenden Titel im Katalog. Ändere die Filter oder suche direkt bei YouTube nach deinem Wunschlied.</p>
+    <a class="other" id="other" target="_blank" rel="noopener noreferrer" hidden>Nach diesem Wunschlied bei YouTube suchen ↗</a>
+  </div>
+</section>
+<p class="foot">Gerstengruss · Persönliche Musikauswahl · Keine Bierbuchung, kein gemeinsamer Audiostream.<br>Beim Öffnen eines Titels verlässt du Gerstengruss in Richtung YouTube. Dort gelten die Bedingungen von YouTube.</p>
+</main>
+<script>
+(() => {
+"use strict";
+const ROCK="Rock & Metal", POP="Pop & Disco", DE="Deutsche Musik", PUB="Kneipenstimmung";
+// Ausschließlich Titel- und Interpretenangaben; keine Audio-, Video- oder Coverdateien.
+const tracks=[
+["Peter Alexander","Die kleine Kneipe",1976,PUB],
+["Genesis","Mama",1983,ROCK],
+["Pink Floyd","Wish You Were Here",1975,ROCK],
+["Dire Straits","Sultans of Swing",1978,ROCK],
+["Foreigner","I Want to Know What Love Is",1984,ROCK],
+["Volbeat","Time Will Heal",2025,ROCK],
+["Volbeat","Acid Rain",2025,ROCK],
+["Depeche Mode","Enjoy the Silence",1990,POP],
+["Mike Oldfield","Moonlight Shadow",1983,POP],
+["Metallica","Nothing Else Matters",1991,ROCK],
+["Bryan Adams","Summer of '69",1984,ROCK],
+["Bruce Springsteen","Born in the U.S.A.",1984,ROCK],
+["Bonnie Tyler","Total Eclipse of the Heart",1983,POP],
+["Van Halen","Jump",1984,ROCK],
+["Mike + The Mechanics","The Living Years",1988,POP],
+["Barclay James Harvest","Hymn",1977,ROCK],
+["Eagles","Hotel California",1976,ROCK],
+["Tina Turner","The Best",1989,POP],
+["Manfred Mann's Earth Band","Blinded by the Light",1976,ROCK],
+["Queen","Don't Stop Me Now",1978,ROCK],
+["Queen","We Will Rock You",1977,ROCK],
+["AC/DC","Highway to Hell",1979,ROCK],
+["AC/DC","Thunderstruck",1990,ROCK],
+["Deep Purple","Smoke on the Water",1972,ROCK],
+["Status Quo","Rockin' All Over the World",1977,ROCK],
+["Creedence Clearwater Revival","Bad Moon Rising",1969,ROCK],
+["The Rolling Stones","Paint It Black",1966,ROCK],
+["The Beatles","Hey Jude",1968,POP],
+["Steppenwolf","Born to Be Wild",1968,ROCK],
+["Fleetwood Mac","Go Your Own Way",1977,ROCK],
+["Journey","Don't Stop Believin'",1981,ROCK],
+["Europe","The Final Countdown",1986,ROCK],
+["Bon Jovi","Livin' on a Prayer",1986,ROCK],
+["Guns N' Roses","November Rain",1991,ROCK],
+["Scorpions","Wind of Change",1990,ROCK],
+["Green Day","Boulevard of Broken Dreams",2004,ROCK],
+["Linkin Park","Numb",2003,ROCK],
+["Foo Fighters","The Pretender",2007,ROCK],
+["Imagine Dragons","Radioactive",2012,ROCK],
+["Volbeat","Lola Montez",2013,ROCK],
+["Bee Gees","Stayin' Alive",1977,POP],
+["Bee Gees","Night Fever",1977,POP],
+["ABBA","Dancing Queen",1976,POP],
+["ABBA","Mamma Mia",1975,POP],
+["a-ha","Take On Me",1985,POP],
+["Eurythmics","Sweet Dreams (Are Made of This)",1983,POP],
+["Tears for Fears","Everybody Wants to Rule the World",1985,POP],
+["Simple Minds","Don't You (Forget About Me)",1985,POP],
+["Roxette","The Look",1988,POP],
+["Pet Shop Boys","West End Girls",1985,POP],
+["Wham!","Wake Me Up Before You Go-Go",1984,POP],
+["Nena","99 Luftballons",1983,DE],
+["Peter Schilling","Major Tom (völlig losgelöst)",1982,DE],
+["Herbert Grönemeyer","Männer",1984,DE],
+["BAP","Verdamp lang her",1981,DE],
+["Spider Murphy Gang","Skandal im Sperrbezirk",1981,DE],
+["Udo Lindenberg","Sonderzug nach Pankow",1983,DE],
+["Karat","Über sieben Brücken musst du gehn",1978,DE],
+["Die Toten Hosen","Tage wie diese",2012,DE],
+["Die Ärzte","Westerland",1988,DE],
+["Höhner","Viva Colonia",2003,PUB],
+["Höhner","Wenn nicht jetzt, wann dann?",2005,PUB],
+["Brings","Superjeilezick",2000,PUB],
+["Bläck Fööss","Drink doch eine met",1971,PUB],
+["Robbie Williams","Angels",1997,POP],
+["Neil Diamond","Sweet Caroline",1969,PUB]
+];
+const el=id=>document.getElementById(id);
+const search=el("search"),genre=el("genre"),decade=el("decade"),songs=el("songs"),count=el("count"),empty=el("empty"),other=el("other"),status=el("status"),coin=el("coin");
+const normalize=s=>s.toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss");
+const url=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+function selected(name){
+  status.textContent="Ausgewählt: "+name+" · Viel Spaß bei YouTube!";
+  coin.classList.remove("drop");
+  void coin.offsetWidth;
+  coin.classList.add("drop");
+}
+function render(){
+  const q=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+  const items=tracks.filter(([artist,title,year,category])=>
+    (!genre.value||genre.value===category)&&
+    (!decade.value||Math.floor(year/10)*10===Number(decade.value))&&
+    q.every(word=>normalize(artist+" "+title+" "+year+" "+category).includes(word)));
+  const frag=document.createDocumentFragment();
+  for(const [artist,title,year] of items){
+    const li=document.createElement("li"), link=document.createElement("a");
+    link.className="song";link.href=url(artist+" "+title+" official");link.target="_blank";link.rel="noopener noreferrer";
+    const left=document.createElement("span"), t=document.createElement("span"), a=document.createElement("span");
+    t.className="song-title";t.textContent=title;
+    a.className="artist";a.textContent=artist+" · "+year;
+    left.append(t,a);
+    const right=document.createElement("span"), play=document.createElement("span");
+    right.className="yt";play.className="play";play.setAttribute("aria-hidden","true");play.textContent="▶";
+    right.append(play,"YouTube ↗");
+    link.append(left,right);
+    link.addEventListener("click",()=>selected(artist+" – "+title));
+    li.append(link);frag.append(li);
+  }
+  songs.replaceChildren(frag);
+  count.textContent=items.length+" von "+tracks.length+" Titeln";
+  empty.hidden=items.length!==0;
+  const raw=search.value.trim();
+  other.hidden=!raw;
+  if(raw)other.href=url(raw+" official");
+  else other.removeAttribute("href");
+}
+search.addEventListener("input",render);
+genre.addEventListener("change",render);
+decade.addEventListener("change",render);
+other.addEventListener("click",()=>selected(search.value.trim()));
+render();
+})();
+</script>
+</body>
+</html>

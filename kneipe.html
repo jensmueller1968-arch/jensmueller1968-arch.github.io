@@ -80,6 +80,11 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
 #toilet form{margin:14px 0 0}
 #toilet button{width:min(310px,100%);white-space:normal}
 
+
+/* Neue Musikbox als siebter Wegweiser. */
+.room-grid .jukebox-sign{grid-column:1/-1;flex-direction:row;gap:14px;min-height:88px;padding:8px 14px}
+.jukebox-sign img{height:74px;width:50px;object-fit:cover;border-radius:6px;border:1px solid #ca9d5a}
+.jukebox-sign span{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left}
 </style>
 </head>
 <body>
@@ -102,6 +107,7 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
       <a class="sign" href="index.html"><em aria-hidden="true">🍺</em><strong>Theke</strong><small>Gib einen aus!</small></a>
       <a class="sign" href="kummerkasten.html"><em aria-hidden="true">📮</em><strong>Kummerkasten</strong><small>Lob &amp; Kritik</small></a>
       <button class="sign" id="wc" type="button" aria-haspopup="dialog"><em aria-hidden="true">🚻</em><strong>Toilette</strong><small>Hier entlang →</small></button>
+      <a class="sign jukebox-sign" href="jukebox.html"><img src="kneipen-jukebox.webp" alt="" width="640" height="960" loading="lazy" decoding="async"><span><strong>Jukebox</strong><small>Dein Wunschlied ♪</small></span></a>
     </nav>
     </div>
     <div class="bar" aria-hidden="true">Zum Wohl! 🍻</div>
@@ -170,7 +176,8 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
     else alert("Die virtuelle Toilette ist immer frei! 😄");
   });
   toilet.addEventListener("close",()=>wc.focus());
-  showDoor();
+  if(new URLSearchParams(location.search).get("drin")==="1"){close.hidden=false;finish();}
+  else showDoor();
 })();
 </script>
 </body>
