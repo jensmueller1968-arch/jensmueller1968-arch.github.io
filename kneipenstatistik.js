@@ -43,6 +43,8 @@
     } catch { /* Statistik ist optional, niemals einen Klick unterbrechen. */ }
   }
   window.gerstengrussStatistik=zaehlen;
+  // Dieselbe Sitzung für die Kabinenverwaltung nutzen; keine zweite Auth-Instanz.
+  window.gerstengrussKneipenClient=client;
   // Angemeldete Sitzungen frueh vorbereiten, damit die Weiterleitung flott bleibt.
   if(mitSessionHinweis())void client();
 })();

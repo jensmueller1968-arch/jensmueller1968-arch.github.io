@@ -74,12 +74,43 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
 @media(max-width:649px){.room-grid .sign{min-height:80px}.room-grid .sign em{font-size:24px}.room-grid .sign small{font-size:11px}.room-hdr{padding:10px 7px;margin-bottom:12px}.wirtbild{margin-bottom:12px}.room{padding-top:12px}.lamps{height:23px}}
 
 
-/* Virtueller Toilettenflur: beide Türen bleiben auch auf kleinen Bildschirmen sichtbar. */
-#toilet{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:clamp(10px,2.5vw,18px);overflow:auto}
-#toilet .toilettenbild{display:block;width:100%;height:auto;max-height:calc(100dvh - 155px);min-height:0;object-fit:contain;aspect-ratio:3/2;box-sizing:border-box;border:1px solid #dcb967;border-radius:10px;background:#28170d}
-#toilet form{margin:14px 0 0}
-#toilet button{width:min(310px,100%);white-space:normal}
-
+/* Interaktive Toilettentüren: genau auf die Türen des vorhandenen Bildes gelegt. */
+#toilet{width:min(760px,calc(100vw - 20px));padding:clamp(10px,2.4vw,18px)}
+#toilet .wc-info{margin:0 0 10px;font-size:14px;color:#ffe8b8}
+#toilet .wc-hall{position:relative;aspect-ratio:3/2;width:100%;margin:auto;border:1px solid #dcb967;border-radius:10px;overflow:hidden;background:#28170d;isolation:isolate}
+#toilet .toilettenbild{height:100%;width:100%;max-height:none;object-fit:fill;border:0;border-radius:0}
+#toilet .wc-door{position:absolute;top:9.75%;width:24.25%;height:80.5%;padding:0;border:0;min-height:0;background:#c9b394;perspective:850px;box-shadow:inset 0 0 9px #433521;overflow:hidden;border-radius:1px;isolation:isolate}
+#toilet .wc-door.damen{left:19.67%}
+#toilet .wc-door.herren{left:57.33%;width:23.83%}
+#toilet .wc-door .leaf{position:absolute;inset:0;background-image:url('kneipen-toiletten.webp');background-repeat:no-repeat;transform-origin:left center;transition:transform .62s cubic-bezier(.25,.68,.3,1);backface-visibility:hidden;box-shadow:inset 0 0 1px #351e0c}
+#toilet .wc-door.damen .leaf{background-size:412.37% 124.22%;background-position:25.965% 50%}
+#toilet .wc-door.herren .leaf{background-size:419.58% 124.22%;background-position:75.27% 50%;transform-origin:right center}
+#toilet .wc-door.reveal.damen .leaf{transform:rotateY(-103deg)}
+#toilet .wc-door.reveal.herren .leaf{transform:rotateY(103deg)}
+#toilet .wc-door .behind{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#c7b59800 0 30px,#a3937e 31px 32px),repeating-linear-gradient(90deg,#c7b59800 0 33px,#a3937e 34px 35px),linear-gradient(110deg,#ddd0b3,#f0e2c7);display:grid;place-items:center}
+#toilet .wc-door .behind span{background:#ffefd2;color:#583821;border:3px double #73522f;padding:5px;font-weight:800;font-family:Georgia,serif;font-size:clamp(8px,2vw,15px)}
+#toilet .wc-door:focus-visible{outline:3px solid #ffdc72;outline-offset:-3px}
+#toilet .wc-door:not(:disabled):hover .leaf{filter:brightness(1.12)}
+#toilet .wc-door:disabled{opacity:1;cursor:default}
+#toilet .wc-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 0}
+#toilet .wc-choices button{width:100%;display:flex;flex-direction:column;align-items:center;padding:9px 6px;gap:2px;min-height:54px}
+#toilet .wc-choices .occupied{background:#63372b;border-color:#bc8e70;color:#fff4db}
+#toilet .wc-choices button:disabled:not(.occupied){opacity:.72}
+#toilet .wc-choices small{font-size:12px;font-weight:650}
+#toilet .wc-note{min-height:1.6em;margin:8px 0;font-size:13px;color:#ffebbf}
+#toilet .wc-inside{border:3px solid #ae8757;border-radius:12px;padding:clamp(12px,4vw,30px);color:#322215;background:repeating-linear-gradient(0deg,transparent 0 38px,#b6a48b80 39px 40px),repeating-linear-gradient(90deg,transparent 0 70px,#b6a48b80 71px 72px),linear-gradient(120deg,#eee0c5,#f4e9d7 55%,#c9b498);box-shadow:inset 0 0 30px #785a3544}
+#toilet .wc-inside h3{margin:0 0 12px;color:#473323;font:700 clamp(19px,5vw,25px) Georgia,serif}
+#toilet .wc-frame{position:relative;margin:0 auto 15px;max-width:510px;min-height:158px;display:grid;align-content:center;gap:12px;background:#fff4d8;border:8px ridge #826039;border-radius:4px;padding:clamp(14px,4vw,30px);box-shadow:0 5px 12px #634a3277}
+#toilet .wc-frame small{font-size:13px;color:#785b3e;font-weight:750}
+#toilet .wc-frame blockquote{margin:0;font:700 clamp(21px,5vw,33px)/1.3 Georgia,serif;color:#342314;text-wrap:pretty}
+#toilet .wc-frame time{font-size:12px;color:#785b3e}
+#toilet .wc-inside p{font-size:13px;color:#573e29;margin:0 0 12px}
+#toilet .wc-inside button{background:#42291b;color:#ffebbc}
+#toilet .wc-inside button:disabled{opacity:.6}
+#toilet .wc-back{margin-top:9px}
+@media(min-width:650px){#toilet .wc-hall{max-width:min(100%,calc((100dvh - 250px)*1.5))}}
+@media(max-height:520px) and (orientation:landscape){#toilet .wc-hall{max-width:340px}}
+@media(prefers-reduced-motion:reduce){#toilet .wc-door .leaf{transition:none}}
 
 /* Acht gleichwertige Wegweiser mit Musikbox und externer Speisekarte. */
 .room-grid .signs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -128,14 +159,38 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
     <button class="skip" id="skip" type="button">Direkt hinein →</button>
   </div>
 </div>
-<p class="foot">Geschlossener Alphatest · Für Mitglieder gelten die bisherigen Zugangsregeln.<br>Aufrufe und Klicks von angemeldeten Mitgliedern auf Toilette, Speisekarte und Jukebox zählen wir nur als Tagesgesamtzahlen, ohne Angaben zum einzelnen Mitglied.</p>
+<p class="foot">Geschlossener Alphatest · Für Mitglieder gelten die bisherigen Zugangsregeln.<br>Aufrufe und Klicks von angemeldeten Mitgliedern auf Toilette, Speisekarte und Jukebox zählen wir nur als Tagesgesamtzahlen, ohne Angaben zum einzelnen Mitglied. Die Kabinen merken sich lediglich die aktuelle, maximal 30 Sekunden gültige Belegung.</p>
 </main>
 <dialog id="toilet" aria-labelledby="toilet-title">
   <h2 id="toilet-title">🚻 Toiletten</h2>
-  <img class="toilettenbild" src="kneipen-toiletten.webp" alt="Sauberer, rustikaler Kneipenflur mit zwei Holztüren. Links die Damentoilette, rechts die Herrentoilette, mit eindeutigen Piktogrammen." width="1200" height="800" loading="lazy" decoding="async">
-  <form method="dialog"><button type="submit">Zurück in die Kneipe</button></form>
+  <div id="wc-hall-view">
+    <p class="wc-info">Klopf an eine freie Tür.</p>
+    <div class="wc-hall">
+      <img class="toilettenbild" src="kneipen-toiletten.webp" alt="Sauberer, rustikaler Kneipenflur mit Damentoilette links und Herrentoilette rechts." width="1200" height="800" loading="lazy" decoding="async">
+      <button class="wc-door damen" id="wc-door-damen" type="button" aria-label="Damentoilette öffnen" disabled><span class="behind" aria-hidden="true"><span>Spruch des Tages</span></span><span class="leaf" aria-hidden="true"></span></button>
+      <button class="wc-door herren" id="wc-door-herren" type="button" aria-label="Herrentoilette öffnen" disabled><span class="behind" aria-hidden="true"><span>Spruch des Tages</span></span><span class="leaf" aria-hidden="true"></span></button>
+    </div>
+    <div class="wc-choices">
+      <button id="wc-choice-damen" type="button" disabled><strong>Damen</strong><small id="wc-state-damen">Wird geprüft …</small></button>
+      <button id="wc-choice-herren" type="button" disabled><strong>Herren</strong><small id="wc-state-herren">Wird geprüft …</small></button>
+    </div>
+  </div>
+  <section class="wc-inside" id="wc-inside" hidden aria-labelledby="wc-inside-title">
+    <h3 id="wc-inside-title" tabindex="-1">Toilette</h3>
+    <div class="wc-frame">
+      <small>Spruch des Tages</small>
+      <blockquote id="wc-quote"></blockquote>
+      <time id="wc-quote-date"></time>
+    </div>
+    <p>🚪 Besetzt · Noch <strong id="wc-seconds">30</strong> s</p>
+    <button id="wc-exit" type="button">Tür öffnen und raus</button>
+  </section>
+  <p class="wc-note" id="wc-note" role="status" aria-live="polite"></p>
+  <a id="wc-login" href="anmeldung-test.html" hidden>Zur Anmeldung</a>
+  <form method="dialog" class="wc-back"><button type="submit">Zurück in die Kneipe</button></form>
 </dialog>
 <script src="kneipenstatistik.js"></script>
+<script src="toilettentueren.js"></script>
 <script>
 (() => {
   "use strict";
@@ -180,12 +235,13 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
       if(toilet.open)return;
       toilet.showModal();
       window.gerstengrussStatistik?.("toilette");
+      window.gerstengrussWC?.oeffneFlur();
     } else {
       window.gerstengrussStatistik?.("toilette");
-      alert("Die virtuelle Toilette ist immer frei! 😄");
+      alert("Bitte öffne Gerstengruss in einem aktuellen Browser, um die Toilettentüren zu benutzen.");
     }
   });
-  toilet.addEventListener("close",()=>wc.focus());
+  toilet.addEventListener("close",()=>{window.gerstengrussWC?.schliesseFlur();wc.focus();});
   const speisekarte=document.getElementById("speisekarte");
   speisekarte.addEventListener("click",()=>window.gerstengrussStatistik?.("speisekarte"));
   speisekarte.addEventListener("auxclick",e=>{if(e.button===1)window.gerstengrussStatistik?.("speisekarte");});
