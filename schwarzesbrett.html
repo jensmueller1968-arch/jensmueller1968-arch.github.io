@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#392015">
+<title>Gerstengruss – Schwarzes Brett</title>
+<link rel="stylesheet" href="kneipenholz.css">
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff0d4;background:#321d11}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:14px 12px 24px}
+main{max-width:980px;margin:auto}h1,h2,h3{font-family:Georgia,serif;line-height:1.16}
+h1{font-size:clamp(28px,6vw,43px);margin:0;color:#ffe1a0}
+h2{font-size:clamp(22px,5vw,29px);margin:0 0 12px;color:#ffe1a0}
+header{margin-bottom:20px;display:grid;gap:14px}
+nav,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+a,button,input,textarea,select{font:inherit}
+button,.button{border:1px solid #d5af66;border-radius:8px;padding:9px 14px;min-height:44px;background:#3e2519;color:#ffeabd;text-decoration:none;cursor:pointer;font-weight:650;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button.primary,.button.primary{background:#ffdf89;color:#34200d}
+button:hover,.button:hover{border-color:#ffebbe}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #ffd45d;outline-offset:3px}
+#status{margin:0 0 13px;color:#ffe8b1;min-height:1.4em;font-size:14px}
+.panel{padding:clamp(12px,3vw,20px);border:1px solid #b78a52;border-radius:12px;background:#311c13e8;margin-bottom:16px}
+.board{background:radial-gradient(ellipse at 38% 30%,#bb9a65aa,transparent 70%),repeating-linear-gradient(37deg,#a4794540 0 2px,#7d532c48 3px 4px),#927041;border:10px ridge #85552f;border-radius:9px;padding:clamp(10px,2.7vw,23px);box-shadow:0 7px 23px #11090099,inset 0 0 21px #37200999}
+.notices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.notice{color:#402c1b;background:linear-gradient(112deg,#fff1ce,#f3e4c2 85%,#ead6a9);border-radius:1px 2px 6px 1px;padding:23px 15px 15px;position:relative;box-shadow:2px 4px 8px #2c180e7d;min-width:0}
+.notice:before{content:'';position:absolute;top:7px;left:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 20%,#f8e6a4,#a97b37 60%,#6a461c);box-shadow:1px 2px 3px #4e391c99}
+.notice.wichtig:before,.notice.pin:before{background:radial-gradient(circle at 35% 20%,#fda88f,#a52d21 60%,#6f281a)}
+.notice h3{margin:7px 0 12px;font-size:clamp(21px,4.5vw,27px);overflow-wrap:anywhere;color:#392516}
+.notice .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:12px;color:#69503a;font-weight:700}
+.notice .tag{padding:2px 7px;border-radius:4px;background:#e6d5aa;color:#503b23}
+.notice.wichtig .tag{background:#77372a;color:#fff1df}
+.notice .event{font-weight:750;margin:0 0 9px;color:#694020}
+.notice .copy{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.5}
+.notice .date{font-size:12px;color:#70583b;margin:0}
+.notice .actions{margin-top:12px;gap:6px}
+.notice .actions button{background:#f7e9c9;color:#422c17;border-color:#96754e;font-size:13px;padding:7px 10px}
+.empty{padding:20px;text-align:center;background:#f8e9c9;color:#513922;border:1px solid #b89a6a;border-radius:4px;grid-column:1/-1}
+form{display:grid;gap:11px}
+label{display:grid;gap:4px;font-weight:650}
+input:not([type=checkbox]),textarea,select{background:#271810;color:#fff0d4;border:1px solid #a87b4c;border-radius:7px;width:100%;padding:11px;min-height:44px}
+textarea{resize:vertical;min-height:120px}
+.check{display:flex;align-items:center;gap:9px;font-weight:500;min-height:44px}
+.check input{width:20px;height:20px;accent-color:#e4b85e}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+summary{cursor:pointer;color:#ffe1a0;font-weight:700;min-height:44px;padding:7px 0}
+#archive-list{display:grid;gap:12px;margin-top:8px}
+#archive-list .notice{max-width:100%}
+.foot{font-size:12px;text-align:center;color:#e5cda6;margin:18px 0}
+@media(max-width:640px){.notices{grid-template-columns:1fr;gap:14px}.board{border-width:7px}.formrow{grid-template-columns:1fr}nav .button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>📌 Schwarzes Brett</h1>
+<nav aria-label="Navigation">
+<a class="button" href="kneipe.html?drin=1">🍻 Zur Kneipe</a>
+<a class="button" href="mitglieder-test.html">Zum Stammtisch</a>
+<button id="reload" type="button" hidden>↻ Aktualisieren</button>
+</nav>
+</header>
+<p id="status" role="status" aria-live="polite">Aushänge werden geladen …</p>
+<section class="panel" id="login" hidden>
+<h2>Zum Schwarzen Brett</h2>
+<p>Die Aushänge sind für Mitglieder von Gerstengruss bestimmt.</p>
+<a class="button primary" href="anmeldung-test.html">Anmelden</a>
+</section>
+<section class="panel" id="admin" hidden>
+<details id="editor">
+<summary id="editor-title">✍️ Neuen Aushang schreiben</summary>
+<form id="post-form">
+<label>Überschrift<input id="post-title" required maxlength="100" placeholder="z. B. Tuppabend am Freitag"></label>
+<div class="formrow">
+<label>Art<select id="post-kind"><option value="neuigkeit">Neuigkeit</option><option value="termin">Termin</option><option value="wichtig">Wichtig</option></select></label>
+<label id="date-field" hidden>Datum<input id="post-date" type="date"></label>
+</div>
+<label>Nachricht<textarea id="post-text" required maxlength="2000" rows="5" placeholder="Was sollen die Mitglieder wissen?"></textarea></label>
+<label class="check"><input id="post-pin" type="checkbox"> Oben am Brett anheften</label>
+<div class="actions"><button type="submit" class="primary" id="post-save">Veröffentlichen</button><button type="button" id="post-cancel" hidden>Abbrechen</button></div>
+</form>
+</details>
+</section>
+<section class="board" id="board" hidden aria-label="Aktuelle Aushänge">
+<div class="notices" id="notices"></div>
+</section>
+<details class="panel" id="archive" hidden><summary id="archive-title">Archiv (nur Betreiber)</summary><div id="archive-list"></div></details>
+<p class="foot">Gerstengruss · Geschlossener Alphatest</p>
+</main>
+<script type="module" src="schwarzesbrett.js"></script>
+</body>
+</html>

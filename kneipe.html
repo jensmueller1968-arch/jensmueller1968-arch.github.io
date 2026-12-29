@@ -112,11 +112,11 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
 @media(max-height:520px) and (orientation:landscape){#toilet .wc-hall{max-width:340px}}
 @media(prefers-reduced-motion:reduce){#toilet .wc-door .leaf{transition:none}}
 
-/* Acht gleichwertige Wegweiser mit Musikbox und externer Speisekarte. */
+/* Wegweiser mit Musikbox, Schwarzem Brett und externer Speisekarte. */
 .room-grid .signs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .room-grid .jukebox-sign{min-height:100px;padding:7px 5px}
 .jukebox-sign img{height:48px;width:32px;object-fit:cover;border-radius:5px;border:1px solid #ca9d5a}
-.jukebox-sign span{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.brett-sign{grid-column:1/-1;min-height:75px!important}.jukebox-sign span{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 @media(min-width:720px) and (max-width:799px){.room-grid .signs{grid-template-columns:repeat(4,minmax(0,1fr))}.room-grid .sign strong{font-size:17px}}
 </style>
 </head>
@@ -141,6 +141,7 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
       <a class="sign" href="kummerkasten.html"><em aria-hidden="true">📮</em><strong>Kummerkasten</strong><small>Lob &amp; Kritik</small></a>
       <button class="sign" id="wc" type="button" aria-haspopup="dialog"><em aria-hidden="true">🚻</em><strong>Toilette</strong><small>Hier entlang →</small></button>
       <a class="sign jukebox-sign" href="jukebox.html"><img src="kneipen-jukebox.webp" alt="" width="640" height="960" loading="lazy" decoding="async"><span><strong>Jukebox</strong><small>Dein Wunschlied ♪</small></span></a>
+      <a class="sign brett-sign" href="schwarzesbrett.html"><em aria-hidden="true">📌</em><strong>Schwarzes Brett</strong><small>Neuigkeiten &amp; Termine</small></a>
       <a class="sign" id="speisekarte" href="https://www.lieferando.de/" target="_blank" rel="noopener noreferrer" aria-label="Speisekarte – Essen bei Lieferando bestellen, öffnet einen neuen Tab"><em aria-hidden="true">🍽️</em><strong>Speisekarte</strong><small>Zu Lieferando ↗</small></a>
     </nav>
     </div>
