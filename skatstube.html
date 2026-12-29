@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#382013">
+<title>Gerstengruss – Skatstube</title>
+<link rel="stylesheet" href="kneipenholz.css">
+<style>
+:root{color-scheme:dark;font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff4d8;background:#2c190f;--gold:#ffdf91;--muted:#e2cba8;--line:#ba9558;--panel:#3d2517}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:max(8px,env(safe-area-inset-top)) 9px max(16px,env(safe-area-inset-bottom))}
+main{max-width:980px;margin:auto}a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:#fff5da;background:#4b301c;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 11px;font-weight:700;touch-action:manipulation}
+button,.button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:hover:not(:disabled),.button:hover{filter:brightness(1.13)}
+button:disabled,select:disabled{opacity:.52;cursor:default}
+.primary{color:#291809;background:linear-gradient(145deg,#fff1bc,#e8ba5b);border-color:#ffe098}
+.secondary{background:#24503a}.danger{background:#6d312b}.quiet{background:#312016}
+:focus-visible{outline:3px solid #fff4bc;outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
+h1{font:800 clamp(21px,5.3vw,34px)/1.08 Georgia,serif;color:#ffe1a0;margin:0;text-shadow:0 2px 5px #1a0b05}
+.sub{font-size:11px;color:var(--muted);margin:3px 0 0}
+.header-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.header-actions button,.header-actions a{font-size:12px;min-height:38px;display:inline-flex;align-items:center;padding:6px 9px;white-space:nowrap;background:#301c11e8;border:1px solid var(--line);border-radius:8px}
+.notice{padding:10px 12px;border:1px solid #d5b16b;border-radius:10px;background:#56391ee8;margin-bottom:9px;color:#ffe8b0;font-size:13px;font-weight:650}
+.notice.warn{background:#683026;border-color:#dda18b;color:#ffe8d9}
+.panel,.lobby-tisch{background:linear-gradient(145deg,#4b2e1bea,#2e1a10ef);border:1px solid var(--line);border-radius:13px;padding:13px;box-shadow:0 4px 12px #10070366}
+h2,h3{font-family:Georgia,serif;color:var(--gold);margin:0 0 8px}
+.lobby-intro{font-size:13px;color:var(--muted);margin:8px 0 12px}
+.open-table{background:#312013d9;border:1px solid #c79551;border-radius:12px;padding:12px;margin-bottom:14px}
+.open-controls{display:grid;grid-template-columns:1fr 1.4fr auto;align-items:end;gap:8px}
+.open-controls label{font-size:12px;display:block;font-weight:700;color:#fce0a7;margin:0 0 5px}
+.open-controls select{width:100%;font-size:14px}
+#tables{display:grid;gap:10px}
+.lobby-tisch.mine{border:2px solid #ffe199}
+.tisch-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tisch-title h3{margin:0 0 6px;font-size:19px}
+.tisch-title>span{border-radius:7px;background:#ecc76b;color:#301c10;font-weight:800;padding:3px 8px}
+.table-mode{font-size:13px;color:#eed1a0;margin:0 0 9px}
+.lobby-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lobby-seat{background:#214b38;border:1px solid #8a9e77;border-radius:9px;padding:9px;min-width:0;overflow-wrap:anywhere}
+.lobby-seat small{display:block;color:#ecd9b2;margin-top:3px}
+.empty-seat{background:#37251a;border-style:dashed}
+.tisch-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tisch-buttons button{flex:1}
+.game-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#f4dfb9;font-size:12px;margin:4px 2px 7px;font-weight:700}
+.status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid var(--line);background:#372318;border-radius:11px;margin:0 0 7px}
+.status.you{background:#ffdf91;color:#37200e;border:2px solid #fff3c9;box-shadow:0 0 8px #f4c96e55}
+.status.urgent{background:#ffd082;color:#5a1d12;border-color:#fff1b0}
+.status.done{background:#514021}.status strong{font-size:clamp(15px,4.2vw,20px)}
+.status small{display:block;font-size:12px;margin-top:2px;opacity:.86}
+#turnSeconds{font-weight:900;font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.table{background:radial-gradient(ellipse at 50% 40%,#32674b,#174331 78%);border:4px solid #a46b37;border-radius:24px;padding:9px;box-shadow:inset 0 0 0 2px #e2b96b,inset 0 0 32px #051e16,0 6px 14px #130a05}
+.opponents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:7px}
+.opponents.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seat{min-width:0;padding:6px 5px;border:1px solid #91aa7f55;border-radius:9px;background:#14382788;text-align:center;overflow-wrap:anywhere}
+.seat.active{border-color:#ffe4a0;box-shadow:inset 0 0 0 1px #ffe4a0;background:#436d4680}
+.seat .name{display:block;font-size:13px;line-height:1.15;font-weight:800;color:#ffe7a7}
+.score{font-variant-numeric:tabular-nums;font-weight:900;font-size:19px;color:#ffdf91;line-height:1.1;margin-top:3px}
+.seat small{display:block;font-size:10px;color:#e4e6cc;line-height:1.25}
+.role{font-size:10px;color:#ffe4a0;margin-top:3px}
+.backs{display:flex;justify-content:center;gap:2px;margin:4px 0 0}
+.back{width:10px;height:15px;border:1px solid #f4dbc3a0;border-radius:3px;background:repeating-linear-gradient(45deg,#8b4831 0 3px,#b5764c 3px 6px)}
+.center{display:flex;align-items:center;justify-content:center;gap:10px;min-height:82px;padding:4px 1px}
+.center-meta{text-align:center;min-width:76px;color:#f5e6ca;font-size:12px}
+.center-meta strong{font-size:18px;color:#ffe4a0;display:block}.center-meta small{display:block}
+.trick{display:flex;gap:5px;align-items:center;justify-content:center;min-width:0}
+.trickitem{text-align:center;min-width:0;max-width:90px;font-size:10px;color:#e4e6cc}
+.trickitem .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:70px}
+.card{position:relative;background:linear-gradient(155deg,#fffcf0,#e9e1c9);border:1px solid #c6b68d;color:#203027;min-width:0;border-radius:6px;box-shadow:0 2px 4px #05170fa0;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.03;font-weight:850;font-family:Georgia,serif}
+.card.red{color:#ac222c}
+.card .rank{font-size:clamp(15px,4.8vw,23px)}
+.card .suit{font-size:clamp(20px,7vw,34px);line-height:1}
+.card.trump{border:2px solid #f4c45f}
+.card.tiny{width:44px;height:55px;min-height:0;flex:none;padding:2px}
+.card.tiny .rank{font-size:16px}.card.tiny .suit{font-size:26px}
+.card.selected{outline:3px solid #ffdc78;background:#f9d77c;transform:translateY(-2px)}
+.card.allowed{cursor:pointer;border-color:#f8cb67;box-shadow:0 0 0 1px #f8cb67,0 2px 4px #0006}
+.card:disabled{opacity:1;cursor:default}
+.card.unavailable{opacity:.46}
+.trump-mark{position:absolute;right:2px;top:2px;line-height:1;font-family:system-ui,sans-serif;font-size:9px;color:#885a14}
+.hand{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin:6px 0 2px}
+.hand .card{min-height:66px;padding:5px 2px}
+.own-info{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:4px 0 5px;border-top:1px solid #c0d0a83b;padding-top:5px;font-size:13px}
+.own-info strong{color:#ffe7a7;overflow-wrap:anywhere}
+.own-info .score{font-size:20px;margin-top:0;white-space:nowrap}
+#openCards{padding:5px 4px;border:1px dashed #c3b88088;border-radius:8px}
+#openCards>strong{font-size:11px;color:#f3e5b3}
+.openhand{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.openhand .card{width:29px;height:40px;padding:1px;border-radius:4px}
+.openhand .card .rank{font-size:12px}.openhand .card .suit{font-size:19px}
+#decision{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#decision button,#decision select{flex:1;min-width:0;max-width:100%;font-size:14px}
+#decision select{flex:1.5;min-width:100px}
+#decision .wide{flex:1 1 100%}
+.help{font-size:12px;color:#ead5b1;margin:6px 2px}
+#result{margin:7px 0;padding:10px;background:#523b23;border:1px solid #ebc477;border-radius:10px}
+#result h3{margin:0;color:#ffe0a2;font-size:20px}#result p{margin:4px 0;font-size:13px}
+#grussText{color:#ffe6a4;font-weight:700;font-size:12px;padding:6px;border:1px solid #dfb66599;border-radius:8px;margin:6px 0}
+details{margin-top:7px;background:#332217e8;border:1px solid #bb9457;border-radius:10px;overflow:hidden}
+summary{cursor:pointer;color:#ffe3a2;font-size:14px;font-weight:800;padding:11px}
+.details-body{padding:0 9px 10px}
+.gruss-buttons{display:flex;gap:5px;flex-wrap:wrap}.gruss-buttons button{font-size:12px;min-height:39px;flex:auto}
+.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;font-size:11px;min-width:100%;white-space:nowrap}th,td{border-bottom:1px solid #b992533d;padding:6px 5px;text-align:right}th{color:#ffe4ab}td:first-child,th:first-child{text-align:left}
+#history{list-style:none;padding:0;margin:0;font-size:12px;color:#ead6b6}#history li{padding:5px;border-bottom:1px solid #9a79403b}
+footer{color:#dfc4a0;font-size:11px;text-align:center;margin:10px 0}
+@media(min-width:660px){.hand .card{min-height:91px}.center{min-height:102px}.card.tiny{width:54px;height:72px}.seat{padding:10px}.seat .name{font-size:15px}.seat small,.role{font-size:12px}.table{padding:14px}.hand{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:659px){.hand{grid-template-columns:repeat(6,minmax(0,1fr))}.hand .card{min-height:58px}.open-controls{grid-template-columns:1fr 1.1fr}.open-controls button{grid-column:1/-1}.center{min-height:68px}.center-meta strong{font-size:16px}.header-actions a,.header-actions button{font-size:11px;padding:4px 6px;min-height:34px}}
+@media(max-width:380px){body{padding-left:6px;padding-right:6px}.table{border-width:3px;padding:7px}.hand{gap:4px}.hand .card{min-height:54px}.seat .name{font-size:11px}.table .score{font-size:17px}.center{gap:5px}.center-meta{min-width:65px;font-size:11px}.trickitem .who{max-width:58px}.card.tiny{width:39px;height:51px}.header-actions{gap:3px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script defer src="kneipenton.js?v=2"></script>
+</head>
+<body><main>
+<header><div><h1>🃏 Gerstengruss · Skatstube</h1><p class="sub">Alphatest · Ohne Bierabbuchung</p></div><nav class="header-actions" aria-label="Navigation"><a href="spiele.html#kartenspiele">🎲 Spiele</a><a href="spielanleitungen.html#skat" target="_blank" rel="noopener">📖 Regeln</a><button type="button" data-gg-ton aria-label="Ton umschalten">🔊 Ton</button></nav></header>
+<div id="notice" role="status" class="notice">Skatstube wird geladen …</div>
+<section id="loginPanel" class="panel" hidden><h2>Bitte anmelden</h2><p>Die Skatstube ist für angemeldete Alphatester geöffnet.</p><a class="button" href="anmeldung-test.html">Zur Anmeldung</a></section>
+<section id="lobby" hidden><h2>Unsere Skattische</h2><p class="lobby-intro">Drei oder vier Plätze. Bei vier Spielern setzt der Geber aus. Freie Plätze werden mit gekennzeichneten KI-Spielern besetzt.</p>
+<div class="open-table"><div class="open-controls">
+<div><label for="sizeChoice">Tischgröße</label><select id="sizeChoice"><option value="3">3 Spieler</option><option value="4">4 Spieler</option></select></div>
+<div><label for="modeChoice">Serienlänge</label><select id="modeChoice"><option value="kurz">Kurz – 3 Runden</option><option value="normal" selected>Normal – 6 Runden</option><option value="lang">Lang – 9 Runden</option></select></div>
+<button id="createTable" class="primary" type="button">+ Tisch eröffnen</button></div><p class="help" id="seriesInfo">6 Runden = 18 Einzelspiele</p></div>
+<div id="tables"></div></section>
+<section id="game" hidden>
+<div id="game-meta" class="game-meta"><span id="seriesMeta"></span><span id="tableMeta"></span></div>
+<div id="status" class="status" role="status" aria-live="polite"><div><strong id="statusText"></strong><small id="statusDetail"></small></div><span id="turnSeconds" hidden></span></div>
+<div id="table" class="table">
+<div id="opponents" class="opponents"></div>
+<div id="openCards" hidden><strong id="openLabel"></strong><div id="openHand" class="openhand"></div></div>
+<div class="center"><div id="centerMeta" class="center-meta"></div><div id="trick" class="trick"></div></div>
+<div class="own-info"><strong id="ownName"></strong><span id="ownScore" class="score"></span></div>
+<div id="hand" class="hand" aria-label="Deine Handkarten"></div>
+</div>
+<div id="decision"></div>
+<p id="help" class="help"></p>
+<div id="result" hidden></div>
+<div id="grussText" hidden role="status"></div>
+<details id="lastTrick" hidden><summary>Letzten Stich ansehen</summary><div id="lastTrickCards" class="details-body trick"></div></details>
+<details id="scoreList"><summary>📋 Spielliste &amp; Punkte</summary><div class="details-body scroll"><table><thead id="listHead"></thead><tbody id="listBody"></tbody></table><p class="help">Listenpunkte inklusive 50 Punkte je Sieg/Niederlage und 30 bzw. 40 Punkte für gegnerische Verluste.</p></div></details>
+<details id="grussPanel" hidden><summary>💬 Tischgrüße</summary><div class="details-body gruss-buttons" id="grussButtons"></div></details>
+<details><summary>Am Tisch</summary><div class="details-body"><ul id="history"></ul></div></details>
+<button id="leaveButton" class="quiet" type="button" style="width:100%;margin-top:8px">Übungsserie abbrechen</button>
+</section>
+<footer>Gerstengruss · Online-Alphatest · Kein Bier-Einsatz</footer>
+</main><script type="module" src="skatstube.js"></script></body></html>

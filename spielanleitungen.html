@@ -97,6 +97,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:20px 0 5px}
 <p class="muted">Du hast noch nie gespielt? Kein Problem. Hier lernst du unsere Kneipenspiele Schritt für Schritt.</p>
 <nav class="tabs" aria-label="Spiel auswählen">
 <a class="button" data-guide="tuppen" href="#tuppen">🃏 Tuppen</a>
+<a class="button" data-guide="skat" href="#skat">🃏 Skat</a>
 <a class="button" data-guide="wuerfel4218" href="#wuerfel4218">🎲 42/18</a>
 <a class="button" data-guide="wuerfel10000" href="#wuerfel10000">🎲 10.000</a>
 <a class="button" data-guide="kegeln" href="#kegeln">🎳 Kegeln</a>
@@ -366,7 +367,81 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:20px 0 5px}
 <div class="actions"><a class="button primary" href="kegelbahn.html">🎳 Jetzt kegeln</a><a class="button" href="spiele.html#kegelspiele">Zu den Kegelspielen</a></div>
 </article>
 
-<footer>Gerstengruss · Unsere regionalen Kneipenregeln · Alphatest</footer>
+<article class="guide" id="skat" aria-labelledby="skat-titel">
+<h2 id="skat-titel">🃏 Skat für Anfänger</h2>
+<p class="mini">Internationale Skatordnung (Ausgabe 2022) · 32 Karten · 3 aktive Spieler</p>
+<div class="goal"><span class="symbol" aria-hidden="true">🏆</span><div><strong>Dein Ziel:</strong> Gewinne als Alleinspieler dein angesagtes Spiel. Als Gegenspieler versuchst du gemeinsam mit deinem Partner, das zu verhindern. Wer am Ende der Serie die meisten Listenpunkte hat, gewinnt.</div></div>
+<nav class="toc" aria-label="Skat – Kapitel">
+<a href="#skat-karten">Karten</a><a href="#skat-reizen">Reizen</a><a href="#skat-ansage">Spielansage</a><a href="#skat-stiche">Stiche</a><a href="#skat-wertung">Wertung</a><a href="#skat-online">Online spielen</a>
+</nav>
+<section class="chapter" id="skat-karten">
+<h3>1. Karten und Plätze</h3>
+<p>Skat wird mit Kreuz ♣, Pik ♠, Herz ♥ und Karo ♦ gespielt. Jede Farbe hat acht Karten. Drei Spieler erhalten je zehn Karten. Zwei Karten liegen verdeckt in der Mitte: der <strong>Skat</strong>. Bei vier Plätzen gibt der Geber die Karten und setzt bei diesem Einzelspiel aus.</p>
+<div class="cards" aria-label="Karten und Augenwerte">
+<div class="card-cell"><span class="card">A ♣</span><span class="label">11 Augen</span></div>
+<div class="card-cell"><span class="card">10 ♣</span><span class="label">10 Augen</span></div>
+<div class="card-cell"><span class="card">K ♣</span><span class="label">4 Augen</span></div>
+<div class="card-cell"><span class="card">D ♣</span><span class="label">3 Augen</span></div>
+<div class="card-cell"><span class="card">B ♣</span><span class="label">2 Augen</span></div>
+<div class="card-cell"><span class="card">9 ♣</span><span class="label">0 Augen</span></div>
+<div class="card-cell"><span class="card">8 ♣</span><span class="label">0 Augen</span></div>
+<div class="card-cell"><span class="card">7 ♣</span><span class="label">0 Augen</span></div>
+</div>
+<p>Insgesamt gibt es 120 Augen. Bei Farbspielen und Grand braucht der Alleinspieler normalerweise mindestens 61 Augen. Die beiden Karten im Skat zählen für ihn mit.</p>
+</section>
+<section class="chapter" id="skat-reizen">
+<h3>2. Reizen: Wer spielt allein?</h3>
+<p>Die Spieler heißen nach der Kartenverteilung Vorhand (beginnt später den ersten Stich), Mittelhand und Hinterhand. Mittelhand bietet zuerst einen Reizwert, mindestens 18. Vorhand hält den Wert oder passt. Mittelhand kann weiter erhöhen oder passen. Danach reizt Hinterhand gegen den verbliebenen Spieler. Wer den höchsten Wert bietet oder hält, wird Alleinspieler.</p>
+<div class="example"><h4>Ein Beispiel</h4><p>Mittelhand bietet 18. Vorhand hält. Mittelhand erhöht auf 20. Vorhand passt. Hinterhand passt ebenfalls. Mittelhand gewinnt das Reizen mit 20 und muss ein Spiel mit entsprechendem Wert versuchen.</p></div>
+<p>Wenn Mittelhand und Hinterhand sofort passen, darf Vorhand bei 18 ein Spiel übernehmen oder ebenfalls passen. Passen alle, zählt das Einzelspiel mit null Punkten und der nächste Spieler gibt.</p>
+<div class="callout"><strong>Tipp:</strong> Reize nur so hoch, wie du dir dein Blatt zutraust. Der Reizwert ist nicht die Zahl der Augen, die du sammeln musst, sondern der Mindestwert des angesagten Spiels.</div>
+</section>
+<section class="chapter" id="skat-ansage">
+<h3>3. Skat aufnehmen oder Hand spielen</h3>
+<p>Wer das Reizen gewinnt, wählt:</p>
+<ul><li><strong>Aufnehmen:</strong> Du siehst die zwei Karten im Skat. Wähle aus deinen zwölf Karten zwei aus und drücke sie wieder verdeckt in den Skat. Danach sagst du dein Spiel an.</li><li><strong>Hand:</strong> Du verzichtest auf die Aufnahme. Der Skat bleibt bis zum Spielende verdeckt; seine Karten zählen trotzdem zu deinem Spiel.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>Spiel</th><th>Trumpf und Ziel</th><th>Grundwert</th></tr></thead><tbody>
+<tr><td>Karo ♦</td><td>Vier Buben und Karo; mindestens 61 Augen</td><td>9</td></tr>
+<tr><td>Herz ♥</td><td>Vier Buben und Herz; mindestens 61 Augen</td><td>10</td></tr>
+<tr><td>Pik ♠</td><td>Vier Buben und Pik; mindestens 61 Augen</td><td>11</td></tr>
+<tr><td>Kreuz ♣</td><td>Vier Buben und Kreuz; mindestens 61 Augen</td><td>12</td></tr>
+<tr><td>Grand</td><td>Nur die vier Buben; mindestens 61 Augen</td><td>24</td></tr>
+<tr><td>Null</td><td>Kein Trumpf; du darfst keinen Stich machen</td><td>Festwert</td></tr>
+</tbody></table></div>
+<p>Bei Hand-Farbspielen und Hand-Grand kannst du zusätzlich Schneider oder Schwarz ansagen. Bei einem offenen Farb- oder Grandspiel muss die komplette eigene Hand vor dem ersten Stich gezeigt werden; alle Stiche müssen gewonnen werden. Null gibt es auch offen (ouvert) und als Handspiel.</p>
+</section>
+<section class="chapter" id="skat-stiche">
+<h3>4. So läuft ein Stich ab</h3>
+<p>Vorhand legt die erste Karte. Danach sind die anderen aktiven Spieler reihum dran. Du musst die ausgespielte Farbe oder Trumpf bedienen, sofern du passende Karten hast. Sonst darfst du jede andere Karte abwerfen oder mit Trumpf stechen. Der Sieger des Stichs spielt als Nächstes aus.</p>
+<h4>Trumpfreihenfolge bei Farbspielen und Grand</h4>
+<div class="cards"><span class="card">B ♣</span><span class="rank-arrow">›</span><span class="card">B ♠</span><span class="rank-arrow">›</span><span class="card red">B ♥</span><span class="rank-arrow">›</span><span class="card red">B ♦</span></div>
+<p>Im Farbspiel folgen die Karten der Trumpffarbe: Ass, 10, König, Dame, 9, 8, 7. Im Grand sind ausschließlich die vier Buben Trumpf. Die stärkste Karte der angespielten Farbe gewinnt, falls kein Trumpf liegt. Andernfalls gewinnt der höchste Trumpf.</p>
+<h4>Null ist anders</h4><p>Die Buben gehören zu ihrer Farbe. Die Rangfolge lautet von hoch nach niedrig: Ass, König, Dame, Bube, 10, 9, 8, 7. Jeder eigene Stich bedeutet für den Alleinspieler den Verlust des Nullspiels.</p>
+<div class="callout"><strong>Online:</strong> Zulässige Karten werden hervorgehoben. Andere Karten können nicht ausgespielt werden. Ein „T“ markiert Trumpfkarten.</div>
+</section>
+<section class="chapter" id="skat-wertung">
+<h3>5. Wie werden Punkte berechnet?</h3>
+<p>Bei Farbspielen und Grand zählt man die <strong>Spitzen</strong>: die ununterbrochene Folge vorhandener oder fehlender höchster Trümpfe, beginnend beim Kreuz-Buben. Dazu kommen die Gewinnstufen. Auch der Skat zählt beim Ermitteln der Spitzen mit.</p>
+<ul><li>Einfaches Spiel: +1 Stufe.</li><li>Hand: +1 Stufe.</li><li>Schneider: eine Partei erzielt höchstens 30 Augen; +1 Stufe.</li><li>Schwarz: eine Partei erhält keinen Stich; zusätzlich +1 Stufe.</li><li>Schneider und Schwarz angesagt sowie ouvert sind weitere Gewinnstufen bei Hand-Farbspiel oder Hand-Grand. Eine verfehlte Ansage führt zum Verlust.</li></ul>
+<div class="example"><h4>Herz mit zweien</h4><p>Du besitzt Kreuz- und Pik-Buben, aber nicht Herz-Buben, und gewinnst ein einfaches Herzspiel. Zwei Spitzen + eine Spielstufe = 3. Grundwert Herz 10 × 3 = <strong>30 Spielpunkte</strong>. Bei Verlust werden mindestens die doppelten Spielpunkte abgezogen.</p></div>
+<p>Falls der tatsächliche Spielwert unter deinem Reizwert liegt, verlierst du durch Überreizen. Bei Farbspiel oder Grand wird der Grundwert dann mindestens bis zum Reizwert vervielfacht und als Verlust doppelt gewertet.</p>
+<table><thead><tr><th>Nullspiel</th><th>Wert</th></tr></thead><tbody><tr><td>Null</td><td>23</td></tr><tr><td>Null Hand</td><td>35</td></tr><tr><td>Null ouvert</td><td>46</td></tr><tr><td>Null ouvert Hand</td><td>59</td></tr></tbody></table>
+<h4>Listenwertung unserer Skatstube</h4><p>Zum Spielwert erhält der Alleinspieler bei Sieg zusätzlich 50 Punkte. Verliert er, werden weitere 50 Punkte abgezogen. Jeder andere Tischspieler erhält bei einem verlorenen Alleinspiel 40 Punkte am Dreiertisch bzw. 30 am Vierertisch – auch der aussetzende Geber.</p>
+<div class="example"><h4>Beispiel mit 30 Spielpunkten</h4><p>Gewonnen: 30 + 50 = <strong>80 Listenpunkte</strong>. Verloren: −60 − 50 = <strong>−110 Listenpunkte</strong>. Die übrigen erhalten je 40 bzw. 30 Punkte.</p></div>
+</section>
+<section class="chapter" id="skat-online">
+<h3>6. So spielst du bei Gerstengruss</h3>
+<p>Wähle die Tischgröße und Serienlänge, bestätige deine Bereitschaft und starte als Gastgeber die Serie. Andere Mitglieder können Platz nehmen. Fehlende Plätze werden mit gekennzeichneten KI-Spielern besetzt.</p>
+<div class="table-scroll"><table><thead><tr><th>Serienlänge</th><th>3 Plätze</th><th>4 Plätze</th></tr></thead><tbody><tr><td>Kurz · 3 Runden</td><td>9 Spiele</td><td>12 Spiele</td></tr><tr><td>Normal · 6 Runden</td><td>18 Spiele</td><td>24 Spiele</td></tr><tr><td>Lang · 9 Runden</td><td>27 Spiele</td><td>36 Spiele</td></tr></tbody></table></div>
+<p>Eine Runde bedeutet, dass jeder einmal Geber ist. Am Ende entscheiden die Listenpunkte; bei Gleichstand die Zahl eigener gewonnener Spiele, dann weniger eigene verlorene Spiele, schließlich das Los.</p>
+<p>Bei mehreren realen Spielern hast du pro Entscheidung 30 Sekunden. Danach übernimmt die KI vorübergehend. Mit „Wieder selbst spielen“ holst du deinen Platz zurück. Gegen ausschließlich virtuelle Gegner gibt es kein Zeitlimit. Die Spielliste zeigt jederzeit die bisherigen Ergebnisse.</p>
+<div class="callout"><strong>Alphatest:</strong> Wir spielen ohne Bock, Ramsch, Kontra oder Re, ohne Bier-Einsatz und ohne vorzeitige freiwillige Spielaufgabe. Regelwidrige Karten und Züge werden direkt verhindert. Die Rangliste ist freiwillig: Sie zählt beendete Serien ohne menschliche KI-Vertretung getrennt nach gegnerischer Besetzung und Tischgröße, unabhängig von der Serienlänge.</div>
+<p class="mini">Regelgrundlage: <a href="https://dskv.de/app/uploads/sites/18/2024/07/ISkO-2022.pdf" target="_blank" rel="noopener">Internationale Skatordnung 2022 des Deutschen Skatverbands</a>. Die Spielanleitung ist eine eigene verständliche Zusammenfassung für unsere Online-Kneipe.</p>
+<div class="actions"><a class="button primary" href="skatstube.html">🃏 Jetzt Skat spielen</a><a class="button" href="spiele.html#kartenspiele">Zu den Kartenspielen</a></div>
+</section>
+</article>
+
+<footer>Gerstengruss · Spielanleitungen · Alphatest</footer>
 </main>
 <script>
 const guides=[...document.querySelectorAll('.guide')],tabs=[...document.querySelectorAll('[data-guide]')];

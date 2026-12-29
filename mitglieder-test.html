@@ -1728,6 +1728,7 @@ function statistikAnzeigen(daten, zeitraum) {
     ['💬 Chatnachrichten', a.chat],
     ['🍻 Zuprosten angenommen', a.zuprosten],
     ['🃏 Tupp-Partien gestartet', a.tuppen],
+    ['🃏 Skat-Serien gestartet', a.skat],
     ['🎲 42/18-Partien gestartet', a.wuerfel4218],
     ['🎲 10.000-Partien gestartet', a.wuerfel10000],
     ['🎳 Kegel-Partien gestartet', a.kegeln],
@@ -1779,6 +1780,15 @@ function statistikAnzeigen(daten, zeitraum) {
     ['Kegel-Partien mit mindestens 2 realen Mitgliedern gestartet', d.kegeln_mehrere_mitglieder],
     ['Kegel-Partien · In die Vollen', d.kegeln_volle],
     ['Kegel-Partien · Abräumen', d.kegeln_abraeumen],
+    ['Skat-Serien beendet¹', d.skat_fertig],
+    ['Skat-Serien abgebrochen¹', d.skat_abgebrochen],
+    ['Skat-Serien noch laufend¹', d.skat_laufend],
+    ['Skat-Serien mit mindestens 2 realen Mitgliedern gestartet', d.skat_mehrere_mitglieder],
+    ['Skat-Serien an Dreiertischen', d.skat_dreier],
+    ['Skat-Serien an Vierertischen', d.skat_vierer],
+    ['Skat · kurze Serien', d.skat_kurz],
+    ['Skat · normale Serien', d.skat_normal],
+    ['Skat · lange Serien', d.skat_lang],
     ['Schwarzes Brett · Aushänge erstellt', d.brett_aushang]
   ].map(([label,n]) => [label,statistikZahl(n)]);
 
@@ -1844,7 +1854,7 @@ async function statistikLaden() {
   statistikAktualisieren.disabled = true;
   statistikMeldung.textContent = 'Statistik wird geladen …';
   try {
-    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_spielstat',{p_zeitraum:zeitraum});
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_skat',{p_zeitraum:zeitraum});
     if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
     if (error) throw error;
     statistikAnzeigen(data,zeitraum);
