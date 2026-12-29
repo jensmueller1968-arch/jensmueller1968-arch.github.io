@@ -1,0 +1,209 @@
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase=createClient("https://ipvgikposcbwpbwehpbw.supabase.co","sb_publishable_9_cje1CsYa1WjgByeiLolQ_tablDBPZ");
+const $=id=>document.getElementById(id);
+const games=[
+  {id:"tuppen",title:"🃏 Tuppen",sizes:[4],success:"Nicht verloren",loss:"Verloren"},
+  {id:"42/18",title:"🎲 42/18",sizes:[3,4],success:"Nicht verloren",loss:"Verloren"},
+  {id:"10000",title:"🎲 10.000",sizes:[2,3,4],success:"Siege",loss:"Niederlagen"},
+  {id:"kegeln_volle",title:"🎳 Kegeln – In die Vollen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"},
+  {id:"kegeln_abraeumen",title:"🎳 Kegeln – Abräumen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"}
+];
+const opponents={ki:"Nur KI-Gegner",menschen:"Nur echte Spieler",gemischt:"Menschen & KI",unbekannt:"Unbekannte Besetzung"};
+const num=new Intl.NumberFormat("de-DE");
+const decimal=new Intl.NumberFormat("de-DE",{maximumFractionDigits:1});
+let member=null,epoch=0,request=0,privateData=null,view="private",busy=false,loading=false,rankCounting=false,rankCounted=false,privateCounted=false;
+function e(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el}
+function n(v){const x=typeof v==="string"&&/^\d+$/.test(v)?Number(v):v;if(!Number.isSafeInteger(x)||x<0)throw Error("Ungültige Statistikzahl.");return x;}
+function scoreLabel(label){return label==="Nicht verloren"||label==="Verloren"?label.toLowerCase():label;}
+function game(){return games.find(g=>g.id===$("rank-game").value)||games[0]}
+const keys=["beendet","erfolg","verlust","abbruch","unbekannt","rang_spiele","rang_erfolg"];
+function parsePrivate(d){
+  if(!d||!Array.isArray(d.statistik)||!d.freigaben||typeof d.freigaben!=="object"||Array.isArray(d.freigaben))throw Error("Ungültige Statistikantwort.");
+  return {statistik:d.statistik.map(r=>{
+    const row={spielart:r.spielart,gegner:r.gegner,groesse:n(r.groesse)};
+    for(const k of keys)row[k]=n(r[k]);
+    if(row.erfolg+row.verlust+row.unbekannt!==row.beendet||row.rang_spiele>row.erfolg+row.verlust||row.rang_erfolg>row.erfolg||row.rang_erfolg>row.rang_spiele)throw Error("Ungültiges Spielergebnis.");
+    return row;
+  }),freigaben:Object.fromEntries(games.filter(g=>typeof d.freigaben[g.id]==="string").map(g=>[g.id,d.freigaben[g.id]]))};
+}
+function sum(rows){const totals=Object.fromEntries(keys.map(k=>[k,0]));for(const r of rows)for(const k of keys)totals[k]+=r[k];return totals}
+function kpi(label,value){const el=e("div","kpi");el.append(e("strong","",num.format(value)),e("span","",label));return el}
+function card(g,rows){
+  const t=sum(rows),article=e("article","game-card"),head=e("div","game-head");
+  head.append(e("h3","",g.title));
+  if(g.sizes.length){const active=Boolean(privateData.freigaben[g.id]);head.append(e("span","alias-mode"+(active?" open":""),active?"Freigegeben":"Privat"))}
+  article.append(head);
+  const grid=e("div","kpis");grid.append(kpi("Beendet",t.beendet),kpi(g.success,t.erfolg),kpi(g.loss,t.verlust),kpi("Abgebrochen",t.abbruch));article.append(grid);
+  const known=t.erfolg+t.verlust;
+  if(known){
+    const percent=100*t.erfolg/known,bar=e("div","bar"),fill=e("span");fill.style.width=percent+"%";bar.append(fill);bar.setAttribute("aria-hidden","true");article.append(bar,e("p","muted",decimal.format(percent)+" % "+scoreLabel(g.success)+" (auswertbare Partien)"));
+  }
+  if(t.unbekannt)article.append(e("p","muted",num.format(t.unbekannt)+" beendete Partien ohne auswertbares Ergebnis."));
+  article.append(e("p","muted",num.format(t.rang_spiele)+" rangfähige Partien"+(t.rang_spiele?" · "+num.format(t.rang_erfolg)+" "+scoreLabel(g.success):"")));
+  if(rows.length){
+    const detail=e("details"),list=e("div","group-list");detail.append(e("summary","","Nach Gegnern und Tischgröße"));
+    for(const r of rows){
+      const gr=e("div","group");
+      gr.append(e("div","group-title",(opponents[r.gegner]||"Unbekannt")+(r.groesse?" · "+r.groesse+" Plätze":"")));
+      gr.append(e("p","",num.format(r.beendet)+" beendet · "+num.format(r.erfolg)+" "+scoreLabel(g.success)+" · "+num.format(r.verlust)+" "+scoreLabel(g.loss)));
+      gr.append(e("p","",num.format(r.abbruch)+" abgebrochen · "+num.format(r.rang_spiele)+" rangfähig"+(r.unbekannt?" · "+r.unbekannt+" ohne Ergebnis":"")));
+      list.append(gr);
+    }
+    detail.append(list);article.append(detail);
+  }else article.append(e("p","muted","Noch keine abgeschlossenen oder abgebrochenen Partien."));
+  return article;
+}
+function renderPrivate(){
+  const cards=games.map(g=>card(g,privateData.statistik.filter(r=>r.spielart===g.id)));
+  const old=privateData.statistik.filter(r=>r.spielart==="kegeln_unbekannt");
+  if(old.length)cards.push(card({id:"kegeln_unbekannt",title:"🎳 Kegeln – Modus unbekannt",success:"Siege",loss:"Niederlagen",sizes:[]},old));
+  $("private-cards").replaceChildren(...cards);
+}
+function setControls(){
+  $("reload").disabled=busy||loading;
+  $("tab-private").disabled=busy||loading;$("tab-rank").disabled=busy||loading;
+  for(const id of ["rank-game","rank-opponents","rank-size","alias","consent-check","consent-save","consent-revoke"])$(id).disabled=busy||loading;
+}
+function status(text){$("status").textContent=text}
+function consentMessage(text){$("consent-message").textContent=text}
+function renderConsent(){
+  const g=game(),alias=privateData?.freigaben[g.id]||"";
+  $("consent-state").textContent=g.title+" · "+(alias?"Freigegeben als „"+alias+"“":"Du nimmst nicht teil.");
+  $("alias").value=alias;$("consent-check").checked=false;
+  $("consent-check-label").hidden=Boolean(alias);$("consent-check").required=!alias;
+  $("consent-save").textContent=alias?"Ranglistennamen ändern":"Teilnahme freigeben";
+  $("consent-revoke").hidden=!alias;
+}
+function syncSizes(){
+  const g=game(),prev=Number($("rank-size").value);
+  const sizes=g.sizes.filter(size=>$("rank-opponents").value!=="gemischt"||size>=3);
+  $("rank-size").replaceChildren(...sizes.map(s=>{const el=e("option","",s+" Plätze");el.value=String(s);return el;}));
+  $("rank-size").value=String(sizes.includes(prev)?prev:sizes[0]);
+}
+function rankRule(){
+  const g=game();$("rank-rule").textContent="Mindestens 5 vergleichbare, beendete Partien ohne KI-Übernahme. Sortiert nach "+(g.success==="Nicht verloren"?"Nicht-verloren-Quote":"Siegquote")+", bei gleicher Quote nach Anzahl der Partien. "+(g.success==="Nicht verloren"?"Bei diesem Spiel verlieren nicht alle Mitspieler; mehrere können in derselben Partie nicht verloren haben.":"");
+}
+function clearRank(){
+  $("rank-list").replaceChildren();$("rank-empty").hidden=true;$("rank-progress").replaceChildren();
+}
+function renderRank(d){
+  if(!d||!Array.isArray(d.rangliste))throw Error("Ungültige Rangliste.");
+  const min=n(d.minimum), own=n(d.eigene_spiele),count=n(d.anzahl),g=game();
+  const nodes=d.rangliste.map(r=>{
+    const rank=n(r.rang),played=n(r.spiele),wins=n(r.erfolge),pct=Number(r.quote);
+    if(typeof r.alias!=="string"||!Number.isFinite(pct)||pct<0||pct>100||wins>played||played<min)throw Error("Ungültiger Ranglisteneintrag.");
+    const li=e("li","rank-row"+(r.mein?" mine":"")+(rank===1?" first":""));
+    const name=e("div");name.append(e("div","rank-name",r.alias+(r.mein?" (Du)":"")),e("div","rank-meta",num.format(played)+" Partien · "+num.format(wins)+" "+scoreLabel(g.success)));
+    const percentage=e("div","rank-percent",decimal.format(pct)+" %");percentage.append(e("span","","Quote"));
+    li.append(e("div","place",rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":rank+"."),name,percentage);return li;
+  });
+  clearRank();$("rank-list").append(...nodes);
+  $("rank-progress").append(e("strong","",num.format(own)+" / "+min),e("span","muted",own>=min?"Du erfüllst die Mindestzahl in dieser Gruppe.":"Deine rangfähigen Partien in dieser Gruppe"));
+  $("rank-empty").hidden=nodes.length>0;
+  $("rank-empty").textContent="In dieser Gruppe hat noch niemand zugestimmt und mindestens "+min+" rangfähige Partien beendet.";
+  $("rank-status").textContent=count?num.format(count)+" Teilnehmer"+(count>100?" · Top 100 (inkl. Gleichstände) und dein eigener Platz":""):"";
+}
+async function loadRank({count=false}={}){
+  if(!member||view!=="rank")return;
+  const gen=epoch, req=++request;
+  const shouldCount=count&&!rankCounted&&!rankCounting;
+  if(shouldCount)rankCounting=true;
+  const args={p_spielart:game().id,p_gegner:$("rank-opponents").value,p_groesse:Number($("rank-size").value),p_aufruf:shouldCount};
+  clearRank();rankRule();$("rank-status").textContent="Rangliste wird geladen …";
+  try{
+    const {data,error}=await supabase.rpc("spielstatistik_rangliste",args);
+    if(gen!==epoch)return;
+    if(error)throw error;
+    if(shouldCount)rankCounted=true;
+    if(req!==request||view!=="rank")return;
+    renderRank(data);
+  }catch(err){
+    if(gen===epoch&&req===request&&view==="rank")$("rank-status").textContent=err?.code==="42501"?"Bitte melde dich erneut an.":"Rangliste konnte nicht geladen werden. Bitte aktualisieren.";
+  }finally{if(gen===epoch&&shouldCount)rankCounting=false;}
+}
+async function fetchPrivate(count){
+  const {data,error}=await supabase.rpc("spielstatistik_meine",{p_aufruf:count});
+  if(error)throw error;return parsePrivate(data);
+}
+async function refresh({count=false}={}){
+  if(!member||busy||loading)return;
+  const gen=epoch;loading=true;++request;setControls();status("Spielstatistik wird geladen …");
+  $("reload").hidden=false;
+  try{
+    const shouldCount=count&&!privateCounted;
+    const d=await fetchPrivate(shouldCount);if(gen!==epoch)return;
+    if(shouldCount)privateCounted=true;
+    privateData=d;renderPrivate();renderConsent();$("content").hidden=false;status("");
+    if(view==="rank")await loadRank();
+  }catch(err){
+    if(gen===epoch){status(err?.code==="42501"?"Bitte melde dich erneut an.":"Die Spielstatistik konnte nicht geladen werden. Bitte aktualisieren.");$("content").hidden=true;clearRank();}
+  }finally{if(gen===epoch){loading=false;setControls();}}
+}
+function showView(which){
+  if(!privateData||busy||loading||view===which)return;
+  view=which;
+  $("tab-private").setAttribute("aria-pressed",String(which==="private"));
+  $("tab-rank").setAttribute("aria-pressed",String(which==="rank"));
+  $("private-view").hidden=which!=="private";$("rank-view").hidden=which!=="rank";
+  if(which==="rank"){renderConsent();consentMessage("");void loadRank({count:true});}
+  else {++request;clearRank();}
+}
+async function saveConsent(activate){
+  if(busy||loading||!member||!privateData)return;
+  const id=game().id,alias=$("alias").value.trim();
+  if(activate&&(!privateData.freigaben[id]&&!$("consent-check").checked)){consentMessage("Bitte bestätige zuerst die freiwillige Teilnahme.");return;}
+  if(activate&&([...alias].length<2||[...alias].length>28)){consentMessage("Bitte gib einen Namen mit 2 bis 28 Zeichen ein.");return;}
+  if(!activate&&!confirm("Deine Teilnahme für diese Spielart beenden? Dein Name und deine Platzierungen werden aus deren Ranglisten entfernt. Deine persönlichen Ergebnisse bleiben gespeichert."))return;
+  const gen=epoch;busy=true;++request;clearRank();setControls();consentMessage("Wird gespeichert …");
+  let saved=false;
+  try{
+    const {error}=await supabase.rpc("spielstatistik_freigabe",{p_spielart:id,p_aktiv:activate,p_alias:activate?alias:null});
+    if(gen!==epoch)return;
+    if(error)throw error;
+    saved=true;
+    // Sichtbare lokale Freigabe direkt korrigieren; dann vom Server neu einlesen.
+    if(activate)privateData.freigaben[id]=alias;else delete privateData.freigaben[id];
+    renderPrivate();renderConsent();
+    consentMessage(activate?"Deine Freigabe wurde gespeichert.":"Deine Teilnahme wurde beendet.");
+    const d=await fetchPrivate(false);if(gen!==epoch)return;
+    privateData=d;renderPrivate();renderConsent();await loadRank();
+  }catch(err){
+    if(gen===epoch){
+      if(saved){consentMessage("Änderung gespeichert. Bitte aktualisiere, um alle Ergebnisse neu zu laden.");}
+      else {consentMessage(err?.code==="22023"?err.message:err?.code==="42501"?"Bitte melde dich erneut an.":"Änderung konnte nicht bestätigt werden. Bitte aktualisiere.");await loadRank();}
+    }
+  }finally{if(gen===epoch){busy=false;setControls();}}
+}
+function reset(){
+  ++epoch;++request;member=null;privateData=null;busy=false;loading=false;rankCounting=false;rankCounted=false;privateCounted=false;
+  $("content").hidden=true;$("reload").hidden=true;$("private-cards").replaceChildren();clearRank();
+  $("alias").value="";$("consent-state").textContent="";$("consent-check").checked=false;consentMessage("");
+  view="private";$("tab-private").setAttribute("aria-pressed","true");$("tab-rank").setAttribute("aria-pressed","false");
+  $("private-view").hidden=false;$("rank-view").hidden=true;setControls();
+}
+let authRequest=0;
+async function initialize(){
+  const ar=++authRequest;status("Anmeldung wird geprüft …");
+  try{
+    const {data,error}=await supabase.auth.getUser();
+    if(ar!==authRequest)return;
+    if(error||!data?.user){reset();$("login").hidden=false;status("");return;}
+    if(member!==data.user.id){reset();member=data.user.id;}
+    $("login").hidden=true;await refresh({count:true});
+  }catch(err){if(ar===authRequest){reset();$("login").hidden=false;status("Anmeldung konnte nicht geprüft werden. Bitte lade die Seite erneut.");}}
+}
+for(const g of games){const o=e("option","",g.title);o.value=g.id;$("rank-game").append(o);}
+$("rank-game").value=games[0].id;syncSizes();
+$("tab-private").addEventListener("click",()=>showView("private"));
+$("tab-rank").addEventListener("click",()=>showView("rank"));
+$("reload").addEventListener("click",()=>void refresh({count:true}));
+$("rank-game").addEventListener("change",()=>{syncSizes();renderConsent();consentMessage("");void loadRank();});
+$("rank-opponents").addEventListener("change",()=>{syncSizes();void loadRank();});
+$("rank-size").addEventListener("change",()=>void loadRank());
+$("alias-form").addEventListener("submit",event=>{event.preventDefault();void saveConsent(true);});
+$("consent-revoke").addEventListener("click",()=>void saveConsent(false));
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){++authRequest;reset();$("login").hidden=false;status("Du bist abgemeldet.");}
+  else if(event==="SIGNED_IN"&&session?.user&&session.user.id!==member){++authRequest;reset();$("login").hidden=true;setTimeout(()=>void initialize(),0);}
+});
+void initialize();

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#392015">
+<title>Gerstengruss – Spielstatistik &amp; Ranglisten</title>
+<link rel="stylesheet" href="kneipenholz.css">
+<style>
+:root{color-scheme:dark;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:#382115;color:#fff0d4}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 12px 24px}
+main{width:100%;max-width:970px;margin:auto}
+h1,h2,h3{font-family:Georgia,serif;color:#ffe1a0;line-height:1.18}
+h1{font-size:clamp(28px,5.4vw,43px);margin:0 0 15px}
+h2{font-size:clamp(22px,4vw,30px);margin:0 0 12px}
+h3{font-size:21px;margin:0}
+header,.panel,.game-card{background:#2c190fef;border:1px solid #ba9457;border-radius:13px;padding:clamp(13px,3vw,20px)}
+header{margin-bottom:13px}
+nav,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+a,button,input,select{font:inherit}
+.button,button{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;background:#57311d;color:#ffe7ab;border:1px solid #d5af66;border-radius:9px;padding:9px 13px;text-decoration:none;font-weight:650;cursor:pointer;line-height:1.3}
+.primary,button[aria-pressed="true"]{background:#ffe08a;color:#35200d}
+button.danger{background:#702e26;color:#fff1df}
+button:disabled,select:disabled,input:disabled{opacity:.55;cursor:default}
+button:hover:not(:disabled),.button:hover{border-color:#fff1bd}
+:focus-visible{outline:3px solid #ffd45d;outline-offset:3px}
+#status{margin:10px 0;color:#ffe3a3;overflow-wrap:anywhere;white-space:pre-wrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tabs button{font-size:clamp(14px,3vw,17px)}
+.panel{margin:12px 0}
+.muted{color:#e4cba3;font-size:14px;line-height:1.45}
+.private-note{margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.game-card{min-width:0;background:linear-gradient(145deg,#443020f5,#26180ff5);box-shadow:0 3px 12px #160a0877;padding:15px}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.alias-mode{font-weight:600;font-size:12px;color:#e3c587;text-align:right}
+.alias-mode.open{color:#d2edc8}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{min-width:0;padding:9px 10px;border:1px solid #987440;border-radius:8px;background:#22170e}
+.kpi strong{display:block;color:#ffdb83;font-size:29px;font-variant-numeric:tabular-nums;line-height:1.15;overflow-wrap:anywhere}
+.kpi span{display:block;font-size:13px;color:#e5d4b8;margin-top:3px}
+.game-card .bar{height:9px;background:#684932;border-radius:9px;overflow:hidden;margin:12px 0 5px}
+.bar>span{display:block;height:100%;background:#c9dc91;border-radius:9px}
+.game-card p{margin:9px 0}
+.game-card details{border-top:1px solid #80613d;margin-top:12px;padding-top:7px}
+summary{cursor:pointer;color:#ffe1a0;font-weight:650;padding:8px 0;min-height:44px}
+.group-list{display:grid;gap:8px}
+.group{padding:10px;background:#21160f;border:1px solid #87673f;border-radius:7px}
+.group-title{font-weight:700;color:#ffe1a0}
+.group p{margin:5px 0;color:#e8d5b9;font-size:13px}
+.filters{display:grid;grid-template-columns:1.2fr 1fr .75fr;gap:10px;margin-bottom:14px}
+label{display:grid;gap:5px;color:#ffe0a2;font-weight:650;min-width:0}
+input:not([type=checkbox]),select{background:#24180f;color:#fff0d4;width:100%;border:1px solid #ae8954;border-radius:8px;min-height:44px;padding:9px 10px}
+input::placeholder{color:#cdbb9e}
+input[type=checkbox]{width:21px;height:21px;accent-color:#ffe08a;flex:none;margin:1px 0}
+#consent-state{margin:4px 0 10px;overflow-wrap:anywhere;color:#fce0a5}
+.check{display:flex;align-items:flex-start;gap:10px;font-weight:500;line-height:1.45;margin:12px 0}
+#alias-form{display:grid;gap:9px}
+#rank-status{margin:8px 0;color:#ffe0a3}
+#rank-progress{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:8px 0 12px}
+#rank-progress strong{color:#ffe08a;font-size:25px;font-variant-numeric:tabular-nums}
+.rank-list{list-style:none;padding:0;margin:13px 0 0;display:grid;gap:8px}
+.rank-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(68px,auto);align-items:center;gap:9px;padding:11px 9px;border:1px solid #96703f;border-radius:9px;background:#3d281b}
+.rank-row.mine{border:2px solid #f3cf80;background:#533d20}
+.rank-row.first{background:linear-gradient(120deg,#5b431e,#392817);border-color:#f3cf80}
+.place{color:#f9d888;font-size:20px;font-weight:750;text-align:center;font-variant-numeric:tabular-nums}
+.rank-name{font-weight:750;overflow-wrap:anywhere;color:#fff1d4}
+.rank-meta{font-size:12px;color:#e3cba4;margin-top:3px;overflow-wrap:anywhere}
+.rank-percent{text-align:right;font-size:20px;color:#ffdf89;font-weight:750;font-variant-numeric:tabular-nums}
+.rank-percent span{display:block;font-size:11px;font-weight:500;color:#e4cba3}
+.empty{border:1px dashed #ad8954;background:#342216;padding:18px;border-radius:9px;text-align:center;color:#e7d2b2}
+.foot{text-align:center;color:#e2cca9;font-size:12px;margin:18px 0}
+@media(max-width:620px){.cards,.filters{grid-template-columns:1fr}.actions>*{flex:1 1 140px}nav .button{flex:1 1 auto}.game-card{padding:13px}.rank-row{grid-template-columns:34px minmax(0,1fr) minmax(61px,auto);gap:7px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🏆 Spielstatistik &amp; Ranglisten</h1>
+<nav aria-label="Navigation">
+<a class="button" href="spiele.html">🎲 Zur Spielstube</a>
+<a class="button" href="mitglieder-test.html">🍻 Zum Stammtisch</a>
+<button id="reload" type="button" hidden>↻ Aktualisieren</button>
+</nav>
+</header>
+<p id="status" role="status" aria-live="polite">Anmeldung wird geprüft …</p>
+<section class="panel" id="login" hidden>
+<h2>Nur für Mitglieder</h2>
+<p>Melde dich an, um deine Spielergebnisse und die Ranglisten zu sehen.</p>
+<a class="button primary" href="anmeldung-test.html">Anmelden</a>
+</section>
+<div id="content" hidden>
+<div class="tabs" role="group" aria-label="Statistikansicht">
+<button id="tab-private" type="button" aria-pressed="true" aria-controls="private-view">📊 Meine Statistik</button>
+<button id="tab-rank" type="button" aria-pressed="false" aria-controls="rank-view">🏆 Ranglisten</button>
+</div>
+<section id="private-view">
+<div class="panel private-note">
+<h2>Deine Spielergebnisse</h2>
+<p class="muted">🔒 Diese Übersicht ist nur für dich sichtbar. Deine Ergebnisse sind Tischresultate – auch ältere Partien und Partien, bei denen eine KI für dich eingesprungen ist. Abgebrochene und nicht auswertbare Partien werden getrennt gezählt. Für Ranglisten zählen nur vergleichbare Partien seit Einführung der Statistik ohne KI-Übernahme eines echten Spielers.</p>
+</div>
+<div class="cards" id="private-cards"></div>
+</section>
+<section id="rank-view" hidden>
+<div class="panel">
+<h2>Rangliste auswählen</h2>
+<div class="filters">
+<label>Spiel<select id="rank-game"></select></label>
+<label>Mitspieler<select id="rank-opponents">
+<option value="ki">Nur KI-Gegner</option><option value="menschen">Nur echte Spieler</option><option value="gemischt">Menschen &amp; KI</option>
+</select></label>
+<label>Plätze am Tisch<select id="rank-size"></select></label>
+</div>
+<div id="rank-progress"></div>
+<p class="muted" id="rank-rule"></p>
+<p id="rank-status" role="status" aria-live="polite"></p>
+<ol id="rank-list" class="rank-list" aria-label="Platzierungen"></ol>
+<p id="rank-empty" class="empty" hidden></p>
+</div>
+<section class="panel" aria-labelledby="consent-title">
+<h2 id="consent-title">Deine Ranglistenfreigabe</h2>
+<p id="consent-state"></p>
+<form id="alias-form">
+<label>Dein Ranglistenname
+<input id="alias" maxlength="28" minlength="2" required autocomplete="off" placeholder="Dein Name oder Spitzname"></label>
+<p class="muted" id="consent-note">Die Freigabe gilt für diese Spielart und alle Tischgrößen und Gegnergruppen. Ab fünf rangfähigen Partien in einer Gruppe können angemeldete Mitglieder deinen gewählten Namen, deine Anzahl an Partien, Erfolge und Quote sehen. Dabei zählen auch rangfähige Partien seit Einführung der Statistik, die vor deiner Freigabe gespielt wurden. Du kannst die Teilnahme jederzeit beenden.</p>
+<label class="check" id="consent-check-label"><input id="consent-check" type="checkbox" required> Ich möchte mit diesem Namen an den Ranglisten dieser Spielart teilnehmen.</label>
+<div class="actions">
+<button class="primary" type="submit" id="consent-save">Teilnahme freigeben</button>
+<button class="danger" type="button" id="consent-revoke" hidden>Teilnahme beenden</button>
+</div>
+</form>
+<p id="consent-message" role="status" aria-live="polite"></p>
+</section>
+</section>
+</div>
+<p class="foot">Gerstengruss · Geschlossener Alphatest · Keine Bier-Einsätze</p>
+</main>
+<script type="module" src="spielstatistik.js"></script>
+</body>
+</html>

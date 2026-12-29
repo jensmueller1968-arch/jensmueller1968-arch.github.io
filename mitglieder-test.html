@@ -354,6 +354,7 @@ a {
     <a href="schwarzesbrett.html" class="wechsel-knopf">📌 Schwarzes Brett</a>
     <a href="kneipe.html" class="wechsel-knopf">🚪 Kneipeneingang</a>
   </nav>
+  <a class="kneipen-eingang-link" href="spielstatistik.html">🏆 Meine Spielstatistik &amp; Ranglisten</a>
   <div class="benachrichtigungsleiste">
   <button id="ton-schalter"
           type="button"
@@ -592,7 +593,7 @@ a {
         <ul id="statistik-balkenliste" class="statistik-balkenliste" aria-label="Aktivitäten nach Anzahl"></ul>
         <h4 class="statistik-h4">Weitere Zahlen</h4>
         <dl id="statistik-details" class="statistik-detail"></dl>
-        <p class="statistik-hinweis">Gelöschte Vorgänge fehlen in der Auswertung. Der bisherige Seitenaufrufzähler enthält keine einzelnen Zeitpunkte. Anwesenheit zeigt nur die letzten 5 Minuten, unabhängig vom gewählten Zeitraum. ¹ Aktueller Status der im Zeitraum erstellten Gästebucheinträge, gestarteten Spielpartien und Kummerkasten-Einsendungen. Reale Mitspieler bezieht sich auf die ursprüngliche Besetzung beim Spielstart. Die Kneipenzähler sowie Aufrufe des Schwarzen Bretts erfassen nur Gesamtzahlen angemeldeter Mitglieder; wiederholte Seitenaufrufe zählen erneut. YouTube-Klicks und Speisekarten-Klicks sind keine bestätigten Wiedergaben oder Bestellungen.</p>
+        <p class="statistik-hinweis">Gelöschte Vorgänge fehlen in der Auswertung. Der bisherige Seitenaufrufzähler enthält keine einzelnen Zeitpunkte. Anwesenheit zeigt nur die letzten 5 Minuten, unabhängig vom gewählten Zeitraum. ¹ Aktueller Status der im Zeitraum erstellten Gästebucheinträge, gestarteten Spielpartien und Kummerkasten-Einsendungen. Reale Mitspieler bezieht sich auf die ursprüngliche Besetzung beim Spielstart. Die Kneipenzähler sowie Aufrufe des Schwarzen Bretts, der Spielstatistik und der Ranglisten erfassen nur Gesamtzahlen angemeldeter Mitglieder; ein erneuter Seitenbesuch zählt erneut. YouTube-Klicks und Speisekarten-Klicks sind keine bestätigten Wiedergaben oder Bestellungen.</p>
       </div>
     </details>
 
@@ -1558,6 +1559,8 @@ function statistikAnzeigen(daten, zeitraum) {
     ['🎳 Kegel-Partien gestartet', a.kegeln],
     ['📮 Kummerkasten-Einsendungen', a.kummerkasten],
     ['📌 Schwarzes Brett · Aufrufe', a.schwarzesbrett],
+    ['📊 Spielstatistik · Aufrufe', a.spielstatistik],
+    ['🏆 Ranglisten · Aufrufe', a.rangliste],
     ['🚻 Toilette geöffnet', a.toilette],
     ['🍽️ Speisekarte angeklickt', a.speisekarte],
     ['🎵 Jukebox aufgerufen', a.jukebox],
@@ -1667,7 +1670,7 @@ async function statistikLaden() {
   statistikAktualisieren.disabled = true;
   statistikMeldung.textContent = 'Statistik wird geladen …';
   try {
-    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_brett',{p_zeitraum:zeitraum});
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_spielstat',{p_zeitraum:zeitraum});
     if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
     if (error) throw error;
     statistikAnzeigen(data,zeitraum);
