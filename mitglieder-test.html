@@ -1554,6 +1554,7 @@ function statistikAnzeigen(daten, zeitraum) {
     ['🃏 Tupp-Partien gestartet', a.tuppen],
     ['🎲 42/18-Partien gestartet', a.wuerfel4218],
     ['🎲 10.000-Partien gestartet', a.wuerfel10000],
+    ['🎳 Kegel-Partien gestartet', a.kegeln],
     ['📮 Kummerkasten-Einsendungen', a.kummerkasten],
     ['🚻 Toilette geöffnet', a.toilette],
     ['🍽️ Speisekarte angeklickt', a.speisekarte],
@@ -1592,7 +1593,13 @@ function statistikAnzeigen(daten, zeitraum) {
     ['10.000-Partien mit mindestens 2 realen Mitgliedern gestartet', d.wuerfel10000_mehrere_mitglieder],
     ['10.000-Partien an Zweiertischen', d.wuerfel10000_zweier],
     ['10.000-Partien an Dreiertischen', d.wuerfel10000_dreier],
-    ['10.000-Partien an Vierertischen', d.wuerfel10000_vierer]
+    ['10.000-Partien an Vierertischen', d.wuerfel10000_vierer],
+    ['Kegel-Partien beendet¹', d.kegeln_fertig],
+    ['Kegel-Partien abgebrochen¹', d.kegeln_abgebrochen],
+    ['Kegel-Partien noch laufend¹', d.kegeln_laufend],
+    ['Kegel-Partien mit mindestens 2 realen Mitgliedern gestartet', d.kegeln_mehrere_mitglieder],
+    ['Kegel-Partien · In die Vollen', d.kegeln_volle],
+    ['Kegel-Partien · Abräumen', d.kegeln_abraeumen]
   ].map(([label,n]) => [label,statistikZahl(n)]);
 
   const stand = new Date(daten.stand);
@@ -1657,7 +1664,7 @@ async function statistikLaden() {
   statistikAktualisieren.disabled = true;
   statistikMeldung.textContent = 'Statistik wird geladen …';
   try {
-    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_kneipe',{p_zeitraum:zeitraum});
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_kegeln',{p_zeitraum:zeitraum});
     if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
     if (error) throw error;
     statistikAnzeigen(data,zeitraum);

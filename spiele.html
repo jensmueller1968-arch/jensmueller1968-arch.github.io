@@ -182,7 +182,14 @@ a:focus-visible, button:focus-visible {
   </section>
   <section id="kegelspiele" aria-labelledby="kegel-titel">
     <h2 id="kegel-titel">Kegelspiele</h2>
-    <p class="leer">Hier sind noch keine Spiele verfügbar.</p>
+    <article class="spielkarte">
+      <div class="spielkopf"><span class="spielsymbol" aria-hidden="true">🎳</span><h3>Kegelbahn</h3></div>
+      <p>Zwei bis sechs Spieler. Neun Kegel, zehn Würfe pro Spieler: Spiele in die Vollen oder räume ab. Richtung, Stärke und ein bisschen Glück entscheiden.</p>
+      <p class="status">Alphatest · Übungsspiel ohne Bier-Einsatz</p>
+      <a href="kegelbahn.html" class="spielen">Zur Kegelbahn</a>
+      <a href="spielanleitungen.html#kegeln" class="anleitung-link">📖 Spielanleitung für Anfänger</a>
+    </article>
+    <p class="hinweis">Spielen können angemeldete Mitglieder. Die Anleitung kannst du auch ohne Anmeldung lesen.</p>
   </section>
   <section id="dartspiele" aria-labelledby="dart-titel">
     <h2 id="dart-titel">Dartspiele</h2>
@@ -204,7 +211,12 @@ a:focus-visible, button:focus-visible {
     });
   }
   kategorien.forEach(knopf => knopf.addEventListener('click', () => kategorieAnzeigen(knopf.dataset.kategorie)));
-  kategorieAnzeigen('kartenspiele');
+  function kategorieAusLink(){
+    const id=location.hash.slice(1);
+    kategorieAnzeigen(kategorien.some(k=>k.dataset.kategorie===id)?id:'kartenspiele');
+  }
+  window.addEventListener('hashchange',kategorieAusLink);
+  kategorieAusLink();
 </script>
 </body>
 </html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#382013">
+<title>Gerstengruss – Kegelbahn</title>
+<link rel="stylesheet" href="kneipenholz.css">
+<style>
+:root{color-scheme:dark;font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff4d8;background:#2c190f;--gold:#ffdf91;--muted:#dfcaaa;--border:#b69253;--panel:#3d2517;--green:#204d39}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;padding:max(8px,env(safe-area-inset-top)) 10px max(16px,env(safe-area-inset-bottom))}
+main{max-width:1020px;margin:auto}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit}
+button,select,.link-button{color:#fff3d4;background:#4b301c;border:1px solid var(--border);border-radius:8px;min-height:42px;padding:8px 11px;font-weight:700;touch-action:manipulation}
+button,.link-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:hover:not(:disabled),.link-button:hover{filter:brightness(1.13)}
+button:disabled,select:disabled,input:disabled{opacity:.52;cursor:default}
+.primary{color:#291809;background:linear-gradient(145deg,#fff1bc,#e8ba5b);border-color:#ffe098;box-shadow:0 2px 6px #0005}
+.secondary{background:#24503a}
+.quiet{background:#312016}
+:focus-visible{outline:3px solid #fff4bc;outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
+h1{font:800 clamp(21px,5.3vw,34px)/1.08 Georgia,serif;color:#ffe1a0;margin:0;text-shadow:0 2px 5px #1a0b05}
+.sub{font-size:11px;color:var(--muted);margin:3px 0 0}
+.header-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.header-actions button,.header-actions a{font-size:12px;min-height:38px;display:inline-flex;align-items:center;padding:6px 9px;white-space:nowrap;background:#301c11e8}
+.notice{padding:10px 12px;border:1px solid #d5b16b;border-radius:10px;background:#56391ee8;margin-bottom:9px;color:#ffe8b0;font-size:13px;font-weight:650}
+.notice.warn{background:#683026;border-color:#dda18b;color:#ffe8d9}
+.panel,.lobby-tisch{background:linear-gradient(145deg,#4b2e1bea,#2e1a10ef);border:1px solid var(--border);border-radius:13px;padding:14px;box-shadow:0 4px 12px #10070366}
+h2,h3{font-family:Georgia,serif;color:var(--gold);margin:0 0 8px}
+.lobby-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.lobby-top h2{margin:0}
+.lobby-intro{font-size:13px;color:var(--muted);line-height:1.45;margin:8px 0 12px}
+.open-table{background:#312013d9;border:1px solid #c79551;border-radius:12px;padding:12px;margin-bottom:14px}
+.open-controls{display:grid;grid-template-columns:1fr 1.4fr auto;align-items:end;gap:8px}
+.open-controls label{font-size:12px;display:block;font-weight:700;color:#fce0a7;margin:0 0 5px}
+.open-controls select{width:100%;font-size:14px}
+.open-controls button{white-space:nowrap}
+#tables{display:grid;gap:10px}
+.lobby-tisch.mine{border:2px solid #ffe199}
+.tisch-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tisch-title h3{margin:0 0 9px;font-size:19px}
+.tisch-title>span{border-radius:7px;background:#ecc76b;color:#301c10;font-weight:800;padding:3px 8px;white-space:nowrap}
+.table-mode{font-size:13px;color:#eed1a0;margin:0 0 9px}
+.lobby-seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lobby-seat{background:#204632;border:1px solid #89a080;border-radius:8px;padding:9px;min-width:0;overflow-wrap:anywhere}
+.lobby-seat strong{display:block;font-size:14px}
+.lobby-seat small{color:#e0d1b3;font-size:11px;display:block;margin-top:3px}
+.empty-seat{background:#372316;border:1px dashed #aa8553}
+.tisch-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.tisch-buttons button{flex:1;min-width:120px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;padding:6px 9px;font-size:12px;color:#f0d7b4;background:#2c190ed4;border:1px solid #a87b41;border-radius:8px;margin-bottom:7px;flex-wrap:wrap}
+.meta strong{font-size:15px;color:var(--gold)}
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px, .42fr);gap:10px;align-items:start}
+.board-column,.scores-column{min-width:0}
+.status{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:9px 11px;border:1px solid #c8a05e;border-radius:9px;background:#332116;color:#fff0d3;font-size:14px;font-weight:750;min-height:42px}
+.status.you{background:linear-gradient(130deg,#fff1b7,#f3d37e);color:#2f1e0e;box-shadow:0 0 0 2px #ffe29450}
+.status.done{background:#e8c67d;color:#2d1c0c}
+.status.urgent{outline:2px solid #ff6d54;background:#ffe4a0}
+#turnSeconds{font-size:18px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lane-frame{position:relative;overflow:hidden;border:4px solid #9a6a37;border-radius:16px;box-shadow:inset 0 0 0 1px #e6bf77,0 5px 15px #110805ab;background:#21130b}
+#lane{display:block;width:100%;height:clamp(190px,33dvh,365px);background:#24140b}
+.lane-caption{background:#2b1b10;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#f4d8ac;min-height:33px;border-top:1px solid #a37c48}
+.lane-caption strong{font-size:14px;color:#ffdf91;text-align:right}
+.throw-panel{margin-top:8px;background:#392317ec;border:1px solid #b68b4e;border-radius:11px;padding:10px;display:grid;gap:8px}
+.control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#f1d8b7}
+.control-row label,.control-row strong{font-weight:750;color:#ffe6ad}
+input[type="range"]{display:block;width:100%;height:29px;margin:0;accent-color:#f0ca70;touch-action:pan-y}
+.aim-scale{display:flex;justify-content:space-between;color:#cdb38f;font-size:10px;margin-top:-3px}
+.strength-row{display:flex;align-items:center;gap:8px}
+.strength-row .manual-label{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap;color:#f2dcbc}
+.manual-label input{accent-color:#e6c46c;width:16px;height:16px}
+.power{position:relative;flex:1;height:18px;background:linear-gradient(90deg,#6a392a,#b0893e 65%,#428656 65%,#428656 85%,#a65c31 85%);border:1px solid #a98d59;border-radius:6px;overflow:hidden;min-width:0}
+.power::after{content:"";position:absolute;inset:2px 0 2px 0;background:repeating-linear-gradient(90deg,transparent 0 9%,#19110855 9% 10%);pointer-events:none}
+#powerMarker{position:absolute;left:50%;top:0;bottom:0;width:5px;transform:translateX(-50%);background:#fff7d6;box-shadow:0 0 5px #fdf2d1;z-index:1}
+#throwButton{font-size:18px;width:100%;min-height:47px}
+#returnButton{width:100%}
+.help{margin:5px 2px 0;color:#e4cbaa;font-size:11px;line-height:1.35}
+.seats-heading{color:#ffdfa0;font:700 19px Georgia,serif;margin:3px 0 7px}
+.seats{display:grid;gap:6px}
+.seat{border:1px solid #b29255;border-radius:9px;background:#392619ec;padding:7px 9px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}
+.seat.active{background:#24503aeb;border-color:#f9dc91;box-shadow:inset 0 0 0 1px #f9dc91}
+.seat.winner{border-color:#ffdf91;background:#614b22}
+.name{font-size:13px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.tag{color:#f4e3bf;font-size:10px;padding:0 4px;border:1px solid #ab9468;border-radius:4px;white-space:nowrap}
+.tag.ki{background:#655071;color:#fff}
+.score{color:var(--gold);font-size:22px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.1;text-align:right}
+.score small{font-size:10px;font-weight:600;display:block;color:#ecd3a9}
+.wurfzeile{display:flex;gap:2px;grid-column:1/-1;min-width:0;align-items:center}
+.wurfpunkt{font-size:9px;line-height:12px;width:13px;height:14px;text-align:center;border-radius:3px;background:#382416;border:1px solid #a17b48;color:#e4d0ad;font-weight:750}
+.wurfpunkt.done{background:#e9c779;color:#33210e;border-color:#f5dc9a}
+.wurfpunkt.neun{background:#82ac79;color:#172818}
+.seat-note{grid-column:1/-1;font-size:11px;color:#edd9b7;line-height:1.2}
+#result{padding:10px;border:1px solid #edc87e;border-radius:10px;background:#543d20;text-align:center;margin:8px 0}
+#result strong{font:800 21px Georgia,serif;color:#ffe4a0}
+#result p{margin:5px 0;font-size:13px;color:#ffe8c7}
+#result button{width:100%;margin-top:5px}
+.details{margin:9px 0;border:1px solid #ac8652;border-radius:9px;background:#352216df}
+.details summary{font-weight:750;color:#ffe0a0;padding:9px 11px;cursor:pointer;font-size:13px}
+#history{list-style:none;padding:0 10px;margin:0 0 10px;max-height:150px;overflow:auto;color:#f0d4ad;font-size:12px}
+#history li{padding:5px 0;border-top:1px solid #b5915533}
+.gruss-text{padding:8px 9px;border-radius:7px;background:#32523a;color:#fff1d2;font-size:13px;overflow-wrap:anywhere;margin:0 0 6px}
+.gruss-buttons{display:flex;gap:5px;flex-wrap:wrap;padding:6px 8px 9px}
+.gruss-buttons button{font-size:12px;min-height:34px;padding:6px 8px;flex:1}
+.footer{font-size:11px;color:#e6ceac;display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:9px}
+.footer button{font-size:11px;min-height:32px;padding:5px 9px;background:#302016}
+dialog{background:#392318;color:#fff1d2;border:2px solid #d6ad65;border-radius:15px;width:min(520px,calc(100% - 24px));max-height:90dvh;overflow:auto;padding:17px}
+dialog::backdrop{background:#160a05bd}dialog h2{font-size:24px}dialog p,dialog li{font-size:14px;line-height:1.45}dialog button{width:100%;margin-top:8px}
+@media(min-width:730px){.seats{grid-template-columns:1fr}#lane{height:clamp(240px,45dvh,420px)}}
+@media(max-width:729px){
+ .game-grid{grid-template-columns:1fr;gap:6px}
+ .seats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .seat{padding:5px;gap:3px;grid-template-columns:minmax(0,1fr) auto}
+ .name{font-size:11px;min-height:13px}.score{font-size:18px}.score small{font-size:9px}
+ .badges{margin-top:2px;gap:2px}.tag{font-size:9px;padding:0 3px}
+ .wurfzeile{display:none}.seat-note{font-size:10px}
+ .seats-heading{font-size:14px;margin:3px 0 4px}
+ .header-actions button,.header-actions a{font-size:11px;padding:6px 7px;min-height:37px}
+ .open-controls{grid-template-columns:1fr 1.4fr}.open-controls button{grid-column:1/-1}
+ .lobby-seats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .board-column .help{margin-bottom:4px}
+}
+@media(max-width:380px){body{padding-left:6px;padding-right:6px}.seats{grid-template-columns:repeat(2,minmax(0,1fr))}.header-actions{gap:3px}.header-actions a,.header-actions button{padding:5px 6px}.status{font-size:13px}.lane-caption{padding:5px 7px}.throw-panel{padding:8px;gap:5px}}
+@media(max-height:700px) and (max-width:729px){#lane{height:clamp(155px,30dvh,205px)}.status{min-height:36px;padding:7px 9px}.throw-panel{gap:5px;padding:7px}.sub{display:none}.footer{margin-top:5px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>🎳 Gerstengruss · Kegelbahn</h1><p class="sub">Alphatest · Übungsspiel ohne Bierabbuchung</p></div>
+<div class="header-actions"><a class="link-button" href="spiele.html#kegelspiele">Spiele</a><button type="button" id="rulesButton" aria-haspopup="dialog">Regeln</button><button type="button" id="soundButton" aria-pressed="false">🔇 Ton</button></div>
+</header>
+<div id="notice" class="notice" role="status">Die Kegelbahn wird geladen …</div>
+<section class="panel" id="loginPanel" hidden>
+<h2>Willkommen auf der Kegelbahn!</h2><p>Bitte melde dich mit deinem Gerstengruss-Konto an.</p>
+<a class="link-button" href="anmeldung-test.html">Zur Anmeldung</a>
+</section>
+<section id="lobby" hidden>
+<div class="lobby-top"><h2>Unsere Kegeltische</h2><a class="link-button" href="mitglieder-test.html">Stammtisch</a></div>
+<div class="open-table">
+<div class="open-controls">
+<div><label for="sizeChoice">Spieler</label><select id="sizeChoice"><option value="2">2 Spieler</option><option value="3">3 Spieler</option><option value="4" selected>4 Spieler</option><option value="5">5 Spieler</option><option value="6">6 Spieler</option></select></div>
+<div><label for="modeChoice">Spielvariante</label><select id="modeChoice"><option value="volle">In die Vollen</option><option value="abraeumen">Abräumen</option></select></div>
+<button type="button" class="primary" id="createTable">＋ Tisch eröffnen</button>
+</div>
+<p class="lobby-intro">Zehn Würfe pro Spieler. Freie Plätze werden beim Start mit gekennzeichneten KI-Spielern besetzt.</p>
+</div>
+<div id="tables"></div>
+</section>
+<section id="game" hidden>
+<div class="meta"><span id="round"></span><strong id="phase"></strong><span id="tableSize"></span></div>
+<div class="game-grid">
+<div class="board-column">
+<div id="status" class="status" role="status"><span id="statusText"></span><span id="turnSeconds" hidden></span></div>
+<div class="lane-frame">
+<canvas id="lane" role="img" aria-label="Kegelbahn mit neun Kegeln">Kegelbahn. Der Spielstand und die Wurfergebnisse stehen auch als Text unter dem Bild.</canvas>
+<div class="lane-caption"><span id="laneCaption">Kegelbahn</span><strong id="laneResult">–</strong></div>
+</div>
+<div class="throw-panel" id="throwPanel" hidden>
+<div class="control-row"><label for="aimInput">Richtung</label><strong id="aimLabel">Mitte</strong></div>
+<input type="range" id="aimInput" min="-100" max="100" step="1" value="0" aria-label="Wurfrichtung">
+<div class="aim-scale"><span>Links</span><span>Mitte</span><span>Rechts</span></div>
+<div class="control-row"><label for="manualPower">Wurfstärke</label><strong id="powerLabel">–</strong></div>
+<div class="strength-row"><div class="power" aria-hidden="true"><div id="powerMarker"></div></div><label class="manual-label"><input type="checkbox" id="manualPower"> Manuell</label></div>
+<input type="range" id="powerInput" min="0" max="100" step="1" value="76" aria-label="Wurfstärke manuell einstellen" hidden>
+<button type="button" class="primary" id="throwButton">🎳 Kugel werfen</button>
+</div>
+<button type="button" class="primary" id="returnButton" hidden>👤 Wieder selbst spielen</button>
+<div id="result" hidden><strong id="resultTitle"></strong><p id="resultText"></p><button id="backButton" class="primary">Zurück zum Tisch</button></div>
+<p class="help" id="help"></p>
+</div>
+<aside class="scores-column">
+<h2 class="seats-heading">Punktetafel</h2>
+<div id="seats" class="seats"></div>
+</aside>
+</div>
+<div id="grussText" class="gruss-text" hidden></div>
+<details class="details" id="grussBox" hidden><summary>🍻 Tischgrüße</summary><div id="grussButtons" class="gruss-buttons"></div></details>
+<details class="details" id="detail"><summary>Partieverlauf</summary><ul id="history"></ul></details>
+</section>
+<footer class="footer"><span>Gerstengruss · Keine echten Bierbuchungen</span><button type="button" id="leaveButton" hidden>Partie abbrechen</button></footer>
+</main>
+<dialog id="rulesDialog" aria-labelledby="rulesTitle">
+<h2 id="rulesTitle">🎳 Kegelregeln</h2>
+<p>Zwei bis sechs Spieler. Jeder hat zehn reguläre Würfe. Pro gefallenen Kegel erhältst du ein Holz.</p>
+<p><strong>In die Vollen:</strong> Vor jedem Wurf stehen alle neun Kegel.</p>
+<p><strong>Abräumen:</strong> Jeder Spieler behält sein eigenes Kegelbild. Erst wenn alle neun gefallen sind, werden sie wieder aufgestellt.</p>
+<p><strong>Werfen:</strong> Richtung einstellen, bei der gewünschten Stärke „Kugel werfen“ drücken. Der grüne Bereich ist günstig; mit „Manuell“ kannst du die Stärke auch direkt wählen. Ein bisschen Zufall bleibt.</p>
+<p><strong>Ende:</strong> Die höchsten Gesamtpunkte gewinnen. Bei Gleichstand je ein zusätzlicher Wurf in die Vollen nur für die punktgleichen Führenden, bis einer gewinnt.</p>
+<p>Allein gegen KI gibt es kein Zeitlimit. Bei mehreren echten Spielern hast du 25 Sekunden. Eine KI-Vertretung kannst du jederzeit zurückholen.</p>
+<a class="link-button" href="spielanleitungen.html#kegeln">Ausführliche Spielanleitung</a>
+<form method="dialog"><button class="primary">Alles klar!</button></form>
+</dialog>
+<script type="module" src="kegelbahn-ui.js"></script>
+</body>
+</html>
