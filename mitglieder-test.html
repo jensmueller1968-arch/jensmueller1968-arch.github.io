@@ -403,9 +403,12 @@ main>h2{font-size:clamp(17px,4vw,23px);margin:0 0 12px}
 .stamm-partner-pager button{min-height:38px;font-size:13px;padding:7px}
 @media(max-width:520px){.stamm-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.stamm-profil-kopf{gap:8px;padding:8px;min-height:58px}.stamm-avatar{width:39px;height:39px}.stamm-name{font-size:15px}.stamm-chat{font-size:12px;padding:6px;max-width:94px}.stamm-head{gap:0;padding-right:6px}.stamm-chevron{font-size:15px}}
 
+#prost-hinweis{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10000;max-width:calc(100vw - 28px);width:max-content;padding:12px 18px;border:1px solid #e8c66a;border-radius:12px;background:#3c2416;color:#ffedc5;box-shadow:0 6px 24px #170e08bb;font-size:15px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .15s ease}
+#prost-hinweis.sichtbar{opacity:1}
+@media(prefers-reduced-motion:reduce){#prost-hinweis{transition:none}}
 </style>
 <link rel="stylesheet" href="kneipenholz.css">
-<script defer src="kneipenton.js?v=1"></script>
+<script defer src="kneipenton.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -1823,13 +1826,29 @@ document.getElementById('stamm-operator').addEventListener('toggle',e=>{if(!e.cu
         button.disabled = false;
     }
 });
+  let prostHinweisTimer=null;
+  function prostHinweisLeeren(){
+    clearTimeout(prostHinweisTimer);
+    const box=document.getElementById('prost-hinweis');
+    if(box){box.classList.remove('sichtbar');box.textContent='';}
+  }
+  function prostHinweis(text){
+    prostHinweisLeeren();
+    const box=document.getElementById('prost-hinweis');
+    if(!box)return;
+    box.textContent=text;box.classList.add('sichtbar');
+    prostHinweisTimer=setTimeout(prostHinweisLeeren,3800);
+  }
   async function prostSenden(zielId) {
-  if (!confirm('Möchtest du für 1 virtuelles Bier zuprosten?')) return;
+  const ich=eigeneId;
+  if (!ich || !confirm('Möchtest du für 1 virtuelles Bier zuprosten?')) return;
+  void window.gerstengrussTon?.prepare?.('prost');
 
   const { data, error } = await supabase.rpc(
     'bier_zuprosten',
     { zielmitglied: zielId }
   );
+  if(eigeneId!==ich)return;
 
   if (error || data == null) {
     alert('Zuprosten nicht möglich: ' +
@@ -1837,15 +1856,19 @@ document.getElementById('stamm-operator').addEventListener('toggle',e=>{if(!e.cu
     return;
   }
 
-  alert('🍻 Du hast erfolgreich zugeprostet!');
+  prostHinweis('🍻 Du hast erfolgreich zugeprostet!');
   void window.gerstengrussTon?.play('prost');
   await laden();
 }
   async function prostBeantworten(id, annehmen) {
+  const ich=eigeneId;
+  if(!ich)return;
+  if(annehmen)void window.gerstengrussTon?.prepare?.('prost');
   const { data, error } = await supabase.rpc(
     'zuprosten_beantworten',
     { einladung_id: id, annehmen: annehmen }
   );
+  if(eigeneId!==ich)return;
 
   if (error || data !== true) {
     alert('Antwort nicht möglich: ' +
@@ -1853,9 +1876,7 @@ document.getElementById('stamm-operator').addEventListener('toggle',e=>{if(!e.cu
     return;
   }
 
-  alert(annehmen
-    ? '🍻 Prost!'
-    : 'Einladung abgelehnt.');
+  prostHinweis(annehmen ? '🍻 Prost!' : 'Einladung abgelehnt.');
   if(annehmen) void window.gerstengrussTon?.play('prost');
 
   await laden();
@@ -2841,6 +2862,7 @@ aktualisierungsTimer = setInterval(automatischAktualisieren, 15000);
 suche.addEventListener('input',()=>stammFilterWechsel(true));
 
 function stammAbmelden(){
+  prostHinweisLeeren();
     generation++;
     clearInterval(onlineTimer);
 onlineTimer = null;
@@ -2894,5 +2916,6 @@ supabase.auth.onAuthStateChange((event,session)=>{
 
 laden();
 </script>
+<div id="prost-hinweis" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

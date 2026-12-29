@@ -120,7 +120,7 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
 @media(min-width:720px) and (max-width:799px){.room-grid .signs{grid-template-columns:repeat(4,minmax(0,1fr))}.room-grid .sign strong{font-size:17px}}
 .pub-tone{display:flex;justify-content:center;margin:0 0 8px}.pub-tone button{background:#3d2418;color:#ffe9b2;border:1px solid #d5ab61;border-radius:9px;padding:8px 15px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}.pub-tone button:focus-visible{outline:2px solid #fff3ca;outline-offset:3px}
 </style>
-<script defer src="kneipenton.js?v=1"></script>
+<script defer src="kneipenton.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -226,7 +226,8 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
   }
   function enter(animate){
     if(opening||entrance.hidden)return;
-    if(animate)void window.gerstengrussTon?.play('tuer');
+    // Both deliberate entry actions open the pub, even without animation.
+    void window.gerstengrussTon?.play('tuer');
     if(!animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return;}
     opening=true;
     stage.classList.add("opening");
