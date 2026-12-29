@@ -196,13 +196,15 @@ function paintClock(){
   if(show){const secs=Math.max(0,Math.ceil((c.end-performance.now())/1000));badge.textContent=secs+' s';$('status').classList.toggle('urgent',g.amZug===g.platz&&secs<=10);}
   else $('status').classList.remove('urgent');
 }
+function punkteName(g){return g.wertung==='klassisch'?'Spielpunkte':'Listenpunkte'}
 function tableList(g){
+  $('scoreRule').textContent=g.wertung==='klassisch'?'Klassische Spielpunkte: Gewonnen = Spielwert, verloren = doppelter Spielwert als Minus. Alle anderen erhalten 0.':'Diese bereits laufende Serie behält die bisherige Turnierwertung mit Zusatzpunkten.';
   const tr=el('tr');tr.append(el('th','','Spiel'),el('th','','Ansage'));
   for(const p of g.spieler){const th=el('th','',p.binIch?'Du':p.name);th.title=p.name;tr.append(th)}
   $('listHead').replaceChildren(tr);
   const rows=(g.liste||[]).map(r=>{const row=el('tr');const desc=r.eingepasst?'Eingepasst':(g.spieler[r.allein]?.name||'')+' · '+contractLabel(r.contract)+(r.ueberreizt?' · überreizt':'');
     row.append(el('td','',r.nummer),el('td','',desc));r.delta.forEach(x=>row.append(el('td','',signed(x))));return row;});
-  const total=el('tr');total.append(el('th','','Σ'),el('th','','Listenpunkte'));g.spieler.forEach(p=>total.append(el('th','',signed(p.punkte))));
+  const total=el('tr');total.append(el('th','','Σ'),el('th','',punkteName(g)));g.spieler.forEach(p=>total.append(el('th','',signed(p.punkte))));
   $('listBody').replaceChildren(...rows,total);
 }
 function contractLabel(c){if(!c)return '–';const n=({kreuz:'Kreuz',pik:'Pik',herz:'Herz',karo:'Karo',grand:'Grand',null:'Null'})[c.spiel]||'';return n+(c.stufe==='ouvert'?' ouvert':'')+(c.hand?' Hand':'')+(c.stufe==='schneider'?' Schneider angesagt':c.stufe==='schwarz'?' Schwarz angesagt':'')}
@@ -211,7 +213,7 @@ function resultRender(g){
   if(box.hidden)return;
   if(g.beendet){
     box.append(el('h3','','🏆 '+g.spieler[g.sieger]?.name+' gewinnt die Serie!'));
-    (g.platzierungen||[]).forEach((p,i)=>box.append(el('p','',i+1+'. '+g.spieler[p].name+' · '+signed(g.spieler[p].punkte)+' Listenpunkte')));
+    (g.platzierungen||[]).forEach((p,i)=>box.append(el('p','',i+1+'. '+g.spieler[p].name+' · '+signed(g.spieler[p].punkte)+' '+punkteName(g))));
     box.append(el('p','','Kein Bier wurde abgebucht.'));return;
   }
   const r=g.result;
@@ -219,7 +221,8 @@ function resultRender(g){
   if(!r)return;
   box.append(el('h3','',g.spieler[r.allein].name+' · '+contractLabel(r.contract)),el('p','',(r.gewonnen?'Gewonnen':'Verloren')+(r.ueberreizt?' · überreizt':'')+(r.augen===null?' · '+r.sticheAllein+' Stiche':' · '+r.augen+' Augen')));
   const sp=r.spitzen?(r.spitzen.mit?'Mit ':'Ohne ')+r.spitzen.anzahl+' · Faktor '+r.faktor+' · ':'';
-  box.append(el('p','',sp+'Spielpunkte '+signed(r.spielpunkte)+' · Reizwert '+r.reizwert),el('p','',g.spieler.map((p,i)=>p.name+' '+signed(r.delta[i])).join(' · ')+' Listenpunkte'));
+  box.append(el('p','',sp+'Spielpunkte '+signed(r.spielpunkte)+' · Reizwert '+r.reizwert));
+  if(g.wertung!=='klassisch')box.append(el('p','',g.spieler.map((p,i)=>p.name+' '+signed(r.delta[i])).join(' · ')+' Listenpunkte'));
   if(g.skat?.length){const line=el('div','openhand');line.append(el('span','','Skat:'));g.skat.forEach(c=>line.append(card(c,g.contract)));box.append(line)}
 }
 function decisionRender(g){
@@ -282,7 +285,7 @@ function gameRender(){
   }
   $('table').hidden=false;$('game-meta').hidden=false;$('scoreList').hidden=false;$('leaveButton').hidden=g.beendet;
   $('seriesMeta').textContent='Runde '+g.runde+'/'+g.rundenLimit+' · Spiel '+g.nummer+'/'+g.spielLimit;
-  $('tableMeta').textContent='Tisch '+snapshot.tisch_id+' · '+modusName(g.modus);
+  $('tableMeta').textContent='Tisch '+snapshot.tisch_id+' · '+modusName(g.modus)+(g.wertung==='klassisch'?'':' · Bisherige Wertung');
   const [title,detail,kind]=statusInfo(g);$('status').className='status '+kind;$('statusText').textContent=title;$('statusDetail').textContent=detail;
   const others=g.spieler.filter(p=>!p.binIch).sort((a,b)=>(a.platz-g.platz+g.spieler.length)%g.spieler.length-(b.platz-g.platz+g.spieler.length)%g.spieler.length);
   $('opponents').className='opponents'+(others.length===2?' two':'');$('opponents').replaceChildren(...others.map(p=>seatView(g,p)));
