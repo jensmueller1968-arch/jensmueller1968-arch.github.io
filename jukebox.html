@@ -83,8 +83,9 @@ input::placeholder{color:#c6af92}
     <a class="other" id="other" target="_blank" rel="noopener noreferrer" hidden>Nach diesem Wunschlied bei YouTube suchen ↗</a>
   </div>
 </section>
-<p class="foot">Gerstengruss · Persönliche Musikauswahl · Keine Bierbuchung, kein gemeinsamer Audiostream.<br>Beim Öffnen eines Titels verlässt du Gerstengruss in Richtung YouTube. Dort gelten die Bedingungen von YouTube.</p>
+<p class="foot">Gerstengruss · Persönliche Musikauswahl · Keine Bierbuchung, kein gemeinsamer Audiostream.<br>Beim Öffnen eines Titels verlässt du Gerstengruss in Richtung YouTube. Dort gelten die Bedingungen von YouTube.<br>Bei angemeldeten Mitgliedern zählen wir Musikbox-Aufrufe und Auswahlklicks als Tagesgesamtzahlen, ohne Musiktitel, Suchanfragen oder Mitgliedsdaten in der Statistik.</p>
 </main>
+<script src="kneipenstatistik.js"></script>
 <script>
 (() => {
 "use strict";
@@ -163,6 +164,7 @@ const search=el("search"),genre=el("genre"),decade=el("decade"),songs=el("songs"
 const normalize=s=>s.toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss");
 const url=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 function selected(name){
+  window.gerstengrussStatistik?.("musikwunsch");
   status.textContent="Ausgewählt: "+name+" · Viel Spaß bei YouTube!";
   coin.classList.remove("drop");
   void coin.offsetWidth;
@@ -187,6 +189,7 @@ function render(){
     right.append(play,"YouTube ↗");
     link.append(left,right);
     link.addEventListener("click",()=>selected(artist+" – "+title));
+    link.addEventListener("auxclick",e=>{if(e.button===1)selected(artist+" – "+title);});
     li.append(link);frag.append(li);
   }
   songs.replaceChildren(frag);
@@ -201,7 +204,9 @@ search.addEventListener("input",render);
 genre.addEventListener("change",render);
 decade.addEventListener("change",render);
 other.addEventListener("click",()=>selected(search.value.trim()));
+other.addEventListener("auxclick",e=>{if(e.button===1)selected(search.value.trim());});
 render();
+window.gerstengrussStatistik?.("jukebox");
 })();
 </script>
 </body>

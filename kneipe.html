@@ -110,7 +110,7 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
       <a class="sign" href="kummerkasten.html"><em aria-hidden="true">📮</em><strong>Kummerkasten</strong><small>Lob &amp; Kritik</small></a>
       <button class="sign" id="wc" type="button" aria-haspopup="dialog"><em aria-hidden="true">🚻</em><strong>Toilette</strong><small>Hier entlang →</small></button>
       <a class="sign jukebox-sign" href="jukebox.html"><img src="kneipen-jukebox.webp" alt="" width="640" height="960" loading="lazy" decoding="async"><span><strong>Jukebox</strong><small>Dein Wunschlied ♪</small></span></a>
-      <a class="sign" href="https://www.lieferando.de/" target="_blank" rel="noopener noreferrer" aria-label="Speisekarte – Essen bei Lieferando bestellen, öffnet einen neuen Tab"><em aria-hidden="true">🍽️</em><strong>Speisekarte</strong><small>Zu Lieferando ↗</small></a>
+      <a class="sign" id="speisekarte" href="https://www.lieferando.de/" target="_blank" rel="noopener noreferrer" aria-label="Speisekarte – Essen bei Lieferando bestellen, öffnet einen neuen Tab"><em aria-hidden="true">🍽️</em><strong>Speisekarte</strong><small>Zu Lieferando ↗</small></a>
     </nav>
     </div>
     <div class="bar" aria-hidden="true">Zum Wohl! 🍻</div>
@@ -128,13 +128,14 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
     <button class="skip" id="skip" type="button">Direkt hinein →</button>
   </div>
 </div>
-<p class="foot">Geschlossener Alphatest · Für Mitglieder gelten die bisherigen Zugangsregeln.</p>
+<p class="foot">Geschlossener Alphatest · Für Mitglieder gelten die bisherigen Zugangsregeln.<br>Aufrufe und Klicks von angemeldeten Mitgliedern auf Toilette, Speisekarte und Jukebox zählen wir nur als Tagesgesamtzahlen, ohne Angaben zum einzelnen Mitglied.</p>
 </main>
 <dialog id="toilet" aria-labelledby="toilet-title">
   <h2 id="toilet-title">🚻 Toiletten</h2>
   <img class="toilettenbild" src="kneipen-toiletten.webp" alt="Sauberer, rustikaler Kneipenflur mit zwei Holztüren. Links die Damentoilette, rechts die Herrentoilette, mit eindeutigen Piktogrammen." width="1200" height="800" loading="lazy" decoding="async">
   <form method="dialog"><button type="submit">Zurück in die Kneipe</button></form>
 </dialog>
+<script src="kneipenstatistik.js"></script>
 <script>
 (() => {
   "use strict";
@@ -175,10 +176,19 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
   skip.addEventListener("click",()=>enter(false));
   close.addEventListener("click",()=>showDoor(true));
   wc.addEventListener("click",()=>{
-    if(typeof toilet.showModal==="function") toilet.showModal();
-    else alert("Die virtuelle Toilette ist immer frei! 😄");
+    if(typeof toilet.showModal==="function") {
+      if(toilet.open)return;
+      toilet.showModal();
+      window.gerstengrussStatistik?.("toilette");
+    } else {
+      window.gerstengrussStatistik?.("toilette");
+      alert("Die virtuelle Toilette ist immer frei! 😄");
+    }
   });
   toilet.addEventListener("close",()=>wc.focus());
+  const speisekarte=document.getElementById("speisekarte");
+  speisekarte.addEventListener("click",()=>window.gerstengrussStatistik?.("speisekarte"));
+  speisekarte.addEventListener("auxclick",e=>{if(e.button===1)window.gerstengrussStatistik?.("speisekarte");});
   if(new URLSearchParams(location.search).get("drin")==="1"){close.hidden=false;finish();}
   else showDoor();
 })();
