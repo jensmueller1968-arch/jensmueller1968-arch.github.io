@@ -424,6 +424,8 @@ button.stamm-foto-slot:focus-visible{outline:2px solid #ffe08a;outline-offset:-1
 
 #prost-hinweis{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10000;max-width:calc(100vw - 28px);width:max-content;padding:12px 18px;border:1px solid #e8c66a;border-radius:12px;background:#3c2416;color:#ffedc5;box-shadow:0 6px 24px #170e08bb;font-size:15px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .15s ease}
 #prost-hinweis.sichtbar{opacity:1}
+#prost-hinweis.fehler{background:#58291f;border-color:#ffc1a8;color:#fff4e8}
+button[data-soziale-aktion]:disabled{opacity:.55;cursor:wait}
 @media(prefers-reduced-motion:reduce){#prost-hinweis{transition:none}}
 
 #spielsignal{margin:12px 0 16px;padding:13px;border:1px solid #c9a259;border-radius:12px;background:#302219e8}
@@ -804,6 +806,9 @@ let eigeneId = null;
 let freundschaften = [];
 let eigeneBlockierungen = new Set();
 const blockierVorgaenge = new Set();
+// Eine Aktion pro Mitglied, auch wenn ein automatischer Refresh gerade
+// dieselben Bedienknöpfe neu zeichnet. Abmeldung verwirft alle alten Tokens.
+const sozialeVorgaenge = new Map();
   let zuprosten = [];
   let prostZaehler = null;
   let onlineMitglieder = new Set();
@@ -1679,13 +1684,15 @@ box.append(countdown);
 
       const annehmen = document.createElement('button');
       annehmen.textContent = '🍻 Prost!';
+      sozialeAktionKnopf(annehmen,'prost:'+m.id);
       annehmen.onclick = () =>
-        prostBeantworten(offen.id, true);
+        prostBeantworten(offen.id, true, m.id);
 
       const ablehnen = document.createElement('button');
       ablehnen.textContent = 'Nein, danke';
+      sozialeAktionKnopf(ablehnen,'prost:'+m.id);
       ablehnen.onclick = () =>
-        prostBeantworten(offen.id, false);
+        prostBeantworten(offen.id, false, m.id);
 
       box.append(annehmen, ablehnen);
     }
@@ -1701,7 +1708,8 @@ box.append(countdown);
   if (!befreundet) return;
 
   const button = document.createElement('button');
-  button.textContent = '🍺 Zuprosten (1 Bier)';
+  button.textContent = '🍻 Zuprosten – 1 virtuelles Bier';
+  sozialeAktionKnopf(button,'prost:'+m.id);
   button.onclick = () => prostSenden(m.id);
   box.append(button);
 }
@@ -1969,60 +1977,66 @@ document.getElementById('stamm-operator').addEventListener('toggle',e=>{if(!e.cu
         button.disabled = false;
     }
 });
-  let prostHinweisTimer=null;
-  function prostHinweisLeeren(){
-    clearTimeout(prostHinweisTimer);
-    const box=document.getElementById('prost-hinweis');
-    if(box){box.classList.remove('sichtbar');box.textContent='';}
-  }
-  function prostHinweis(text){
-    prostHinweisLeeren();
-    const box=document.getElementById('prost-hinweis');
-    if(!box)return;
-    box.textContent=text;box.classList.add('sichtbar');
-    prostHinweisTimer=setTimeout(prostHinweisLeeren,3800);
-  }
-  async function prostSenden(zielId) {
-  const ich=eigeneId;
-  if (!ich || !confirm('Möchtest du für 1 virtuelles Bier zuprosten?')) return;
-  void window.gerstengrussTon?.prepare?.('prost');
-
-  const { data, error } = await supabase.rpc(
-    'bier_zuprosten',
-    { zielmitglied: zielId }
-  );
-  if(eigeneId!==ich)return;
-
-  if (error || data == null) {
-    alert('Zuprosten nicht möglich: ' +
-      (error?.message || 'Unbekannter Fehler'));
-    return;
-  }
-
-  prostHinweis('🍻 Du hast erfolgreich zugeprostet!');
-  void window.gerstengrussTon?.play('prost');
-  await laden();
+let prostHinweisTimer=null;
+function prostHinweisLeeren(){
+  clearTimeout(prostHinweisTimer);
+  const box=document.getElementById('prost-hinweis');
+  if(box){box.classList.remove('sichtbar','fehler');box.textContent='';}
 }
-  async function prostBeantworten(id, annehmen) {
-  const ich=eigeneId;
-  if(!ich)return;
-  if(annehmen)void window.gerstengrussTon?.prepare?.('prost');
-  const { data, error } = await supabase.rpc(
-    'zuprosten_beantworten',
-    { einladung_id: id, annehmen: annehmen }
-  );
-  if(eigeneId!==ich)return;
-
-  if (error || data !== true) {
-    alert('Antwort nicht möglich: ' +
-      (error?.message || 'Einladung nicht mehr offen'));
-    return;
+function prostHinweis(text,fehler=false){
+  prostHinweisLeeren();
+  const box=document.getElementById('prost-hinweis');
+  if(!box)return;
+  box.textContent=text;box.classList.toggle('fehler',fehler);box.classList.add('sichtbar');
+  prostHinweisTimer=setTimeout(prostHinweisLeeren,fehler?6500:3800);
+}
+function sozialeAktionKnopf(button,key){
+  button.type='button';button.dataset.sozialeAktion=key;
+  button.disabled=sozialeVorgaenge.has(key);
+}
+function sozialeKnoepfeAktualisieren(key){
+  for(const button of liste.querySelectorAll('button[data-soziale-aktion]')){
+    if(button.dataset.sozialeAktion===key)button.disabled=sozialeVorgaenge.has(key);
   }
-
-  prostHinweis(annehmen ? '🍻 Prost!' : 'Einladung abgelehnt.');
-  if(annehmen) void window.gerstengrussTon?.play('prost');
-
-  await laden();
+}
+async function sozialeAktion(key,rpc,params,erfolg,fehler,{ton=false,pruefen=data=>data===true,detail=false}={}){
+  const ich=eigeneId;
+  if(!ich||ladevorgangLaeuft||sozialeVorgaenge.has(key))return;
+  const token={ich};
+  sozialeVorgaenge.set(key,token);sozialeKnoepfeAktualisieren(key);
+  const gueltig=()=>eigeneId===ich&&sozialeVorgaenge.get(key)===token;
+  try{
+    if(ton)void window.gerstengrussTon?.prepare?.('prost');
+    const {data,error}=await supabase.rpc(rpc,params);
+    if(!gueltig())return;
+    if(error||!pruefen(data)){
+      prostHinweis(fehler+(detail&&error?.message?' '+error.message:''),true);return;
+    }
+    prostHinweis(erfolg);
+    if(ton)void window.gerstengrussTon?.play('prost');
+    // Sperre erst nach der Aktualisierung von Guthaben und Einladungen lösen.
+    await laden();
+  }catch(error){
+    if(gueltig())prostHinweis('Verbindung unterbrochen. Bitte aktualisieren, bevor du es erneut versuchst.',true);
+  }finally{
+    if(sozialeVorgaenge.get(key)===token){sozialeVorgaenge.delete(key);sozialeKnoepfeAktualisieren(key);}
+  }
+}
+async function prostSenden(zielId){
+  // Der Button nennt den Einsatz ausdrücklich. Ein Klick genügt.
+  // Nur aktuelle Freunde ohne offene Einladung dürfen hier senden.
+  if(!eigeneId||!zielId||zielId===eigeneId||eigeneBlockierungen.has(zielId)||!istBefreundet(zielId)
+    ||zuprosten.some(z=>z.status==='offen'&&((z.absender===eigeneId&&z.empfaenger===zielId)||(z.empfaenger===eigeneId&&z.absender===zielId))))return;
+  return sozialeAktion('prost:'+zielId,'bier_zuprosten',{zielmitglied:zielId},
+    '🍻 Du hast erfolgreich zugeprostet!',
+    'Zuprosten nicht möglich.',{ton:true,pruefen:data=>data!=null&&data!==false,detail:true});
+}
+async function prostBeantworten(id,annehmen,partnerId){
+  if(!eigeneId||eigeneBlockierungen.has(partnerId)
+    ||!zuprosten.some(z=>z.id===id&&z.status==='offen'&&z.empfaenger===eigeneId&&z.absender===partnerId))return;
+  return sozialeAktion('prost:'+partnerId,'zuprosten_beantworten',{einladung_id:id,annehmen},
+    annehmen?'🍻 Prost!':'Einladung abgelehnt.',
+    'Antwort nicht möglich. Die Einladung ist eventuell nicht mehr offen.',{ton:annehmen,detail:true});
 }
 function freundschaftAnzeigen(box, m) {
   if (m.id === eigeneId) return;
@@ -2053,92 +2067,41 @@ function freundschaftAnzeigen(box, m) {
   }
 
   box.append(info);
-  if (!f || f.status === 'abgelehnt') {
-  const button = document.createElement('button');
-  button.textContent = '🤝 Freundschaft anfragen';
-  button.onclick = async () => {
-    button.disabled = true;
-
-    const { data, error } = await supabase.rpc(
-  'freundschaft_anfragen',
-  { zielmitglied: m.id }
-);
-
-if (error || data !== true) {
-  alert('Freundschaftsanfrage derzeit nicht möglich. Nach einer Ablehnung gilt eine Wartezeit von 24 Stunden.');
-  button.disabled = false;
-  return;
-}
-
-    await laden();
-  };
-
-  box.append(button);
-}
-  if (f && f.status === 'offen' && f.empfaenger === eigeneId) {
-  for (const annehmen of [true, false]) {
-    const button = document.createElement('button');
-    button.textContent = annehmen
-      ? '🤝 Annehmen'
-      : '❌ Ablehnen';
-
-    button.onclick = async () => {
-      button.disabled = true;
-
-      const { data, error } = await supabase.rpc(
-        'freundschaft_beantworten',
-        {
-          anfrage_id: f.id,
-          annehmen: annehmen
-        }
-      );
-
-      if (error || data !== true) {
-        alert('Aktion fehlgeschlagen.');
-        button.disabled = false;
-        return;
-      }
-
-      await laden();
-    };
-
+  const key='freund:'+m.id;
+  if(!f||f.status==='abgelehnt'){
+    const button=document.createElement('button');
+    button.textContent='🤝 Freundschaft anfragen';sozialeAktionKnopf(button,key);
+    button.onclick=()=>sozialeAktion(key,'freundschaft_anfragen',{zielmitglied:m.id},
+      '🤝 Freundschaftsanfrage gesendet.',
+      'Freundschaftsanfrage derzeit nicht möglich. Nach einer Ablehnung gilt eine Wartezeit von 24 Stunden.');
     box.append(button);
   }
-}
-  if (f && (f.status === 'angenommen' ||
-    (f.status === 'offen' && f.absender === eigeneId))) {
-  const button = document.createElement('button');
-  button.textContent = f.status === 'offen'
-    ? '❌ Anfrage zurückziehen'
-    : 'Freundschaft beenden';
-
-  button.onclick = async () => {
-    if (!confirm(f.status === 'offen'
-    ? 'Möchtest du diese Freundschaftsanfrage wirklich zurückziehen?'
-    : 'Möchtest du diese Freundschaft wirklich beenden?')) {
-      return;
+  if(f&&f.status==='offen'&&f.empfaenger===eigeneId){
+    for(const annehmen of [true,false]){
+      const button=document.createElement('button');
+      button.textContent=annehmen?'🤝 Annehmen':'❌ Ablehnen';
+      sozialeAktionKnopf(button,key);
+      button.onclick=()=>sozialeAktion(key,'freundschaft_beantworten',{anfrage_id:f.id,annehmen},
+        annehmen?'🤝 Freundschaft angenommen.':'Freundschaftsanfrage abgelehnt.',
+        'Freundschaftsanfrage konnte nicht beantwortet werden.');
+      box.append(button);
     }
-
-    button.disabled = true;
-
-    const { data, error } = await supabase.rpc(
-      'freundschaft_beenden',
-      {
-        freundschaft_id: f.id
-      }
-    );
-
-    if (error || data !== true) {
-      alert('Freundschaft konnte nicht beendet werden.');
-      button.disabled = false;
-      return;
-    }
-
-    await laden();
-  };
-
-  box.append(button);
-}
+  }
+  if(f&&(f.status==='angenommen'||(f.status==='offen'&&f.absender===eigeneId))){
+    const button=document.createElement('button');
+    button.textContent=f.status==='offen'?'❌ Anfrage zurückziehen':'Freundschaft beenden';
+    sozialeAktionKnopf(button,key);
+    button.onclick=()=>{
+      if(sozialeVorgaenge.has(key))return;
+      if(!confirm(f.status==='offen'
+        ?'Möchtest du diese Freundschaftsanfrage wirklich zurückziehen?'
+        :'Möchtest du diese Freundschaft wirklich beenden?'))return;
+      return sozialeAktion(key,'freundschaft_beenden',{freundschaft_id:f.id},
+        f.status==='offen'?'Anfrage zurückgezogen.':'Freundschaft beendet.',
+        'Freundschaft konnte nicht beendet werden.');
+    };
+    box.append(button);
+  }
 }
 function istBefreundet(mitgliedId) {
   return freundschaften.some(f =>
@@ -2196,7 +2159,7 @@ async function blockierungAendern(zielId, name) {
 
     if (eigeneId !== ich) return;
     if (error || data !== true) {
-      alert('Blockierung konnte nicht geändert werden.');
+      prostHinweis('Blockierung konnte nicht geändert werden.',true);
       return;
     }
 
@@ -2212,7 +2175,7 @@ async function blockierungAendern(zielId, name) {
     await laden();
   } catch (error) {
     if (eigeneId === ich) {
-      alert('Blockierung konnte nicht geändert werden.');
+      prostHinweis('Blockierung konnte nicht geändert werden.',true);
     }
   } finally {
     blockierVorgaenge.delete(zielId);
@@ -2797,25 +2760,25 @@ function benachrichtigungenAnzeigen(fehler = []) {
         gelesenButton.disabled=true;const ich=eigeneId,aktuell=generation;
         try{const{error}=await supabase.rpc('spielsignal_gelesen',{p_id:meldung.id});if(error)throw error;
           if(ich===eigeneId&&aktuell===generation)await benachrichtigungenLaden();
-        }catch(error){if(ich===eigeneId&&aktuell===generation){gelesenButton.disabled=false;alert('Spielmeldung konnte nicht aktualisiert werden.');}}
+        }catch(error){if(ich===eigeneId&&aktuell===generation){gelesenButton.disabled=false;prostHinweis('Spielmeldung konnte nicht aktualisiert werden.',true);}}
       };
       box.append(text,datum,spielLink,profilButton,gelesenButton);
     } else {
       const gelesenButton = meldungsButton('✓ Gelesen');
       gelesenButton.onclick = async () => {
-        gelesenButton.disabled = true;
-        const { data, error } = await supabase.rpc(
-          'benachrichtigung_gelesen',
-          { nachricht_id: meldung.id }
-        );
-
-        if (error || data !== true) {
-          alert('Benachrichtigung konnte nicht als gelesen markiert werden.');
-          gelesenButton.disabled = false;
-          return;
+        gelesenButton.disabled=true;
+        const ich=eigeneId,aktuell=generation;
+        try{
+          const {data,error}=await supabase.rpc('benachrichtigung_gelesen',{nachricht_id:meldung.id});
+          if(ich!==eigeneId||aktuell!==generation)return;
+          if(error||data!==true)throw Error('Nicht gespeichert');
+          await benachrichtigungenLaden();
+        }catch(error){
+          if(ich===eigeneId&&aktuell===generation){
+            gelesenButton.disabled=false;
+            prostHinweis('Benachrichtigung konnte nicht als gelesen markiert werden.',true);
+          }
         }
-
-        await benachrichtigungenLaden();
       };
       box.append(text, datum);
       if(meldung.absender&&meldung.absender!==eigeneId&&['bier_einladung','bier_angenommen','bier_abgelehnt','bier_abgelaufen','freundschaft_anfrage','freundschaft_angenommen'].includes(meldung.art)){
@@ -3104,6 +3067,7 @@ suche.addEventListener('input',()=>stammFilterWechsel(true));
 
 function stammAbmelden(){
   prostHinweisLeeren();
+  sozialeVorgaenge.clear();
     generation++;
     clearInterval(onlineTimer);
 onlineTimer = null;
