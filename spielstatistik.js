@@ -7,9 +7,14 @@ const games=[
   {id:"42/18",title:"🎲 42/18",sizes:[3,4],success:"Nicht verloren",loss:"Verloren"},
   {id:"10000",title:"🎲 10.000",sizes:[2,3,4],success:"Siege",loss:"Niederlagen"},
   {id:"maexchen",title:"🎲 Mäxchen",sizes:[3,4,5,6],success:"Siege",loss:"Niederlagen"},
+  {id:"dart_301_do",title:"🎯 Dart 301 · Double Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
+  {id:"dart_301_mo",title:"🎯 Dart 301 · Master Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
+  {id:"dart_501_do",title:"🎯 Dart 501 · Double Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
+  {id:"dart_501_mo",title:"🎯 Dart 501 · Master Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
   {id:"kegeln_volle",title:"🎳 Kegeln – In die Vollen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_abraeumen",title:"🎳 Kegeln – Abräumen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"}
 ];
+const dartCategories={siege:"Siege","180er":"180er",high_finishes:"High Finishes",high_finish:"Punkte",short_games:"Short Games",short_game:"Darts"};
 const opponents={ki:"Nur KI-Gegner",menschen:"Nur echte Spieler",gemischt:"Menschen & KI",unbekannt:"Unbekannte Besetzung"};
 const num=new Intl.NumberFormat("de-DE");
 const decimal=new Intl.NumberFormat("de-DE",{maximumFractionDigits:1});
@@ -30,6 +35,15 @@ function parsePrivate(d){
 }
 function sum(rows){const totals=Object.fromEntries(keys.map(k=>[k,0]));for(const r of rows)for(const k of keys)totals[k]+=r[k];return totals}
 function kpi(label,value){const el=e("div","kpi");el.append(e("strong","",num.format(value)),e("span","",label));return el}
+function recordKpi(label,value){const el=e("div","kpi");el.append(e("strong","",value===null?"–":num.format(value)),e("span","",label));return el}
+function dartPrivate(g,article){
+  if(privateData.dartBestError){article.append(e("p","muted","Dart-Bestleistungen konnten nicht geladen werden."));return}
+  const rows=(privateData.dartBest||[]).filter(r=>r.spielart===g.id);
+  const hits=key=>rows.reduce((s,r)=>s+n(r[key]),0);
+  const record=(key,fn)=>{const a=rows.map(r=>r[key]).filter(v=>v!==null&&v!==undefined).map(n);return a.length?fn(...a):null};
+  const grid=e("div","kpis");grid.append(kpi("180er",hits("hundertachtzig")),kpi("High Finishes (>100)",hits("high_finishes")),recordKpi("Höchstes Finish",record("high_finish",Math.max)),kpi("Short Games (<19)",hits("short_games")),recordKpi("Kürzestes Leg (Darts)",record("short_game",Math.min)));
+  article.append(e("h4","","Deine Bestleistungen"),grid,e("p","muted","Abgeschlossene Legs ohne eigene KI-Übernahme; alle KI-Stufen."));
+}
 function card(g,rows){
   const t=sum(rows),article=e("article","game-card"),head=e("div","game-head");
   head.append(e("h3","",g.title));
@@ -42,6 +56,7 @@ function card(g,rows){
   }
   if(t.unbekannt)article.append(e("p","muted",num.format(t.unbekannt)+" beendete Partien ohne auswertbares Ergebnis."));
   article.append(e("p","muted",num.format(t.rang_spiele)+" rangfähige Partien"+(t.rang_spiele?" · "+num.format(t.rang_erfolg)+" "+scoreLabel(g.success):"")));
+  if(g.dart)dartPrivate(g,article);
   if(rows.length){
     const detail=e("details"),list=e("div","group-list");detail.append(e("summary","","Nach Gegnern und Tischgröße"));
     for(const r of rows){
@@ -64,7 +79,7 @@ function renderPrivate(){
 function setControls(){
   $("reload").disabled=busy||loading;
   $("tab-private").disabled=busy||loading;$("tab-rank").disabled=busy||loading;
-  for(const id of ["rank-game","rank-opponents","rank-size","alias","consent-check","consent-save","consent-revoke"])$(id).disabled=busy||loading;
+  for(const id of ["rank-game","rank-opponents","rank-size","dart-rank-category","alias","consent-check","consent-save","consent-revoke"])$(id).disabled=busy||loading;
 }
 function status(text){$("status").textContent=text}
 function consentMessage(text){$("consent-message").textContent=text}
@@ -75,6 +90,8 @@ function renderConsent(){
   $("consent-check-label").hidden=Boolean(alias);$("consent-check").required=!alias;
   $("consent-save").textContent=alias?"Ranglistennamen ändern":"Teilnahme freigeben";
   $("consent-revoke").hidden=!alias;
+  $("consent-note").textContent=g.dart?"Die Freigabe gilt für diese Dartvariante, alle sechs Bestenlisten sowie alle Gegnergruppen und Tischgrößen. Mitglieder sehen deinen gewählten Namen, deine Platzierung und das Ergebnis der gewählten Kategorie ab der ersten passenden Leistung. Auch frühere rangfähige Legs zählen. Du kannst die Teilnahme jederzeit beenden.":"Die Freigabe gilt für diese Spielart und alle Tischgrößen und Gegnergruppen. Ab fünf rangfähigen Partien in einer Gruppe können angemeldete Mitglieder deinen gewählten Namen, deine Anzahl an Partien, Erfolge und Quote sehen. Dabei zählen auch rangfähige Partien seit Einführung der Statistik, die vor deiner Freigabe gespielt wurden. Du kannst die Teilnahme jederzeit beenden.";
+  $("dart-rank-filter").hidden=!g.dart;
 }
 function syncSizes(){
   const g=game(),prev=Number($("rank-size").value);
@@ -83,7 +100,9 @@ function syncSizes(){
   $("rank-size").value=String(sizes.includes(prev)?prev:sizes[0]);
 }
 function rankRule(){
-  const g=game();$("rank-rule").textContent="Mindestens 5 vergleichbare, beendete Partien ohne KI-Übernahme. Sortiert nach "+(g.success==="Nicht verloren"?"Nicht-verloren-Quote":"Siegquote")+", bei gleicher Quote nach Anzahl der Partien. "+(g.success==="Nicht verloren"?"Bei diesem Spiel verlieren nicht alle Mitspieler; mehrere können in derselben Partie nicht verloren haben.":"");
+  const g=game();$("dart-rank-filter").hidden=!g.dart;
+  if(g.dart){$("rank-rule").textContent="Ab der ersten passenden Leistung. Nur vergleichbare Legs ohne KI-Übernahme eines echten Spielers; bei KI-Gegnern Stufe Normal. "+($("dart-rank-category").value==="short_game"?"Weniger Darts sind besser.":"Höherer Wert ist besser.");return}
+  $("rank-rule").textContent="Mindestens 5 vergleichbare, beendete Partien ohne KI-Übernahme. Sortiert nach "+(g.success==="Nicht verloren"?"Nicht-verloren-Quote":"Siegquote")+", bei gleicher Quote nach Anzahl der Partien. "+(g.success==="Nicht verloren"?"Bei diesem Spiel verlieren nicht alle Mitspieler; mehrere können in derselben Partie nicht verloren haben.":"");
 }
 function clearRank(){
   $("rank-list").replaceChildren();$("rank-empty").hidden=true;$("rank-progress").replaceChildren();
@@ -105,27 +124,48 @@ function renderRank(d){
   $("rank-empty").textContent="In dieser Gruppe hat noch niemand zugestimmt und mindestens "+min+" rangfähige Partien beendet.";
   $("rank-status").textContent=count?num.format(count)+" Teilnehmer"+(count>100?" · Top 100 (inkl. Gleichstände) und dein eigener Platz":""):"";
 }
+function renderDartRank(d,category){
+  if(!d||!Array.isArray(d.rangliste)||d.kategorie!==category||!dartCategories[category])throw Error("Ungültige Dart-Rangliste.");
+  const count=n(d.anzahl),nodes=d.rangliste.map(r=>{
+    const rank=n(r.rang),value=n(r.wert),played=n(r.spiele),wins=n(r.siege);
+    if(typeof r.alias!=="string"||!rank||!value||wins>played)throw Error("Ungültiger Ranglisteneintrag.");
+    const li=e("li","rank-row"+(r.mein?" mine":"")+(rank===1?" first":"")),name=e("div");
+    name.append(e("div","rank-name",r.alias+(r.mein?" (Du)":"")),e("div","rank-meta",num.format(played)+" Legs · "+num.format(wins)+" Siege"));
+    const val=e("div","rank-percent",num.format(value));val.append(e("span","",dartCategories[category]));
+    li.append(e("div","place",rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":rank+"."),name,val);return li
+  });
+  clearRank();$("rank-list").append(...nodes);$("rank-empty").hidden=nodes.length>0;
+  $("rank-empty").textContent="Noch keine freigegebene passende Leistung in dieser Gruppe.";
+  $("rank-status").textContent=count?num.format(count)+" Teilnehmer"+(count>100?" · Top 100 (inkl. Gleichstände) und dein eigener Platz":""):"";
+}
 async function loadRank({count=false}={}){
   if(!member||view!=="rank")return;
   const gen=epoch, req=++request;
   const shouldCount=count&&!rankCounted&&!rankCounting;
   if(shouldCount)rankCounting=true;
   const args={p_spielart:game().id,p_gegner:$("rank-opponents").value,p_groesse:Number($("rank-size").value),p_aufruf:shouldCount};
+  const isDart=!!game().dart,category=$("dart-rank-category").value;
+  if(isDart)args.p_kategorie=category;
   clearRank();rankRule();$("rank-status").textContent="Rangliste wird geladen …";
   try{
-    const {data,error}=await supabase.rpc("spielstatistik_rangliste",args);
+    const {data,error}=await supabase.rpc(isDart?"dart_bestliste":"spielstatistik_rangliste",args);
     if(gen!==epoch)return;
     if(error)throw error;
     if(shouldCount)rankCounted=true;
     if(req!==request||view!=="rank")return;
-    renderRank(data);
+    if(isDart)renderDartRank(data,category);else renderRank(data);
   }catch(err){
     if(gen===epoch&&req===request&&view==="rank")$("rank-status").textContent=err?.code==="42501"?"Bitte melde dich erneut an.":"Rangliste konnte nicht geladen werden. Bitte aktualisieren.";
   }finally{if(gen===epoch&&shouldCount)rankCounting=false;}
 }
 async function fetchPrivate(count){
   const {data,error}=await supabase.rpc("spielstatistik_meine",{p_aufruf:count});
-  if(error)throw error;return parsePrivate(data);
+  if(error)throw error;
+  const parsed=parsePrivate(data);parsed.dartBest=[];
+  try{const r=await supabase.rpc("dart_meine_bestleistungen");if(r.error||!Array.isArray(r.data))throw Error("Dart");
+    parsed.dartBest=r.data.map(row=>{for(const k of ["siege","spiele","hundertachtzig","high_finishes","short_games"])n(row[k]);for(const k of ["high_finish","short_game"])if(row[k]!==null)n(row[k]);return row;});
+  }catch{parsed.dartBestError=true}
+  return parsed;
 }
 async function refresh({count=false}={}){
   if(!member||busy||loading)return;
@@ -202,6 +242,7 @@ $("reload").addEventListener("click",()=>void refresh({count:true}));
 $("rank-game").addEventListener("change",()=>{syncSizes();renderConsent();consentMessage("");void loadRank();});
 $("rank-opponents").addEventListener("change",()=>{syncSizes();void loadRank();});
 $("rank-size").addEventListener("change",()=>void loadRank());
+$("dart-rank-category").addEventListener("change",()=>void loadRank());
 $("alias-form").addEventListener("submit",event=>{event.preventDefault();void saveConsent(true);});
 $("consent-revoke").addEventListener("click",()=>void saveConsent(false));
 supabase.auth.onAuthStateChange((event,session)=>{
