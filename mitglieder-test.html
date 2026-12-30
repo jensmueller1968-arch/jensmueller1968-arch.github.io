@@ -822,15 +822,30 @@ const tonSchalter = document.getElementById('ton-schalter');
 let tonKonto = null, tonAenderung = 0, tonPruefungLaeuft = false;
 let tonLetzteIds = [null, null];
 let kummerMeldungen=[],kummerAnzahl=0,kummerTonId=null,kummerTonWartet=false;
+let kummerAntwortMeldungen=[],kummerAntwortAnzahl=0,kummerAntwortTonId=null,kummerAntwortTonWartet=false;
+function kummerAntwortGlockeReset(){
+  kummerAntwortMeldungen=[];kummerAntwortAnzahl=0;kummerAntwortTonId=null;kummerAntwortTonWartet=false;
+}
+function kummerAntwortGlockeAnwenden(d){
+  if(!eigeneId){kummerAntwortGlockeReset();return;}
+  if(!d||!Array.isArray(d.meldungen)||typeof d.letzte_id!=='string'||!/^\d+$/.test(d.letzte_id))throw Error('Kummerkasten-Antwortglocke: ungültige Daten');
+  const id=BigInt(d.letzte_id),anzahl=stammZahl(d.anzahl);
+  const rows=d.meldungen.filter(m=>m&&typeof m.id==='string'&&/^\d+$/.test(m.id)&&Number.isFinite(Date.parse(m.erstellt_am)));
+  if(anzahl<rows.length||rows.length!==d.meldungen.length)throw Error('Kummerkasten-Antwortglocke: ungültige Meldungen');
+  if(kummerAntwortTonId!==null&&rows.some(r=>BigInt(r.id)>kummerAntwortTonId)&&window.gerstengrussTon?.enabled())kummerAntwortTonWartet=true;
+  if(kummerAntwortTonId===null||id>kummerAntwortTonId)kummerAntwortTonId=id;
+  kummerAntwortMeldungen=rows;kummerAntwortAnzahl=anzahl;
+  if(!anzahl)kummerAntwortTonWartet=false;
+}
 function kummerGlockeReset(){
   kummerMeldungen=[];kummerAnzahl=0;kummerTonId=null;kummerTonWartet=false;
 }
 // Noch nicht entsperrtes Audio: Ton erst nach erlaubter Nutzerinteraktion.
 function kummerGlockeTon(){
-  if(!kummerTonWartet||eigeneId!==statistikBetreiberId)return;
-  if(!window.gerstengrussTon?.enabled()){kummerTonWartet=false;return;}
+  if(!eigeneId||(!kummerAntwortTonWartet&&!(kummerTonWartet&&eigeneId===statistikBetreiberId)))return;
+  if(!window.gerstengrussTon?.enabled()){kummerTonWartet=false;kummerAntwortTonWartet=false;return;}
   if(!window.gerstengrussTon.running())return;
-  kummerTonWartet=false;glockenTonSpielen();
+  kummerTonWartet=false;kummerAntwortTonWartet=false;glockenTonSpielen();
 }
 function kummerGlockeAnwenden(d){
   if(eigeneId!==statistikBetreiberId){kummerGlockeReset();return;}
@@ -844,7 +859,6 @@ function kummerGlockeAnwenden(d){
   if(kummerTonId===null||id>kummerTonId)kummerTonId=id;
   kummerMeldungen=rows;kummerAnzahl=anzahl;
   if(!anzahl)kummerTonWartet=false;
-  kummerGlockeTon();
 }
 let tonLetzteEinstellung = window.gerstengrussTon?.enabled() ?? false;
 function tonStandZuruecksetzen() {
@@ -856,7 +870,7 @@ function glockenTonSpielen() { void window.gerstengrussTon?.play('glocke'); }
 window.gerstengrussTon?.subscribe((aktiv, bereit) => {
   if (aktiv !== tonLetzteEinstellung) {
     tonLetzteEinstellung = aktiv;
-    if(!aktiv)kummerTonWartet=false;
+    if(!aktiv){kummerTonWartet=false;kummerAntwortTonWartet=false;}
     tonStandZuruecksetzen();
   }
   if (aktiv && bereit) {void tonNeueEreignissePruefen();kummerGlockeTon();}
@@ -2714,7 +2728,7 @@ function benachrichtigungenAnzeigen(fehler = []) {
   const chatAnzahl = [...ungeleseneChats.values()]
     .reduce((summe, gruppe) => summe + gruppe.anzahl, 0);
   const betreiberKummer=eigeneId===statistikBetreiberId?kummerAnzahl:0;
-  const count = sonstigeAnzahl + chatAnzahl + signalAnzahl + betreiberKummer;
+  const count = sonstigeAnzahl + chatAnzahl + signalAnzahl + betreiberKummer + kummerAntwortAnzahl;
   meldungsAnzahl.textContent = count > 99 ? '99+' : String(count);
   meldungsAnzahl.hidden = !count;
   glocke.setAttribute('aria-label', count
@@ -2727,15 +2741,16 @@ function benachrichtigungenAnzeigen(fehler = []) {
     ...sonstigeMeldungen.map(m => ({ ...m, typ: 'sonstig' })),
     ...signalMeldungen.map(m=>({...m,typ:'spielsignal'})),
     ...(eigeneId===statistikBetreiberId?kummerMeldungen.map(m=>({...m,typ:'kummerkasten'})):[]),
+    ...kummerAntwortMeldungen.map(m=>({...m,typ:'kummerantwort'})),
     ...[...ungeleseneChats].map(([absender, gruppe]) => ({
       absender, ...gruppe, typ: 'chat'
     }))
   ].map(eintrag => ({
     ...eintrag,
-    name: ['spielsignal','kummerkasten'].includes(eintrag.typ)?(eintrag.name||'Ein Mitglied'):(stammName(eintrag.absender) || 'Ein Mitglied')
+    name: eintrag.typ==='kummerantwort'?'Betreiber':['spielsignal','kummerkasten'].includes(eintrag.typ)?(eintrag.name||'Ein Mitglied'):(stammName(eintrag.absender) || 'Ein Mitglied')
   })).sort((a, b) => new Date(b.erstellt_am) - new Date(a.erstellt_am));
 
-  const signatur = JSON.stringify([eintraege, sonstigeAnzahl, signalAnzahl, betreiberKummer, fehler]);
+  const signatur = JSON.stringify([eintraege, sonstigeAnzahl, signalAnzahl, betreiberKummer, kummerAntwortAnzahl, fehler]);
   if (signatur === meldungsSignatur) return;
   meldungsSignatur = signatur;
   meldungsListe.replaceChildren();
@@ -2789,7 +2804,7 @@ function benachrichtigungenAnzeigen(fehler = []) {
     text.textContent = meldung.typ === 'chat'
       ? '💬 ' + meldung.anzahl + (meldung.anzahl === 1
         ? ' neue Nachricht von ' : ' neue Nachrichten von ') + name
-      : meldung.typ==='spielsignal'?'🎲 '+name+' sucht reale Mitspieler für '+SIGNAL_SPIELE[meldung.spiel].name+'!':meldung.typ==='kummerkasten'?'📮 Neue Rückmeldung im Kummerkasten von '+name+'.':(texte[meldung.art] || 'Neue Benachrichtigung');
+      : meldung.typ==='spielsignal'?'🎲 '+name+' sucht reale Mitspieler für '+SIGNAL_SPIELE[meldung.spiel].name+'!':meldung.typ==='kummerkasten'?'📮 Neue Rückmeldung im Kummerkasten von '+name+'.':meldung.typ==='kummerantwort'?'📮 Der Betreiber hat auf deine Rückmeldung im Kummerkasten geantwortet.':(texte[meldung.art] || 'Neue Benachrichtigung');
 
     const datum = document.createElement('small');
     datum.style.color = '#e8c66a';
@@ -2803,15 +2818,16 @@ function benachrichtigungenAnzeigen(fehler = []) {
         chatOeffnen(meldung.absender, name);
       };
       box.append(text, datum, chatButton);
-    } else if(meldung.typ==='kummerkasten'){
-      const kLink=meldungsButton('📮 Zum Kummerkasten');
+    } else if(meldung.typ==='kummerkasten'||meldung.typ==='kummerantwort'){
+      const operatorMeldung=meldung.typ==='kummerkasten';
+      const kLink=meldungsButton(operatorMeldung?'📮 Zum Kummerkasten':'📮 Antwort ansehen');
       kLink.onclick=()=>{location.href='kummerkasten.html';};
       const gelesenButton=meldungsButton('✓ Gelesen');
       gelesenButton.onclick=async()=>{
-        if(gelesenButton.disabled||eigeneId!==statistikBetreiberId)return;
+        if(gelesenButton.disabled||!eigeneId||(operatorMeldung&&eigeneId!==statistikBetreiberId))return;
         gelesenButton.disabled=true;const ich=eigeneId,aktuell=generation;
         try{
-          const{data,error}=await supabase.rpc('kummerkasten_glocke_gelesen',{p_id:meldung.id});
+          const{data,error}=await supabase.rpc(operatorMeldung?'kummerkasten_glocke_gelesen':'kummerkasten_antwortglocke_gelesen',{p_id:meldung.id});
           if(ich!==eigeneId||aktuell!==generation)return;
           if(error||data!==true)throw Error('Nicht gespeichert');
           await benachrichtigungenLaden();
@@ -2858,7 +2874,7 @@ function benachrichtigungenAnzeigen(fehler = []) {
     }
     meldungsListe.append(box);
   }
-  if (sonstigeAnzahl > sonstigeMeldungen.length || signalAnzahl>signalMeldungen.length || betreiberKummer>kummerMeldungen.length) {
+  if (sonstigeAnzahl > sonstigeMeldungen.length || signalAnzahl>signalMeldungen.length || betreiberKummer>kummerMeldungen.length || kummerAntwortAnzahl>kummerAntwortMeldungen.length) {
     const info = document.createElement('p');
     info.textContent = 'Weitere ältere Benachrichtigungen werden nach dem Lesen angezeigt.';
     meldungsListe.append(info);
@@ -2872,7 +2888,7 @@ async function benachrichtigungenLaden() {
   const ich = eigeneId;
 
   const signalStand=signalRevision;
-  const [meldungen, chats, signal, kummer] = await Promise.allSettled([
+  const [meldungen, chats, signal, kummer, antworten] = await Promise.allSettled([
     supabase
       .from('benachrichtigungen')
       .select('id, absender, art, bezug_id, erstellt_am, gelesen_am', { count: 'exact' })
@@ -2882,7 +2898,8 @@ async function benachrichtigungenLaden() {
       .limit(50),
     ungeleseneChatsLaden(ich, aktuell, abfrage),
     supabase.rpc('spielsignal_uebersicht',{p_seite:signalSeite}),
-    ich===statistikBetreiberId?supabase.rpc('kummerkasten_glocke_uebersicht'):Promise.resolve(null)
+    ich===statistikBetreiberId?supabase.rpc('kummerkasten_glocke_uebersicht'):Promise.resolve(null),
+    supabase.rpc('kummerkasten_antwortglocke_uebersicht')
   ]);
 
   if (aktuell !== generation || eigeneId !== ich ||
@@ -2915,6 +2932,12 @@ async function benachrichtigungenLaden() {
       kummerGlockeAnwenden(kummer.value.data);
     }catch(error){fehler.push('Kummerkasten-Meldungen konnten nicht aktualisiert werden.');console.warn('Kummerkasten-Glocke:',error);}
   }else kummerGlockeReset();
+  try{
+    if(antworten.status!=='fulfilled'||antworten.value.error)throw Error('Kummerkasten-Antwortglocke nicht erreichbar');
+    kummerAntwortGlockeAnwenden(antworten.value.data);
+  }catch(error){fehler.push('Kummerkasten-Antwortmeldungen konnten nicht aktualisiert werden.');console.warn('Kummerkasten-Antwortglocke:',error);}
+  // Wenn beide Arten gleichzeitig eintreffen, nur ein Glockenton.
+  kummerGlockeTon();
   try{await meldungsNamenLaden(ich,aktuell,abfrage);}catch(error){
     if(aktuell===generation&&eigeneId===ich&&abfrage===meldungsAbfrage){meldungsNamen.clear();meldungsNamenSchluessel='';meldungsNamenZeit=0;}
   }
@@ -3157,6 +3180,7 @@ onlineMitglieder.clear();
     stammReset();
     signalReset();
     kummerGlockeReset();
+    kummerAntwortGlockeReset();
     tonStandZuruecksetzen();
     chatFensterSchliessen();
 meldungsAbfrage++;
