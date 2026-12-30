@@ -1818,6 +1818,7 @@ function statistikAnzeigen(daten, zeitraum) {
     ['🎯 27-Partien gestartet', a.bob27],
     ['🎱 Billard-Partien gestartet', a.billard],
     ['🃏 Schafkopf-Serien gestartet', a.schafkopf],
+    ['⚙️ Flipper-Partien gestartet', a.flipper],
     ['🎳 Kegel-Partien gestartet', a.kegeln],
     ['📮 Kummerkasten-Einsendungen', a.kummerkasten],
     ['📌 Schwarzes Brett · Aufrufe', a.schwarzesbrett],
@@ -1900,6 +1901,9 @@ function statistikAnzeigen(daten, zeitraum) {
     ['Billard-Partien noch laufend¹', d.billard_laufend],
     ['Billard-Partien mit 2 realen Mitgliedern gestartet', d.billard_mehrere_mitglieder],
     ['Schafkopf-Serien beendet¹', d.schafkopf_fertig],
+    ['Flipper-Partien beendet¹', d.flipper_fertig],
+    ['Flipper-Partien abgebrochen¹', d.flipper_abgebrochen],
+    ['Flipper-Partien noch laufend¹', d.flipper_laufend],
     ['Schafkopf-Serien abgebrochen¹', d.schafkopf_abgebrochen],
     ['Schafkopf-Serien noch laufend¹', d.schafkopf_laufend],
     ['Schafkopf-Serien mit mindestens 2 realen Mitgliedern gestartet', d.schafkopf_mehrere_mitglieder],
@@ -1996,7 +2000,7 @@ async function statistikLaden() {
   statistikAktualisieren.disabled = true;
   statistikMeldung.textContent = 'Statistik wird geladen …';
   try {
-    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_schafkopf',{p_zeitraum:zeitraum});
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_flipper',{p_zeitraum:zeitraum});
     if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
     if (error) throw error;
     statistikAnzeigen(data,zeitraum);
