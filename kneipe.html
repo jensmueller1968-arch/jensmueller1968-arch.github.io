@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#382013">
 <title>Gerstengruss – Kneipeneingang</title>
 <link rel="stylesheet" href="kneipenholz.css">
+<link rel="preload" href="kneipen-eingang-foto.webp" as="image">
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff4d7;background:#29160e}
 *{box-sizing:border-box}
@@ -39,21 +40,7 @@ a{color:inherit}
 .bar{margin:17px auto 0;max-width:580px;height:37px;border-top:6px solid #c28b4d;border-bottom:3px solid #2a1308;border-radius:6px 6px 0 0;background:linear-gradient(#562e16b2,#2d150dcc),url("kneipenholz.webp") center/550px;box-shadow:0 -4px 10px #160c0650;color:#ffe0a6;font:700 14px/28px Georgia,serif}
 .room-bottom{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:12px auto 0}
 .room-bottom a,.room-bottom button{padding:9px 12px;min-height:44px;background:#28160cbd;border:1px solid #c39b65;border-radius:8px;font-size:14px;text-decoration:none;color:#f4dcb3}
-.entrance{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;perspective:1200px;background:radial-gradient(ellipse at 50% 30%,#bb7c3840,transparent 58%),linear-gradient(#190c06a8,#1b0d06dc),url("kneipenholz.webp") center/750px;transition:opacity .68s ease;z-index:5}
-.arch{width:min(79%,300px);height:min(88%,415px);position:relative;border:clamp(8px,2.4vw,16px) solid #a47743;border-radius:48% 48% 6px 6px/18% 18% 6px 6px;background:#160b06;box-shadow:0 0 0 4px #271307,0 0 0 8px #55301b,0 13px 20px #000b,inset 0 0 16px #100703}
-.door{position:absolute;inset:0;border:4px solid #48250f;border-radius:inherit;overflow:hidden;transform-origin:left center;transition:transform .68s cubic-bezier(.27,.59,.22,1),filter .65s;backface-visibility:hidden;background:linear-gradient(90deg,#21100388,transparent 13%,transparent 84%,#21100377),repeating-linear-gradient(90deg,#0004 0 2px,#e6a96744 3px 5px,transparent 6px 42px),linear-gradient(130deg,#c99b6244,#38200e55),url("kneipenholz.webp") center/520px;box-shadow:inset 0 0 0 3px #da9d5755,inset 0 0 25px #211006b0}
-.door::after{content:"";position:absolute;inset:12px 12px;border:3px solid #3e210e;box-shadow:inset 0 0 0 2px #af7c40a0;border-radius:inherit;pointer-events:none}
-.door-sign{position:absolute;inset:12% 9% auto;padding:10px 4px 12px;background:linear-gradient(#d3a75d,#97662d);border:3px double #f1d08b;border-radius:5px;box-shadow:0 3px 8px #2412059c;color:#2d190b;text-shadow:0 1px #ffdc9140;font:800 clamp(20px,5.1vw,26px)/1.12 Georgia,serif;z-index:1}
-.door-sign span{display:block;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.05em;margin-bottom:5px}
-.window{position:absolute;left:21%;right:21%;top:40%;height:24%;border:5px solid #503019;border-radius:10px;background:linear-gradient(90deg,transparent 47%,#643b22 48% 52%,transparent 53%),linear-gradient(0deg,transparent 47%,#643b22 48% 52%,transparent 53%),radial-gradient(ellipse at 65% 35%,#ffe4a1,#c4873d 56%,#75481c 100%);box-shadow:0 0 18px #f9ba5677,inset 0 0 12px #2c130765}
-.handle{position:absolute;top:57%;right:6%;width:13px;height:44px;border-radius:7px;background:linear-gradient(90deg,#85602c,#ffe9a9 48%,#754918);box-shadow:1px 2px 4px #200f08}
-.handle::after{content:"";position:absolute;right:5px;top:15px;width:29px;height:8px;border-radius:5px;background:linear-gradient(#ffe8b1,#ab7734 55%,#6b461e)}
-.door-open{position:absolute;bottom:9%;left:10%;width:80%;min-height:53px;padding:12px 8px;border:2px solid #ffdc8d;border-radius:9px;background:linear-gradient(#ffe8a5,#dfae55);color:#2c190c;font:800 17px/1.2 system-ui,sans-serif;box-shadow:0 4px 12px #170900aa;z-index:3}
-.door-open:hover{background:#ffedb9}
 .skip{position:absolute;bottom:8px;right:8px;min-height:44px;padding:9px 11px;background:#28170cce;border:1px solid #ad8b59;border-radius:8px;color:#ffe2a4;font-size:13px;z-index:3}
-.stage.opening .door{transform:rotateY(-103deg);filter:brightness(.7)}
-.stage.opening .entrance{opacity:0;pointer-events:none;background:transparent}
-.stage.opening .arch{background:transparent}
 .foot{font-size:13px;color:#edd3ae;margin:15px auto 0}
 dialog{max-width:min(400px,calc(100vw - 32px));border:2px solid #e2bd76;padding:20px;border-radius:16px;background:#352013;color:#fff4d8;text-align:center;box-shadow:0 7px 40px #0009}
 dialog::backdrop{background:#140b05b8}
@@ -137,6 +124,28 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
 }
 .stage.door-closed .qualm i{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.qualm{display:none!important}}
+
+/* Fotografischer Eingang — die Türfläche ist exakt auf das Foto ausgerichtet. */
+.stage{--entrance-height:clamp(350px,calc(100dvh - 135px),520px)}
+.stage.door-closed{max-width:calc(var(--entrance-height)*1.5 + 10px);margin-inline:auto}
+.stage.door-closed .room{height:var(--entrance-height)}
+.entrance{display:block;background:#1a110b;perspective:none;transition:opacity .32s ease;}
+.entrance-scene{position:absolute;top:0;left:50%;height:100%;width:auto;aspect-ratio:3/2;transform:translateX(-50%);background:#352016 url("kneipen-eingang-foto.webp") center/100% 100% no-repeat}
+.entrance .arch{position:absolute;left:35.09114583%;top:16.30859375%;width:30.20833333%;height:75.68359375%;border:0;border-radius:0;box-shadow:none;background:#27150c;perspective:850px;overflow:hidden}
+.entrance .arch::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#12080577,transparent 35%,transparent 65%,#14090488),url("gerstenbaron-theke-neutral.webp") 48% center/cover no-repeat;box-shadow:inset 0 0 30px 6px #180b04d0}
+.entrance .door{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none;background:#412716 url("kneipen-eingang-foto.webp") 50.27985075% 67.06827309%/331.03448276% 132.12903226% no-repeat;transform-origin:left center;backface-visibility:hidden;transition:transform .68s cubic-bezier(.27,.59,.22,1),filter .65s}
+.entrance .door::after{content:none}
+.entrance .door-open{position:absolute;inset:0;display:grid;place-items:end center;width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:0 6px 6%;background:transparent;box-shadow:none;color:#fff4d0;cursor:pointer}
+.entrance .door-open span{max-width:100%;min-height:44px;padding:10px 16px;display:grid;place-items:center;background:linear-gradient(#492a15ed,#241409f5);border:1px solid #d6ad70;border-radius:7px;box-shadow:0 4px 12px #100703a8,inset 0 1px 0 #f6d79e35;color:#fff2cc;font:700 clamp(13px,3.8vw,17px)/1.2 Georgia,serif;text-shadow:0 1px 2px #160a03;white-space:nowrap;transition:background .15s,box-shadow .15s}
+.entrance .door-open:hover{background:transparent}
+.entrance .door-open:hover span,.entrance .door-open:focus-visible span{background:#774c25;box-shadow:0 0 15px #e3b36b70}
+.entrance .door-open:focus-visible{outline:3px solid #ffdc8d;outline-offset:-3px}
+.entrance .skip{background:#24150eea;border-color:#967344;color:#f8e6c6;box-shadow:0 2px 6px #10090488}
+.stage.opening .entrance{opacity:0;pointer-events:none;transition-delay:.35s;background:#1a110b}
+.stage.opening .arch{background:#27150c}
+.stage.opening .door{transform:rotateY(-103deg);filter:brightness(.7)}
+@media(max-width:649px){.stage{--entrance-height:min(clamp(350px,calc(100dvh - 135px),520px),calc((100vw - 34px)*1.48))}.entrance .skip{font-size:11px;min-height:36px;padding:7px 8px;bottom:5px;right:5px}.entrance .door-open span{min-height:42px;padding:8px 11px}}
+@media(prefers-reduced-motion:reduce){.entrance,.entrance .door{transition:none!important}}
 </style>
 <script defer src="kneipenton.js?v=2"></script>
 </head>
@@ -176,12 +185,11 @@ dialog button{border:1px solid #e8c66a;background:#ffe08a;color:#29160d;padding:
     <div class="room-bottom"><a href="anmeldung-test.html">Anmelden / Registrieren</a><button type="button" id="closeDoor" hidden>🚪 Zur Eingangstür</button></div>
   </section>
   <div id="entrance" class="entrance" hidden>
-    <div class="arch">
-      <div class="door" id="door">
-        <div class="door-sign"><span>VIRTUELLE KNEIPE</span>Gerstengruss</div>
-        <div class="window" aria-hidden="true"></div>
-        <div class="handle" aria-hidden="true"></div>
-        <button class="door-open" id="openDoor" type="button" aria-controls="room" aria-expanded="false">🚪 Tür öffnen</button>
+    <div class="entrance-scene">
+      <div class="arch">
+        <div class="door" id="door">
+          <button class="door-open" id="openDoor" type="button" aria-label="Eingangstür zum Gerstenbaron öffnen" aria-controls="room" aria-expanded="false"><span>Tür öffnen →</span></button>
+        </div>
       </div>
     </div>
     <button class="skip" id="skip" type="button">Direkt hinein →</button>
