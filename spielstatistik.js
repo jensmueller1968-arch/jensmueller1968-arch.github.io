@@ -6,6 +6,7 @@ const games=[
   {id:"skat",title:"🃏 Skat",sizes:[3,4],success:"Siege",loss:"Niederlagen"},
   {id:"42/18",title:"🎲 42/18",sizes:[3,4],success:"Nicht verloren",loss:"Verloren"},
   {id:"10000",title:"🎲 10.000",sizes:[2,3,4],success:"Siege",loss:"Niederlagen"},
+  {id:"maexchen",title:"🎲 Mäxchen",sizes:[3,4,5,6],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_volle",title:"🎳 Kegeln – In die Vollen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_abraeumen",title:"🎳 Kegeln – Abräumen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"}
 ];
