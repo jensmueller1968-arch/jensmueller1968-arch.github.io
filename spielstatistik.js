@@ -11,6 +11,7 @@ const games=[
   {id:"dart_301_mo",title:"🎯 Dart 301 · Master Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
   {id:"dart_501_do",title:"🎯 Dart 501 · Double Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
   {id:"dart_501_mo",title:"🎯 Dart 501 · Master Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
+  {id:"cricket",title:"🎯 Klassisches Cricket",sizes:[2,3,4],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_volle",title:"🎳 Kegeln – In die Vollen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_abraeumen",title:"🎳 Kegeln – Abräumen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"}
 ];
