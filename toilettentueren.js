@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const tueren = ["damen", "herren"];
   const namen = {damen:"Damentoilette",herren:"Herrentoilette"};
-  // Eigene Sprüche. Für alle Besucher gilt derselbe Berliner Kalendertag.
+  // Eigene Sprüche: alle 6 Stunden nach Berliner Uhrzeit, je Tür unterschiedlich.
   const sprueche = [
     "Wer hier länger sitzt als am Stammtisch, hat die falsche Kneipenstrategie.",
     "Kurze Sitzung, lange Freundschaft.",
@@ -24,7 +24,7 @@
     "Ideen kommen einem überall. Besprechungen bitte am Stammtisch.",
     "Das wichtigste Getränk auf diesem Tisch ist die Seife.",
     "Wer hier Skat spielt, hat drei Mitspieler zu viel.",
-    "Bei uns hat sogar die Toilette eine Wartezeit. Nur kein Trinkgeld.",
+    "Bei uns hat sogar die Toilette eine Wartezeit. Die Chefin duldet keine Dauerbesetzer.",
     "Auch ein König braucht manchmal eine Pause.",
     "Hier ist der VIP-Bereich: Very Important Pause.",
     "Bierdeckel gehören auf den Tisch, nicht auf den Spülkasten.",
@@ -53,7 +53,7 @@
     "Wer Ordnung hält, muss sich nebenan nicht entschuldigen.",
     "Hier gibt es weder Karten noch Würfel. Nur einen sehr guten Grund zu sitzen.",
     "Wer draußen wartet, freut sich über eine schnelle Nachricht: Frei!",
-    "Den besten Spruch gibt es morgen. Du musst nicht so lange warten.",
+    "Den nächsten Spruch gibt es in ein paar Stunden. Du musst nicht so lange warten.",
     "Bitte keine Reservierung für nächsten Freitag hinterlassen.",
     "Heute bleiben wir sauber. Morgen auch.",
     "Ein echter Kneipengänger findet die Toilette auch ohne Karte.",
@@ -67,16 +67,124 @@
     "So viel Ruhe gibt es am Stammtisch selten. Genieß sie kurz.",
     "Den nächsten Wurf bitte auf der Kegelbahn.",
     "Eine saubere Kabine ist das schönste Kompliment an den nächsten Gast.",
-    "Auch der Spruch des Tages braucht ab und zu eine Pause.",
+    "Auch ein Klospruch braucht ab und zu eine Pause.",
     "Wer hier Maibock sucht, sollte wieder an die Theke gehen.",
-    "Tür zu, Ruhe rein. Tür auf, gute Laune raus."
+    "Tür zu, Ruhe rein. Tür auf, gute Laune raus.",
+    "Sitzungsbeginn ohne Tagesordnung. Sitzungsende bitte mit Spülung.",
+    "Die Tür ist zu. Deine Geheimnisse haben Hausrecht.",
+    "Der einzige Platz, an dem auch ein Stammtischpräsident allein abstimmt.",
+    "Wer hier die Zeitung liest, hat die falsche Abteilung gefunden.",
+    "Ein kurzer Aufenthalt ist der längste Freundschaftsdienst für Wartende.",
+    "Die Toilettenpapierrolle ist kein endloses Geschäftsmodell.",
+    "Falls dir nichts einfällt: Die Spülung löst zumindest ein Problem.",
+    "Die Wände haben Ohren, aber zum Glück kein WLAN.",
+    "Hier ist das einzige Hinterzimmer, in dem wir keine Geheimverhandlungen führen.",
+    "Ein guter Wirt kennt seine Gäste. Hier kennt er lieber nur die Belegungsanzeige.",
+    "Die einzige Rechnung hier: einmal rein, einmal raus.",
+    "Ein freier Platz ist noch keine Einladung zum Dauersitzen.",
+    "Einmal kurz Abschalten – die Welt dreht sich auch ohne dich weiter.",
+    "Wer jetzt ans Tuppen denkt, hat die Kneipe wirklich ins Herz geschlossen.",
+    "Der Porzellanthron ist keine Beförderung.",
+    "Die Königsdisziplin: sauber hinterlassen, ohne dass es jemand bemerkt.",
+    "Falls der Spiegel dich anlacht: Das ist guter Service.",
+    "Die halbe Miete ist ein voller Seifenspender.",
+    "Unser Sanitärbereich hat keine Verlängerung nach Elfmeterschießen.",
+    "Ein kleines Geschäft braucht keinen großen Geschäftsbericht.",
+    "Das ist kein Ort für einen Jahresrückblick.",
+    "Die Reinigungskraft bewertet keine Kunstwerke, aber die Sauberkeit.",
+    "Die Tür hat einen Griff. Das Problem einen Ausweg.",
+    "Hier bekommt jeder eine Auszeit, ganz ohne rote Karte.",
+    "Die beste Nachricht an den Nachfolger: Alles in Ordnung.",
+    "Die beste Toilette ist die, die du nicht lange suchen musst.",
+    "Hier darfst du in Ruhe nachdenken. Nur die Lösungen bitte mit rausnehmen.",
+    "Wer eine lange Rede vorbereitet, sollte das am Stammtisch tun.",
+    "Kein Bierdeckel kann eine Sitzung hier verlängern.",
+    "Wir haben zwei Türen und unendlich viele Gründe, höflich zu bleiben.",
+    "Das ist kein Trainingslager für das nächste Sitzmarathon-Finale.",
+    "Ein wenig Privatsphäre ist auch Luxus.",
+    "Der Tisch draußen wartet. Und die Mitspieler erst recht.",
+    "Der Spülkasten ist der einzige Mitarbeiter, der immer das letzte Wort hat.",
+    "Hier gilt: keine Ausreden, nur Ausgänge.",
+    "Für ein sauberes Ende ist jeder selbst verantwortlich.",
+    "Wasser läuft. Zeit läuft. Der Stammtisch läuft hoffentlich auch.",
+    "Wer hier sein Handy vergisst, hat wenigstens einen guten Grund zurückzukommen.",
+    "Bitte keine Tupp-Regeln auf die Fliesen schreiben.",
+    "Dieser Sitzplatz hat keine Rangliste. Zum Glück.",
+    "Wer den Spiegel poliert, gewinnt keinen Pokal, aber Sympathiepunkte.",
+    "Der einzige Wettbewerb hier: Wer lässt den Raum am ordentlichsten zurück?",
+    "Gedanken abschweifen lassen ist okay. Wasser laufen lassen eher nicht.",
+    "Dieser Platz ist nicht für ein Dauerabo geeignet.",
+    "Nach dem Toilettengang ist vor dem Prost.",
+    "Kleine Pause, großer Auftritt zurück in der Kneipe.",
+    "Ein stilles Örtchen ist kein Lesezirkel.",
+    "Wir haben keinen Türsteher – dafür eine Tür, die man schließen kann.",
+    "Der Gerstenbaron schenkt ein, aber die Seife dosierst du selbst.",
+    "Ein stiller Moment ist manchmal das lauteste Geschenk.",
+    "Die Toilette ist keine Hotline. Bitte nicht in der Warteschleife bleiben.",
+    "Hier werden keine Würfel geworfen. Das ist nebenan.",
+    "Die besten Ideen kann man nicht bestellen. Händewaschen schon.",
+    "Die Beschilderung stimmt. Jetzt fehlt nur noch das Zielwasser.",
+    "Das wichtigste Ritual hier hat nichts mit Bier zu tun.",
+    "Manche Geschichten gehören an den Stammtisch. Diese vielleicht nicht.",
+    "Eine Sitzung ohne Vorsitzenden ist wunderbar unkompliziert.",
+    "Wer seine Hände wäscht, bekommt von der Reinigungskraft gedanklich Applaus.",
+    "Hier wird keine Rechnung aufgemacht, höchstens eine Tür.",
+    "Bitte so sauber verlassen, dass sogar die Chefin nichts zu meckern hat.",
+    "Die Ruhe hier ist inklusive. Die Dauer ist begrenzt.",
+    "Jede Runde hat ein Ende. Auch diese.",
+    "Es gibt bessere Plätze, um einen Highscore aufzustellen.",
+    "Kein Pokerface nötig. Die Tür ist geschlossen.",
+    "Heute schon gelächelt? Der Spiegel wartet.",
+    "Wenn du die Spülung hörst, ist das kein Signal zum Mitwürfeln.",
+    "Ein bisschen Anstand ist günstiger als jede Hausmeisterstunde.",
+    "Hier ist der Empfang besser als die Aussicht.",
+    "Wir hatten über einen Fernseher nachgedacht. Die Wartezeit hat dagegen gestimmt.",
+    "Die Reinigungskraft hat Feierabend verdient. Hilf ihr dabei.",
+    "Hier brauchst du keinen Spielpartner. Wirklich nicht.",
+    "Gute Stimmung beginnt auch mit einer sauberen Türklinke.",
+    "Wer sich hier versteckt, verliert womöglich seinen Stammtischplatz.",
+    "Manche Dinge regeln sich von selbst. Die Spülung eher nicht.",
+    "Kein Wunder, dass wir ausgerechnet hier so viele gute Ideen haben.",
+    "Die Toilette hat keinen Dresscode, aber eine Benimmregel.",
+    "Kein Mensch sitzt gern im Wartezimmer. Auch nicht vor dieser Tür.",
+    "Hier gibt es keine Auszeichnung fürs Durchhalten.",
+    "Die erste Runde draußen verpasst du nur, wenn du dich hier häuslich einrichtest.",
+    "Die beste Abkürzung zur Theke führt durch Händewaschen.",
+    "Das Wasser hier ist gratis. Die gute Laune hoffentlich auch.",
+    "Ein Königreich für eine freie Kabine! Du hast gerade eins bekommen.",
+    "Die Chefin hat geprüft: Der Thron ist sauber.",
+    "Wer gerade ein Problem gelöst hat, darf sich danach die Hände waschen.",
+    "Unser Kummerkasten hängt draußen. Bitte nicht mit diesem Papierkorb verwechseln.",
+    "Welches Kneipenspiel passt hier? Keins. Genau deshalb ist es so ruhig.",
+    "Es gibt keine dumme Frage. Nur die Frage, ob du bald fertig bist.",
+    "Man kann vieles auf die lange Bank schieben. Dies bitte nicht.",
+    "Hier läuft der Countdown nicht rückwärts bis zum Feierabend.",
+    "Dein Sitznachfolger braucht keinen Erlebnisbericht. Nur einen sauberen Sitz.",
+    "Der beste Blick in die Zukunft: die offene Tür nach dem Händewaschen.",
+    "Keine Panik: Der Wirt zapft auch ohne deine Aufsicht.",
+    "Die Klofrau kennt keine Geheimtipps fürs Billard. Dafür kennt sie jede Ecke.",
+    "Das ist der einzige Raum, in dem der Spruch wichtiger ist als der Punktestand.",
+    "Ein kurzer Besuch und ein sauberer Abschied: Das ist echtes Kneipenglück.",
+    "Wenn du jetzt die Rangliste suchst, bist du falsch abgebogen."
   ];
-  const quoteFor = date => {
+  const hourBerlin=new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",hour:"2-digit",hourCycle:"h23"});
+  const quoteFor = (date,tuer,now=new Date()) => {
     const day = Date.parse(date+"T00:00:00Z");
     if (!Number.isFinite(day)) throw Error("Tagesdatum fehlt.");
-    const i = Math.floor(day/86400000);
-    return sprueche[((i % sprueche.length)+sprueche.length)%sprueche.length];
+    const hour=Number(hourBerlin.formatToParts(now).find(p=>p.type==="hour")?.value);
+    const interval=Math.min(3,Math.floor(hour/6));
+    const i=Math.floor(day/86400000)*4+interval;
+    const pairs=sprueche.length/2, pair=((i%pairs)+pairs)%pairs;
+    return {text:sprueche[pair*2+(tuer==="herren"?1:0)],hour:interval*6};
   };
+  function paintQuote(date,tuer){
+    const q=quoteFor(date,tuer);
+    $("wc-quote").textContent=q.text;
+    const label=new Date(date+"T12:00:00Z").toLocaleDateString("de-DE",{timeZone:"Europe/Berlin",day:"numeric",month:"long",year:"numeric"});
+    const pad=n=>String(n).padStart(2,"0");
+    $("wc-quote-date").textContent=label+" · "+pad(q.hour)+":00–"+pad(q.hour+6)+":00 Uhr";
+    $("wc-quote-date").dateTime=date+"T"+pad(q.hour)+":00";
+  }
   let generation=0, lease=null, kabinen=null, client=null, session=false, busy=false;
   let polling=null, timer=null, pollTimer=null, animationTimer=null;
   // Polling und Aktionen serialisieren, damit eine ältere Antwort nichts überschreibt.
@@ -128,7 +236,7 @@
         if(lease){
           const own=result.kabinen[lease.tuer];
           if(!own?.mein){lease=null;hall();note("Die Kabine ist wieder frei.");paint();}
-          else lease.until=performance.now()+own.rest*1000;
+          else{lease.until=performance.now()+own.rest*1000;paintQuote(result.tag,lease.tuer);}
         }
       }catch(e){if(alive(g)){kabinen=null;paint();note(e.message+" Neuer Versuch folgt.");}}
     });
@@ -162,9 +270,7 @@
         setStatus(result);
         if(!result.ok||!result.kabinen[tuer]?.mein){note(result.meldung||"Die Tür ist gerade nicht frei.");return;}
         lease={tuer,token,until:performance.now()+result.kabinen[tuer].rest*1000};
-        $("wc-quote").textContent=quoteFor(result.tag);
-        $("wc-quote-date").textContent=new Date(result.tag+"T12:00:00Z").toLocaleDateString("de-DE",{timeZone:"Europe/Berlin",day:"numeric",month:"long",year:"numeric"});
-        $("wc-quote-date").dateTime=result.tag;
+        paintQuote(result.tag,tuer);
         $("wc-inside-title").textContent=namen[tuer];
         $("wc-door-"+tuer).classList.add("reveal");
         const reveal=()=>{
