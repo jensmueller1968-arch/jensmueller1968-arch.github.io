@@ -304,38 +304,35 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin:20px 0 5px}
 <p>10.000 ist ein Würfelspiel, bei dem du entscheidest: sichere ich meine Punkte oder riskiere ich einen weiteren Wurf?</p>
 <nav class="toc" aria-label="10.000 – Kapitel"><a href="#z-wertung">Punktetabelle</a><a href="#z-spielzug">Spielzug</a><a href="#z-nullwurf">Nullwurf</a><a href="#z-ende">Schlussrunde</a></nav>
 <section id="z-wertung" class="chapter"><h3>1. Welche Würfel bringen Punkte?</h3>
-<p>Einzelne Einsen und Fünfen zählen immer. Andere Augen zählen nur als Drilling oder als Teil einer der beiden Sonderkombinationen.</p>
-<div class="table-scroll"><table><thead><tr><th>Wurf</th><th>Punkte</th></tr></thead><tbody>
-<tr><td>⚀ Eine Eins</td><td>100</td></tr><tr><td>⚄ Eine Fünf</td><td>50</td></tr>
-<tr><td>⚀ ⚀ ⚀ Drei Einsen</td><td>1.000</td></tr><tr><td>⚁ ⚁ ⚁ Drei Zweien</td><td>200</td></tr><tr><td>⚂ ⚂ ⚂ Drei Dreien</td><td>300</td></tr><tr><td>⚃ ⚃ ⚃ Drei Vieren</td><td>400</td></tr><tr><td>⚄ ⚄ ⚄ Drei Fünfen</td><td>500</td></tr><tr><td>⚅ ⚅ ⚅ Drei Sechsen</td><td>600</td></tr>
-<tr><td>⚀ ⚁ ⚂ ⚃ ⚄ ⚅ Straße</td><td>1.000</td></tr><tr><td>⚁ ⚁ ⚂ ⚂ ⚅ ⚅ Drei verschiedene Paare (Beispiel)</td><td>1.000</td></tr>
-</tbody></table></div>
-<p><strong>Vier oder fünf gleiche:</strong> Der Drilling zählt nicht doppelt. Vier Zweien sind beispielsweise 200 Punkte; nur drei davon werden festgelegt. Bei vier Einsen zählen der Drilling und die zusätzliche Eins zusammen 1.100 Punkte. Sechs gleiche Würfel sind zwei Drillinge, also z. B. sechs Zweien = 400 Punkte.</p>
+<p>Einzelne Einsen und Fünfen zählen immer. Andere Augen zählen ab drei gleichen Würfeln oder als Teil einer Sonderkombination.</p>
+<div class="table-scroll"><table><thead><tr><th>Augen</th><th>Einzeln</th><th>3 gleich</th><th>4 gleich</th><th>5/6 gleich</th></tr></thead><tbody><tr><td>⚀</td><td>100</td><td>1.000</td><td>1.000</td><td>10.000</td></tr><tr><td>⚁</td><td>–</td><td>200</td><td>2.000</td><td>20.000</td></tr><tr><td>⚂</td><td>–</td><td>300</td><td>3.000</td><td>30.000</td></tr><tr><td>⚃</td><td>–</td><td>400</td><td>4.000</td><td>40.000</td></tr><tr><td>⚄</td><td>50</td><td>500</td><td>5.000</td><td>50.000</td></tr><tr><td>⚅</td><td>–</td><td>600</td><td>6.000</td><td>60.000</td></tr></tbody></table></div>
+<p><strong>Straße (1–6) und drei verschiedene Paare:</strong> je 1.000 Punkte. Vier gleiche Würfel zählen Augenzahl × 1.000. Drei und vier Einsen zählen jeweils 1.000 Punkte. Pasche dürfen sofort gewertet werden, ohne Bestätigungswurf.</p>
+<p><strong>Fünf oder sechs gleiche:</strong> Augenzahl × 10.000 Punkte. Der Wurf wird sofort angeschrieben, zusammen mit bisherigen Zugpunkten und einer eventuell übrigen Eins oder Fünf. Die restlichen Spieler beenden die laufende Runde. Beispiel: fünf Dreien = 30.000 Punkte.</p>
 <p>Alle Kombinationen müssen mit einem einzigen Wurf fallen. Würfel, die du schon festgelegt hast, kannst du nicht mit späteren Würfen zu einem Drilling zusammenfassen. Kein Würfel darf doppelt gewertet werden.</p>
 </section>
 <section id="z-spielzug" class="chapter"><h3>2. Dein Spielzug – Schritt für Schritt</h3>
 <div class="step-list">
 <div class="step"><span class="number">1</span><p><strong>Würfeln:</strong> Du beginnst deinen Zug mit sechs Würfeln.</p></div>
 <div class="step"><span class="number">2</span><p><strong>Punkte sammeln:</strong> Tippe die Würfel an, die zählen sollen. Lege sie fest. Der Vorschlag hilft dir bei der Auswahl, entscheidet aber nicht für dich.</p></div>
-<div class="step"><span class="number">3</span><p><strong>Entscheiden:</strong> Ab 200 Zugpunkten kannst du anschreiben. Damit sind die Punkte sicher und der nächste Spieler ist dran. Bei weniger als 200 musst du weiterwürfeln.</p></div>
-<div class="step"><span class="number">4</span><p><strong>Weiterwürfeln:</strong> Nur die übrigen Würfel werden geworfen. Sind alle sechs gewertet, stehen dir wieder sechs Würfel zur Verfügung. Die Zugpunkte bleiben erhalten. Du darfst auch nach sechs gewerteten Würfeln anschreiben, wenn du mindestens 200 Punkte hast.</p></div>
+<div class="step"><span class="number">3</span><p><strong>Entscheiden:</strong> Ab 350 Zugpunkten kannst du anschreiben. Damit sind die Punkte sicher und der nächste Spieler ist dran. Bei weniger als 350 musst du weiterwürfeln.</p></div>
+<div class="step"><span class="number">4</span><p><strong>Weiterwürfeln:</strong> Nur die übrigen Würfel werden geworfen. Sind alle sechs gewertet, stehen dir wieder sechs Würfel zur Verfügung. Die Zugpunkte bleiben erhalten. Du darfst auch nach sechs gewerteten Würfeln anschreiben, wenn du mindestens 350 Punkte hast.</p></div>
 </div>
-<div class="example"><h4>Beispiel: 250 sichere Punkte</h4>
+<div class="example"><h4>Beispiel: Erst 250 Zugpunkte</h4>
 <div class="dice-row"><span class="die kept">⚀</span><span class="die kept">⚀</span><span class="die kept">⚄</span><span class="die">⚁</span><span class="die">⚂</span><span class="die">⚅</span></div>
-<p>Du legst die beiden Einsen und die Fünf fest: 100 + 100 + 50 = 250. Du kannst jetzt 250 Punkte anschreiben oder mit den drei übrigen Würfeln dein Glück versuchen.</p></div>
+<p>Du legst die beiden Einsen und die Fünf fest: 100 + 100 + 50 = 250. Das reicht noch nicht zum Anschreiben. Würfle mit den drei übrigen Würfeln weiter. Erzielst du beispielsweise eine weitere Eins, hast du 350 Zugpunkte und darfst sie sichern.</p></div>
 </section>
 <section id="z-nullwurf" class="chapter"><h3>3. Was ist ein Nullwurf?</h3>
-<div class="example"><h4>Beispiel: Du riskierst die 250 Punkte</h4><div class="dice-row"><span class="die">⚁</span><span class="die">⚃</span><span class="die">⚅</span></div><p>Keine Eins, keine Fünf, kein Drilling. Dein gesamter Zug endet mit 0 Punkten. Die zuvor in dieser Partie angeschriebenen Punkte bleiben erhalten.</p></div>
+<div class="example"><h4>Beispiel: Du musst mit 250 Punkten weiterwürfeln</h4><div class="dice-row"><span class="die">⚁</span><span class="die">⚃</span><span class="die">⚅</span></div><p>Keine Eins, keine Fünf, kein Drilling. Dein gesamter Zug endet mit 0 Punkten. Die zuvor in dieser Partie angeschriebenen Punkte bleiben erhalten.</p></div>
 <p>Das ist der Reiz von 10.000: Je weniger Würfel übrig sind, desto riskanter wird ein weiterer Wurf.</p>
 </section>
 <section id="z-ende" class="chapter"><h3>4. Wann ist die Partie vorbei?</h3>
-<p>Am Anfang wird ausgelost, wer beginnt. Diese Reihenfolge bleibt für die ganze Partie gleich. Sobald jemand beim Anschreiben 10.000 erreicht oder überschreitet, spielt ihr die laufende Runde zu Ende. Nur wer in dieser Runde noch nicht dran war, darf nachwürfeln.</p>
+<p>Am Anfang wird ausgelost, wer beginnt. Diese Reihenfolge bleibt für die ganze Partie gleich. Sobald jemand beim Anschreiben 10.000 erreicht oder überschreitet (auch bei fünf oder sechs Gleichen), spielt ihr die laufende Runde zu Ende. Nur wer in dieser Runde noch nicht dran war, darf nachwürfeln.</p>
 <div class="example"><h4>Beispiel am Vierertisch</h4>
 <table><thead><tr><th>Reihenfolge</th><th>Schlussrunde</th></tr></thead><tbody><tr><td>1. Startspieler</td><td>Schon gespielt</td></tr><tr><td>2. Spieler</td><td>10.200 Punkte</td></tr><tr><td>3. Spieler</td><td>Darf noch spielen</td></tr><tr><td>4. Spieler</td><td>Darf noch spielen</td></tr></tbody></table>
 <p>Danach endet die Partie. So haben alle gleich viele Spielzüge. Hätte der vierte Spieler als Erster 10.000 erreicht, gäbe es keinen Nachwurf.</p></div>
 <p><strong>Gleichstand auf Platz 1:</strong> Nur die punktgleichen Führenden spielen je einen weiteren vollständigen Zug mit sechs Würfeln. Der höchste Stechwert gewinnt. Bei erneutem Gleichstand wird mit den weiterhin Gleichstehenden wiederholt. Die normalen Gesamtpunkte werden dabei nicht verändert.</p>
 </section>
-<div class="callout"><strong>Online:</strong> Wähle einen Zweier-, Dreier- oder Vierertisch. Alle realen Mitspieler müssen bereit sein. Freie Plätze werden mit gekennzeichneten KI-Spielern gefüllt. Allein gegen KI hast du keine Zugfrist. Bei mehreren echten Spielern hast du 25 Sekunden pro Entscheidung. Danach vertritt dich die KI vorübergehend. Über „Wieder selbst spielen“ kannst du deinen eigenen Platz jederzeit zurückholen. Alle Würfel werden serverseitig zufällig erzeugt. Tischgrüße sind für Partien mit mehreren realen Spielern verfügbar. Im Alphatest wird kein Bier abgebucht.</div>
+<div class="callout"><strong>Online:</strong> Wähle einen Zweier-, Dreier- oder Vierertisch. Alle realen Mitspieler müssen bereit sein. Freie Plätze werden mit gekennzeichneten KI-Spielern gefüllt. Allein gegen KI hast du keine Zugfrist. Bei mehreren echten Spielern hast du 25 Sekunden pro Entscheidung. Danach vertritt dich die KI vorübergehend. Über „Wieder selbst spielen“ kannst du deinen eigenen Platz jederzeit zurückholen. Alle Würfel werden serverseitig zufällig erzeugt. Tischgrüße sind für Partien mit mehreren realen Spielern verfügbar. Im Alphatest wird kein Bier abgebucht. Bereits laufende Partien werden nach den bisherigen Regeln beendet; die neuen Regeln gelten ab dem nächsten Spiel.</div>
 <div class="actions"><a class="button primary" href="zehntausend.html">🎮 Jetzt 10.000 spielen</a><a class="button" href="spiele.html">Zu den Spielen</a></div>
 </article>
 

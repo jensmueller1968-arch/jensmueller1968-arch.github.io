@@ -142,7 +142,7 @@ header{flex-wrap:wrap}
 #centralCoasters{font-size:11px;max-width:40%;overflow-wrap:anywhere}
 .status.bust{background:#7c2d25;color:#fff4d8;border:1px solid #efb294}
 .rules-table{width:100%;border-collapse:collapse;font-size:15px}
-.rules-table td{padding:5px;border-bottom:1px solid #b78e5166}
+.rules-table td,.rules-table th{padding:5px 3px;border-bottom:1px solid #b78e5166}.rules-table th{font-size:12px;text-align:left}#neueWertung .rules-table{font-size:clamp(11px,3vw,15px)}
 .rules-table td:last-child{text-align:right;font-weight:800}
 .gruss-text{padding:5px 8px;color:#ffe098;background:#0e3528;border-radius:8px;font-size:12px;margin-top:8px;overflow-wrap:anywhere}
 #grussBox{margin:8px 0;font-size:13px;color:var(--gold)}
@@ -198,20 +198,24 @@ header{flex-wrap:wrap}
 </div>
 <details id="grussBox" hidden><summary>💬 Tischgrüße</summary><div id="grussButtons" class="gruss-buttons"></div></details>
 <details id="detail"><summary>Spielverlauf</summary><ul id="history"></ul></details>
-<div class="bottom"><span id="help">200 Punkte zum Anschreiben.</span><button id="leaveButton" class="danger">Übungspartie abbrechen</button></div>
+<div class="bottom"><span id="help">350 Punkte zum Anschreiben.</span><button id="leaveButton" class="danger">Übungspartie abbrechen</button></div>
 </section>
 </main>
 <dialog id="rulesDialog" aria-labelledby="rulesTitle">
 <h2 id="rulesTitle">So spielen wir 10.000</h2>
 <p>Zwei bis vier Spieler, sechs Würfel, Ziel: mindestens 10.000 Punkte. Der Startspieler wird ausgelost und bleibt für die ganze Partie gleich.</p>
 <h3>Würfeln, sammeln oder sichern</h3>
-<ol><li>Wirf sechs Würfel. Wähle mindestens einen Punktewürfel oder eine gültige Kombination und lege die Auswahl fest.</li><li>Schreibe ab 200 Zugpunkten an oder würfle mit den übrigen Würfeln weiter. Gezählt werden nur Kombinationen aus demselben Wurf.</li><li>Wenn alle sechs gewertet sind, darfst du wieder mit sechs Würfeln weiterwürfeln. Die bisherigen Zugpunkte bleiben erhalten.</li><li>Nullwurf? Der gesamte aktuelle Zug ist verloren. Bereits angeschriebene Punkte bleiben.</li></ol>
+<ol><li>Wirf sechs Würfel. Wähle mindestens einen Punktewürfel oder eine gültige Kombination und lege die Auswahl fest.</li><li>Schreibe ab <span id="regelMinimum">350</span> Zugpunkten an oder würfle mit den übrigen Würfeln weiter. Gezählt werden nur Kombinationen aus demselben Wurf.</li><li>Wenn alle sechs gewertet sind, darfst du wieder mit sechs Würfeln weiterwürfeln. Die bisherigen Zugpunkte bleiben erhalten.</li><li>Nullwurf? Der gesamte aktuelle Zug ist verloren. Bereits angeschriebene Punkte bleiben.</li></ol>
 <h3>Wertung</h3>
-<table class="rules-table"><tbody>
+<div id="neueWertung"><table class="rules-table"><thead><tr><th>Augen</th><th>Einzeln</th><th>3 gleich</th><th>4 gleich</th><th>5/6 gleich</th></tr></thead><tbody><tr><td>⚀</td><td>100</td><td>1.000</td><td>1.000</td><td>10.000</td></tr><tr><td>⚁</td><td>–</td><td>200</td><td>2.000</td><td>20.000</td></tr><tr><td>⚂</td><td>–</td><td>300</td><td>3.000</td><td>30.000</td></tr><tr><td>⚃</td><td>–</td><td>400</td><td>4.000</td><td>40.000</td></tr><tr><td>⚄</td><td>50</td><td>500</td><td>5.000</td><td>50.000</td></tr><tr><td>⚅</td><td>–</td><td>600</td><td>6.000</td><td>60.000</td></tr></tbody></table>
+<p>Straße (1–6) und drei verschiedene Paare: je 1.000 Punkte. Fünf oder sechs gleiche in einem Wurf werden sofort angeschrieben, einschließlich eventueller übriger Eins/Fünf und bisheriger Zugpunkte. Die Schlussrunde läuft trotzdem bis zum letzten Spieler weiter.</p><p>Pasche müssen nicht bestätigt werden. Alle Kombinationen müssen in einem Wurf fallen; kein Würfel zählt doppelt.</p>
+</div>
+<div id="alteWertung" hidden><p>Diese bereits laufende Partie verwendet noch die bisherigen Regeln.</p><table class="rules-table"><tbody>
 <tr><td>⚀ einzeln</td><td>100</td></tr><tr><td>⚄ einzeln</td><td>50</td></tr>
 <tr><td>⚀ ⚀ ⚀</td><td>1.000</td></tr><tr><td>⚁ ⚁ ⚁</td><td>200</td></tr><tr><td>⚂ ⚂ ⚂</td><td>300</td></tr><tr><td>⚃ ⚃ ⚃</td><td>400</td></tr><tr><td>⚄ ⚄ ⚄</td><td>500</td></tr><tr><td>⚅ ⚅ ⚅</td><td>600</td></tr>
 <tr><td>⚀ ⚁ ⚂ ⚃ ⚄ ⚅ Straße</td><td>1.000</td></tr><tr><td>3 verschiedene Paare</td><td>1.000</td></tr></tbody></table>
 <p>Vier oder fünf gleiche Würfel zählen als ein Drilling; übrige Einsen und Fünfen zählen zusätzlich einzeln. Sechs gleiche sind zwei Drillinge. Straße und drei Paare müssen in einem Wurf fallen; keine doppelte Wertung derselben Würfel.</p>
+</div>
 <h3>Schlussrunde und Stechen</h3><p>Erreicht jemand 10.000 oder mehr, spielen nur noch die nachfolgenden Spieler bis zum ursprünglichen Startspieler. Wer dann die meisten Punkte hat, gewinnt. Bei Gleichstand spielen nur die punktgleichen Führenden je einen neuen Zug; der beste Stechzug gewinnt, bei erneutem Gleichstand wird wieder gestochen. Die normalen Gesamtpunkte bleiben dabei unverändert.</p>
 <p>Allein gegen KI hast du keine Zugfrist. Bei mehreren echten Spielern hast du 25 Sekunden pro Entscheidung. Bei Ablauf übernimmt die KI vorübergehend. Mit „Wieder selbst spielen“ holst du deinen eigenen Platz zurück. Keine Bierabbuchungen im Alphatest.</p>
 <p><a href="spielanleitungen.html#wuerfel10000" target="_blank" rel="noopener" class="link-button">Ausführliche Anleitung für Anfänger</a></p>
@@ -231,24 +235,25 @@ const GRUESSE={hallo:'👋 Hallo zusammen!',viel_glueck:'🎲 Viel Glück!',pros
 const fmt=n=>Number(n).toLocaleString('de-DE');
 function augenOK(a){return Array.isArray(a)&&a.length<=6&&a.every(v=>Number.isInteger(v)&&v>=1&&v<=6)}
 // Wert ALLER ausgewählten Würfel; null bedeutet: mindestens ein Würfel zählt nicht.
-function punkte(a){
+function punkte(a,version=2){
  if(!augenOK(a)||!a.length)return null;
  const c=Array(7).fill(0);for(const v of a)c[v]++;
  if(a.length===6&&(c.slice(1).every(n=>n===1)||c.slice(1).filter(n=>n===2).length===3))return 1000;
  let wert=0;
  for(let v=1;v<=6;v++){
+   if(version===2&&c[v]>=4){wert+=v*(c[v]>=5?10000:1000);continue}
    wert+=Math.floor(c[v]/3)*(v===1?1000:v*100);
    const rest=c[v]%3;
    if(v===1)wert+=rest*100;else if(v===5)wert+=rest*50;else if(rest)return null;
  }
  return wert||null;
 }
-function gueltigeAuswahlen(a){
+function gueltigeAuswahlen(a,version=2){
  if(!augenOK(a))throw Error('Ungültige Würfel');
  const result=[];
  for(let mask=1;mask<(1<<a.length);mask++){
    const indices=a.flatMap((_,i)=>mask&(1<<i)?[i]:[]);
-   const wert=punkte(indices.map(i=>a[i]));if(wert!==null)result.push({indices,wert});
+   const wert=punkte(indices.map(i=>a[i]),version);if(wert!==null)result.push({indices,wert});
  }
  return result;
 }
@@ -280,7 +285,7 @@ async function edgeCall(body){
   if(data.tisch){
     const vorher=snapshot?.partie;
     snapshot=data.tisch;grussEnd=performance.now();const g=snapshot.partie,id=g?.id??null;
-    const rollSoundKey=p=>p?.turn?.wurf?.length?p.id+':'+p.turn.serie+':'+p.turn.anzahl:p?.letzterZug?.patzer?p.id+':patzer:'+p.runde+':'+p.letzterZug.p+':'+(p.spieler?.[p.letzterZug.p]?.zuege??''):null;
+    const rollSoundKey=p=>p?.turn?.wurf?.length?p.id+':'+p.turn.serie+':'+p.turn.anzahl:(p?.letzterZug?.patzer||p?.letzterZug?.spezial)?p.id+':wurfende:'+p.runde+':'+p.letzterZug.p+':'+(p.spieler?.[p.letzterZug.p]?.zuege??''):null;
     const neuerWurf=rollSoundKey(g);
     if(!document.hidden && ((body.aktion==='zug'&&body.zug==='wuerfeln'&&data.ok)||
        (body.aktion==='laden'&&g&&vorher?.id===g.id&&neuerWurf&&neuerWurf!==rollSoundKey(vorher)))) void window.gerstengrussTon?.play('wuerfel');
@@ -448,13 +453,13 @@ function gameRender(){
     const animate=!!key&&key!==rollKey;rollKey=key;
     $('rollDice').replaceChildren(...(t.wurf.length?t.wurf.map((v,i)=>{const node=makeDie(v,g.can?.festlegen?'pick':'normal',i);if(animate)node.classList.add('rolling');return node}):Array.from({length:t.rest},()=>makeDie(null))));
   }else{
-    rollKey=null;$('status').className='status '+(g.letzterZug?.patzer&&!g.beendet?'bust':'done');$('statusText').textContent=g.beendet?'🏆 Partie beendet':g.letzterZug?.patzer?'Nullwurf – Zug vorbei':'Zug abgeschlossen';
+    rollKey=null;$('status').className='status '+(g.letzterZug?.patzer&&!g.beendet?'bust':'done');$('statusText').textContent=g.beendet?'🏆 Partie beendet':g.letzterZug?.patzer?'Nullwurf – Zug vorbei':g.letzterZug?.spezial?'🎉 Fünf oder sechs Gleiche!':'Zug abgeschlossen';
     const result=$('result');result.replaceChildren(el('h2','',g.meldung));
     if(g.beendet){result.append(el('p','','Nur eine virtuelle Testrunde. Es wird nichts verbucht.'))}
-    else if(g.letzterZug?.patzer){const row=el('div','dice-row');for(const v of g.letzterZug.wurf)row.append(makeDie(v));result.append(row)}
+    else if(g.letzterZug?.patzer||g.letzterZug?.spezial){const row=el('div','dice-row');for(const v of g.letzterZug.wurf)row.append(makeDie(v));result.append(row)}
   }
   $('history').replaceChildren(...(g.log??[]).map(m=>el('li','',m)));
-  $('help').textContent=g.spieler[g.platz]?.kiVertretung?'Die KI vertritt dich vorübergehend. Hole deinen Platz zurück, wenn du wieder bereit bist.':g.stechen?'Stechen: Nur die punktgleichen Führenden spielen.':g.schlussrunde?'Die laufende Runde wird zu Ende gespielt.':'Pro Zug mindestens 200 Punkte zum Anschreiben.';
+  $('help').textContent=g.spieler[g.platz]?.kiVertretung?'Die KI vertritt dich vorübergehend. Hole deinen Platz zurück, wenn du wieder bereit bist.':g.stechen?'Stechen: Nur die punktgleichen Führenden spielen.':g.schlussrunde?'Die laufende Runde wird zu Ende gespielt.':'Pro Zug mindestens '+(g.minimum??200)+' Punkte zum Anschreiben.';
   for(const b of $('grussButtons').querySelectorAll('button'))b.disabled=manualPending;
   updateActions();paintClock();paintGruesse();
 }
@@ -469,9 +474,9 @@ function updateActions(){
     btn('✍ '+fmt(g.turn.punkte)+' anschreiben','secondary',()=>doMove('anschreiben'),!g.can.anschreiben);return;
   }
   if(g.can?.festlegen){
-    const chosen=[...selection].sort((a,b)=>a-b),score=punkte(chosen.map(i=>g.turn.wurf[i]));
+    const chosen=[...selection].sort((a,b)=>a-b),score=punkte(chosen.map(i=>g.turn.wurf[i]),g.regelVersion??1);
     btn(score!==null?'+'+fmt(score)+' festlegen':chosen.length?'Auswahl zählt nicht':'Punktewürfel auswählen','primary',()=>doMove('festlegen',chosen),score===null);
-    const best=gueltigeAuswahlen(g.turn.wurf).sort((a,b)=>b.wert-a.wert||b.indices.length-a.indices.length)[0];
+    const best=gueltigeAuswahlen(g.turn.wurf,g.regelVersion??1).sort((a,b)=>b.wert-a.wert||b.indices.length-a.indices.length)[0];
     if(best)btn('💡 Vorschlag: '+fmt(best.wert),'secondary',()=>{selection=new Set(best.indices);gameRender()});
     return;
   }
@@ -613,7 +618,12 @@ $('leaveButton').onclick=()=>{
   if(!confirm('Diese Übungspartie für alle am Tisch abbrechen? Es wird kein Bier abgebucht.'))return;
   manual(()=>edgeCall({aktion:'abbrechen',tisch_id:snapshot.tisch_id,partie_id:g.id}))
 };
-$('rulesButton').onclick=()=>$('rulesDialog').showModal();
+$('rulesButton').onclick=()=>{
+  const legacy=gameMode&&snapshot?.partie&&(snapshot.partie.regelVersion??1)!==2;
+  $('regelMinimum').textContent=legacy?'200':'350';
+  $('neueWertung').hidden=!!legacy;$('alteWertung').hidden=!legacy;
+  $('rulesDialog').showModal();
+};
 supabase.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'){++authGeneration;member=null;clearTimeout(timer);snapshot=null;gameMode=false;lobby={mein_tisch:null,tische:[]};showMessage('Bitte erneut anmelden.',false,Infinity);render()}
   else if(event==='SIGNED_IN'&&session?.user&&session.user.id!==member?.id)setTimeout(init,0)
