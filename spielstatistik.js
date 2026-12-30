@@ -13,6 +13,7 @@ const games=[
   {id:"dart_501_mo",title:"🎯 Dart 501 · Master Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
   {id:"cricket",title:"🎯 Klassisches Cricket",sizes:[2,3,4],success:"Siege",loss:"Niederlagen"},
   {id:"bob27",title:"🎯 Bob’s 27",sizes:[1,2,3,4],success:"Siege / geschafft",loss:"Niederlagen",bob27:true},
+  {id:"billard",title:"🎱 Billard – 8-Ball",sizes:[2],success:"Siege",loss:"Niederlagen",billard:true},
   {id:"kegeln_volle",title:"🎳 Kegeln – In die Vollen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_abraeumen",title:"🎳 Kegeln – Abräumen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"}
 ];
@@ -108,6 +109,9 @@ function syncSizes(){
   const op=$("rank-opponents"),solo=Array.from(op.options).find(o=>o.value==="solo");
   solo.hidden=!g.bob27;solo.disabled=!g.bob27;
   if(!g.bob27&&op.value==="solo")op.value="ki";
+  const mixed=Array.from(op.options).find(o=>o.value==="gemischt");
+  if(mixed){mixed.hidden=!!g.billard;mixed.disabled=!!g.billard}
+  if(g.billard&&op.value==="gemischt")op.value="ki";
   const sizes=g.sizes.filter(size=>g.bob27?(op.value==="solo"?size===1:size>1&&(op.value!=="gemischt"||size>=3)):(op.value!=="gemischt"||size>=3));
   $("rank-size").replaceChildren(...sizes.map(s=>{const el=e("option","",s===1?"Einzeltraining":s+" Plätze");el.value=String(s);return el;}));
   $("rank-size").value=String(sizes.includes(prev)?prev:sizes[0]);
@@ -115,6 +119,7 @@ function syncSizes(){
 function rankRule(){
   const g=game();$("dart-rank-filter").hidden=!g.dart;$("bob27-rank-filter").hidden=!g.bob27;
   if(g.bob27){$("rank-rule").textContent="Ab der ersten passenden Leistung. Getrennt nach Einzeltraining, Gegnergruppe und Tischgröße. Nur faire Partien ohne KI-Übernahme; mit KI Stufe Mittel. Höchste Punktzahl zählt nach allen 21 Aufnahmen im Plus.";return}
+  if(g.billard){$("rank-rule").textContent="Mindestens 5 vergleichbare, beendete Partien ohne KI-Übernahme. Getrennt nach Mensch oder KI (nur Stufe Mittel). Sortiert nach Siegquote, bei gleicher Quote nach Anzahl der Partien.";return}
   if(g.dart){$("rank-rule").textContent="Ab der ersten passenden Leistung. Nur vergleichbare Legs ohne KI-Übernahme eines echten Spielers; bei KI-Gegnern Stufe Normal. "+($("dart-rank-category").value==="short_game"?"Weniger Darts sind besser.":"Höherer Wert ist besser.");return}
   $("rank-rule").textContent="Mindestens 5 vergleichbare, beendete Partien ohne KI-Übernahme. Sortiert nach "+(g.success==="Nicht verloren"?"Nicht-verloren-Quote":"Siegquote")+", bei gleicher Quote nach Anzahl der Partien. "+(g.success==="Nicht verloren"?"Bei diesem Spiel verlieren nicht alle Mitspieler; mehrere können in derselben Partie nicht verloren haben.":"");
 }

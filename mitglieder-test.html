@@ -519,7 +519,7 @@ button[data-soziale-aktion]:disabled{opacity:.55;cursor:wait}
     <p id="signal-eigen" role="status">Mitspielersuche wird geladen …</p>
     <div class="signal-steuerung">
       <select id="signal-spiel" aria-label="Gewünschtes Spiel">
-        <option value="tuppen">Tuppen</option><option value="skat">Skat</option><option value="4218">42/18</option><option value="10000">10.000</option><option value="kegeln">Kegeln</option><option value="maexchen">Mäxchen</option><option value="dart">Dart</option><option value="cricket">Cricket</option><option value="bob27">27</option>
+        <option value="tuppen">Tuppen</option><option value="skat">Skat</option><option value="4218">42/18</option><option value="10000">10.000</option><option value="kegeln">Kegeln</option><option value="maexchen">Mäxchen</option><option value="dart">Dart</option><option value="cricket">Cricket</option><option value="bob27">27</option><option value="billard">Billard</option>
       </select>
       <button type="button" class="stamm-small" id="signal-setzen">🟢 Mitspieler suchen</button>
       <button type="button" class="stamm-small" id="signal-stopp" hidden>Aus</button>
@@ -1816,6 +1816,7 @@ function statistikAnzeigen(daten, zeitraum) {
     ['🎯 Dart-Partien gestartet', a.dart],
     ['🎯 Cricket-Partien gestartet', a.cricket],
     ['🎯 27-Partien gestartet', a.bob27],
+    ['🎱 Billard-Partien gestartet', a.billard],
     ['🎳 Kegel-Partien gestartet', a.kegeln],
     ['📮 Kummerkasten-Einsendungen', a.kummerkasten],
     ['📌 Schwarzes Brett · Aufrufe', a.schwarzesbrett],
@@ -1893,6 +1894,10 @@ function statistikAnzeigen(daten, zeitraum) {
     ['27-Partien an Zweiertischen', d.bob27_zweier],
     ['27-Partien an Dreiertischen', d.bob27_dreier],
     ['27-Partien an Vierertischen', d.bob27_vierer],
+    ['Billard-Partien beendet¹', d.billard_fertig],
+    ['Billard-Partien abgebrochen¹', d.billard_abgebrochen],
+    ['Billard-Partien noch laufend¹', d.billard_laufend],
+    ['Billard-Partien mit 2 realen Mitgliedern gestartet', d.billard_mehrere_mitglieder],
     ['Kegel-Partien beendet¹', d.kegeln_fertig],
     ['Kegel-Partien abgebrochen¹', d.kegeln_abgebrochen],
     ['Kegel-Partien noch laufend¹', d.kegeln_laufend],
@@ -1917,6 +1922,7 @@ function statistikAnzeigen(daten, zeitraum) {
     ['Mitspielersuche · Dart',d.spielsignal_dart],
     ['Mitspielersuche · Cricket',d.spielsignal_cricket],
     ['Mitspielersuche · 27',d.spielsignal_bob27],
+    ['Mitspielersuche · Billard',d.spielsignal_billard],
     ['Mitspielersuche · Freunde benachrichtigt',d.spielsignal_freunde],
     ['Mitspielersuchen aktuell aktiv',d.spielsignal_aktiv],
     ['Schwarzes Brett · Aushänge erstellt', d.brett_aushang]
@@ -1984,7 +1990,7 @@ async function statistikLaden() {
   statistikAktualisieren.disabled = true;
   statistikMeldung.textContent = 'Statistik wird geladen …';
   try {
-    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_bob27',{p_zeitraum:zeitraum});
+    const {data,error} = await supabase.rpc('betreiber_nutzungsstatistik_billard',{p_zeitraum:zeitraum});
     if (abfrage !== statistikAbfrage || eigeneId !== statistikBetreiberId || !statistikPanel.open) return;
     if (error) throw error;
     statistikAnzeigen(data,zeitraum);
@@ -2675,7 +2681,8 @@ const SIGNAL_SPIELE={
   maexchen:{name:'Mäxchen',href:'maexchen.html',icon:'🎲'},
   dart:{name:'Dart',href:'dart.html',icon:'🎯'},
   cricket:{name:'Cricket',href:'cricket.html',icon:'🎯'},
-  bob27:{name:'27',href:'bob27.html',icon:'🎯'}
+  bob27:{name:'27',href:'bob27.html',icon:'🎯'},
+  billard:{name:'Billard',href:'billard.html',icon:'🎱'}
 };
 const sigEl=id=>document.getElementById(id);
 let signalDaten=null,signalSeite=1,signalBusy=false,signalRevision=0,signalSignatur='',signalTonId=null,signalMeldungen=[],signalAnzahl=0,signalFrist=0;
