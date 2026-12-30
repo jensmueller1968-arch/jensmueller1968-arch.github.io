@@ -191,7 +191,7 @@ main{width:min(720px,100%);padding-top:10px}
 #result .penalty{color:#fff2cf;font-size:14px;font-weight:700}
 #actions{margin:0;gap:7px;align-items:stretch}
 #actions button{min-height:48px;min-width:0;font-size:14px}
-#actions .claim-choice{flex:1;min-width:0;max-width:100%;border:1px solid #d8b46c;border-radius:10px;background:#36261c;color:#fff4d8;font:inherit;font-weight:750;padding:9px 5px;min-height:48px}
+#actions .claim-label{flex:0 0 100%;font-size:14px;font-weight:800;color:#ffe0a2;text-align:left}#actions .claim-choice{flex:1.35;min-width:0;max-width:100%;border:2px solid #e8c479;border-radius:10px;background:#36261c;color:#fff4d8;font:inherit;font-size:14px;font-weight:750;padding:9px 8px;min-height:48px;cursor:pointer}#actions .claim-choice:focus-visible{outline:2px solid #fff;outline-offset:2px}#actions .claim-choice:disabled{opacity:.8;cursor:default}
 #actions .waiting{width:100%;text-align:center;font-size:13px;color:#dedfc6;margin:4px}
 .open-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .bottom #help{flex:1}
@@ -300,7 +300,8 @@ async function edgeCall(body){
     const c=g?.turnClock;
     clockSync=c&&Number.isFinite(c.remainingMs)?{id,key:c.key,end:performance.now()+Math.max(0,c.remainingMs)}:null;
     const version=g?id+':'+g.version:null;
-    if(version!==shownVersion){choiceKey=null;choiceValue=null;shownVersion=version;}
+    // Auswahl bei unverändertem Spielzug auch bei erneutem Abruf behalten.
+    if(version!==shownVersion)shownVersion=version;
   }
   if(!data.ok)showMessage(data.fehler||'Bitte versuche es erneut.',true);
   return data;
@@ -467,7 +468,11 @@ function gameRender(){
       $('claimLine').textContent=g.spieler[g.ansager].name+' sagt an';
       $('rollLabel').textContent='Verdeckter Wurf';$('rollCount').textContent=valueLabel(g.ansage);showCup();
     }else if(g.status==='ansagen'&&Array.isArray(ownDice)&&ownDice.length===2){
-      $('claimLine').textContent=g.minimum===null?'Du darfst jeden Wert ansagen.':'Deine Ansage muss höher sein als '+valueLabel(g.minimum)+'.';
+      const options=g.optionen??[];
+      $('claimLine').textContent=g.minimum===null?'Du darfst jeden Wert ansagen.':
+        options.length===1?'Nur Mäxchen (21) ist noch erlaubt.':
+        !options.includes(g.eigenerWert)?'Du musst bluffen – höher als '+valueLabel(g.minimum)+'.':
+        'Deine Ansage muss höher sein als '+valueLabel(g.minimum)+'.';
       $('rollLabel').textContent='Nur für dich sichtbar';$('rollCount').textContent=valueLabel(g.eigenerWert);
       showDice(ownDice);
     }else{
@@ -488,17 +493,30 @@ function updateActions(){
   if(g.status==='rundenende'){area.append(el('p','waiting','Die nächste Runde startet …'));return}
   if(g.can?.wuerfeln){btn('🎲 Würfeln','primary',()=>doMove('wuerfeln'));return}
   if(g.can?.ansagen){
-    const opts=g.optionen??[];
-    const preferred=opts.includes(g.eigenerWert)?g.eigenerWert:opts[0];
-    const choice=el('select','claim-choice');choice.id='claimChoice';choice.setAttribute('aria-label','Deine Würfelansage');
-    for(const v of opts){const o=el('option','',valueLabel(v));o.value=String(v);choice.append(o)}
+    const opts=g.optionen??[],only=opts.length===1;
     const key=g.id+':'+g.nonce;
-    if(choiceKey!==key){choiceKey=key;choiceValue=preferred}
-    if(!opts.includes(choiceValue))choiceValue=preferred;
-    choice.value=String(choiceValue);choice.disabled=manualPending;
+    // Bei mehreren regelkonformen Werten niemals einen Bluff vorgeben.
+    if(choiceKey!==key){choiceKey=key;choiceValue=only?opts[0]:null}
+    if(!opts.includes(choiceValue))choiceValue=only?opts[0]:null;
+    const label=el('label','claim-label',only?'Nur diese Ansage ist möglich:':'Welche Zahl möchtest du ansagen?');
+    label.setAttribute('for','claimChoice');area.append(label);
+    const choice=el('select','claim-choice');choice.id='claimChoice';choice.setAttribute('aria-label','Deine Würfelansage');
+    if(!only){
+      const prompt=el('option','','Würfelwert auswählen …');prompt.value='';prompt.disabled=true;choice.append(prompt);
+    }
+    for(const v of opts){const o=el('option','',valueLabel(v));o.value=String(v);choice.append(o)}
+    choice.value=choiceValue===null?'':String(choiceValue);choice.disabled=manualPending||only||!opts.length;
     area.append(choice);
-    const send=btn('Ansagen','primary',()=>doMove('ansagen',Number(choice.value)),!opts.includes(choiceValue));
-    const refreshLabel=()=>{choiceValue=Number(choice.value);send.textContent=valueLabel(choiceValue)+' ansagen';send.disabled=manualPending||!opts.includes(choiceValue)};
+    const send=btn('Ansagen','primary',()=>{
+      const v=choice.value===''?null:Number(choice.value);
+      if(v!==null&&opts.includes(v)&&!manualPending)doMove('ansagen',v);
+    },!opts.includes(choiceValue));
+    const refreshLabel=()=>{
+      const v=choice.value===''?null:Number(choice.value);
+      choiceValue=opts.includes(v)?v:null;
+      send.textContent=choiceValue===null?'Ansagen':valueLabel(choiceValue)+' ansagen';
+      send.disabled=manualPending||choiceValue===null;
+    };
     choice.onchange=refreshLabel;refreshLabel();return;
   }
   if(g.can?.glauben||g.can?.aufdecken){
