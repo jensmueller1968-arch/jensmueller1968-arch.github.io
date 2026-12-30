@@ -204,6 +204,19 @@ main{width:min(720px,100%);padding-top:10px}
 
 main{width:min(800px,100%)}.seats{grid-template-columns:repeat(2,minmax(0,1fr))}.seat{min-height:0}.score{display:flex;align-items:baseline;gap:8px;color:#ffe29e}.score strong{font-size:clamp(23px,6vw,32px);line-height:1;font-variant-numeric:tabular-nums}.score span,.player-meta{font-size:11px;color:#e3ddbd}.dart-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dart-settings label,#aimControls label{display:grid;gap:4px;color:#ffe3a2;font-size:12px;font-weight:700}select{font:inherit;width:100%;min-height:40px;padding:7px;border-radius:8px;border:1px solid #be9860;background:#302219;color:#fff4d8}.open-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}.table{background:radial-gradient(ellipse at 50% 25%,#234d41,#122c26);gap:7px}.board-layout{display:grid;grid-template-columns:1fr;gap:8px;align-items:center;text-align:center}#dartBoard{display:block;width:min(100%,430px,51svh);height:auto;aspect-ratio:1;margin:auto;touch-action:manipulation;cursor:crosshair;filter:drop-shadow(0 5px 8px #0008)}#aimControls{min-width:0;display:grid;gap:7px}#aimControls p{margin:0;font-size:12px;color:#e5e0c8}#targetSelect{font-size:14px}#checkoutHint:not(:empty){border:1px solid #9aaf83;background:#153e30;padding:6px;color:#ffdf89;font-weight:bold;border-radius:7px}#visit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px;align-items:center}.visit-name{grid-column:1/-1;color:#e5ddc8;font-size:12px;text-align:left}.dart-chip{padding:7px 3px;border:1px solid #8a9b8a;border-radius:7px;background:#102e27;font-size:12px;white-space:nowrap}.dart-chip.hit{background:#e8d39b;color:#292014;border-color:#fff1b7;font-weight:800}.visit-sum{color:var(--gold);font-size:13px;padding:0 3px}#actions .primary{font-size:18px;min-height:49px}.seat-result.winner{color:#ffdc81}.table #result p{margin:2px 0;font-size:13px}#result .penalty{color:#ffcfad}.dart-note{font-size:12px;color:var(--muted);margin:7px 0 0}@media(min-width:650px){.seats{grid-template-columns:repeat(4,minmax(0,1fr))}.board-layout{grid-template-columns:minmax(0,1fr) 230px;text-align:left}.board-side{align-self:center}#dartBoard{width:min(100%,420px,51svh)}.visit-name{font-size:13px}}@media(max-width:440px){.dart-settings{grid-template-columns:1fr 1fr}.dart-settings label:last-child{grid-column:1/-1}#dartBoard{width:min(100%,max(212px,46svh),365px)}.table{padding:7px}.player-meta{font-size:10px}.seat .name{font-size:12px}#aimHint{font-size:11px}.header-actions button,.header-actions a{min-height:33px;padding:5px 9px}.header-actions{gap:4px}#aimControls{grid-template-columns:1fr}#aimControls label{display:flex;align-items:center;gap:7px}#aimControls select{flex:1;min-width:0;min-height:36px}} 
 #checkoutHint:empty{display:none}#checkoutHint{margin:6px 0}#aimControls:has(select:disabled){opacity:.82}@media(max-width:649px){#actions{position:sticky;bottom:max(4px,env(safe-area-inset-bottom));z-index:3;background:#153b2e;border-radius:10px;padding:4px;box-shadow:0 3px 8px #0006}#actions .waiting{box-shadow:none}}
+
+/* Geräteunabhängige Spieloptionen: echte Schaltflächen statt Auswahlmenüs. */
+#newTableOptions .dart-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#newTableOptions .dart-settings.single-setting{grid-template-columns:1fr}
+.choice-group{min-width:0;margin:0;padding:0;border:0}
+.choice-group legend{padding:0 0 5px;color:#ffe3a2;font-size:13px;font-weight:750}
+.choice-buttons{display:flex;gap:5px}
+.choice-btn{flex:1 1 0;min-width:0;min-height:44px;padding:8px 5px;border:1px solid #bc9960;border-radius:9px;font:700 13px/1.2 system-ui,sans-serif;background:#302219;color:#fff4d8;touch-action:manipulation;white-space:normal}
+.choice-btn[aria-pressed="true"]{background:#ffdf89;color:#2b1b10;border-color:#fff1b7;box-shadow:inset 0 0 0 1px #fff1b7}
+.choice-btn[aria-pressed="true"]::before{content:"✓ ";font-weight:850}
+.choice-btn:focus-visible{outline:3px solid white;outline-offset:2px}
+#tableOptionStatus{margin:0;color:#ffe3a2;font-size:14px;line-height:1.45}
+@media(max-width:640px){#newTableOptions .dart-settings{grid-template-columns:1fr;gap:9px}.choice-btn{min-height:46px;font-size:15px}.choice-buttons{gap:7px}}
 </style>
 <link rel="stylesheet" href="kneipenholz.css">
 <script defer src="kneipenton.js?v=1"></script>
@@ -222,8 +235,8 @@ main{width:min(800px,100%)}.seats{grid-template-columns:repeat(2,minmax(0,1fr))}
 </section>
 
 <section id="lobby" hidden><div class="lobby-top"><h2>Unsere Darttische</h2><a class="link-button" href="spielstatistik.html">🏆 Ranglisten</a></div>
-<div class="panel"><div class="dart-settings"><label>Startpunkte<select id="startPoints"><option value="501">501</option><option value="301">301</option></select></label><label>Finish<select id="finishRule"><option value="do">Double Out</option><option value="mo">Master Out</option></select></label><label>KI-Gegner<select id="kiLevel"><option value="leicht">Leicht</option><option value="normal" selected>Normal</option><option value="stark">Stark</option></select></label></div>
-<div class="open-buttons"><button id="create2" class="primary">＋ 2er-Tisch</button><button id="create3" class="primary">＋ 3er-Tisch</button><button id="create4" class="primary">＋ 4er-Tisch</button></div><p class="dart-note">Freie Plätze werden mit KI besetzt. Jeder spielt ein Leg.</p></div><div id="tables"></div></section>
+<div class="panel"><p id="tableOptionStatus" role="status" hidden></p><div id="newTableOptions"><div class="dart-settings"><fieldset class="choice-group"><legend>Startpunkte</legend><div class="choice-buttons"><button type="button" class="choice-btn" id="option-startPoints-301" aria-pressed="false">301</button><button type="button" class="choice-btn" id="option-startPoints-501" aria-pressed="true">501</button></div></fieldset><fieldset class="choice-group"><legend>Finish</legend><div class="choice-buttons"><button type="button" class="choice-btn" id="option-finishRule-do" aria-pressed="true">Double Out</button><button type="button" class="choice-btn" id="option-finishRule-mo" aria-pressed="false">Master Out</button></div></fieldset><fieldset class="choice-group"><legend>KI-Gegner</legend><div class="choice-buttons"><button type="button" class="choice-btn" id="option-kiLevel-leicht" aria-pressed="false">Leicht</button><button type="button" class="choice-btn" id="option-kiLevel-normal" aria-pressed="true">Mittel</button><button type="button" class="choice-btn" id="option-kiLevel-stark" aria-pressed="false">Schwer</button></div></fieldset></div>
+<div class="open-buttons"><button id="create2" class="primary">＋ 2er-Tisch</button><button id="create3" class="primary">＋ 3er-Tisch</button><button id="create4" class="primary">＋ 4er-Tisch</button></div><p class="dart-note">Erst die Optionen wählen, dann einen Tisch eröffnen. Freie Plätze werden mit KI besetzt. Jeder spielt ein Leg.</p></div></div><div id="tables"></div></section>
 <section id="game" hidden><div class="meta"><span id="round"></span><strong id="phase"></strong><span id="tableSize"></span></div>
 <div class="table"><div id="seats" class="seats"></div>
 <div id="status" class="status" role="status"><span id="statusText" aria-live="polite"></span><strong id="turnSeconds" hidden></strong></div>
@@ -252,9 +265,31 @@ function showMessage(text='',warn=false,duration=7000){messageText=text;messageW
 function paintNotice(){const show=!!messageText&&Date.now()<messageUntil;$('notice').hidden=!show;$('notice').className='notice'+(messageWarn?' warn':'');$('notice').textContent=show?messageText:''}
 function checkEpoch(epoch){if(epoch!==authGeneration||!member)throw Error('SESSION_CHANGED')}
 function currentTable(){return lobby.tische.find(t=>t.id===lobby.mein_tisch)||null}
+// Spieloptionen bleiben beim regelmäßigen Lobby-Abruf erhalten.
+const draftOptions={startPoints:'501',finishRule:'do',kiLevel:'normal'};
+const optionValues={startPoints:['301','501'],finishRule:['do','mo'],kiLevel:['leicht','normal','stark']};
+function paintTableOptions(){
+  const mine=currentTable(),occupied=lobby.mein_tisch!==null;
+  $('newTableOptions').hidden=occupied;
+  $('tableOptionStatus').hidden=!occupied;
+  if(occupied){
+    $('tableOptionStatus').textContent=mine?'Du sitzt an Tisch '+mine.id+' · '+modeLabel(mine.modus)+' · KI '+levelLabel(mine.ki_stufe)+'. Möchtest du andere Einstellungen, verlasse zuerst deinen Tisch.':'Du sitzt bereits an einem Tisch. Verlasse ihn zuerst, um neue Einstellungen zu wählen.';
+  }else $('tableOptionStatus').textContent='';
+  for(const [key,values] of Object.entries(optionValues))for(const value of values){
+    const b=$('option-'+key+'-'+value);
+    b.setAttribute('aria-pressed',String(draftOptions[key]===value));
+    b.disabled=occupied||manualPending;
+  }
+}
+for(const [key,values] of Object.entries(optionValues))for(const value of values){
+  $('option-'+key+'-'+value).onclick=()=>{
+    if(!member||manualPending||lobby.mein_tisch!==null)return;
+    draftOptions[key]=value;paintTableOptions();
+  };
+}
 async function lobbyCall(aktion='liste',tisch=null,groesse=null){
   const epoch=authGeneration,params={p_aktion:aktion};if(tisch!==null)params.p_tisch=tisch;if(groesse!==null)params.p_groesse=groesse;
-  if(aktion==='erstellen'){params.p_modus='dart_'+$('startPoints').value+'_'+$('finishRule').value;params.p_ki_stufe=$('kiLevel').value;}
+  if(aktion==='erstellen'){params.p_modus='dart_'+draftOptions.startPoints+'_'+draftOptions.finishRule;params.p_ki_stufe=draftOptions.kiLevel;}
   const {data,error}=await supabase.rpc('dart_lobby',params);checkEpoch(epoch);
   if(error)throw Error(error.message||'Die Tischverwaltung ist nicht erreichbar.');
   if(!data||!Array.isArray(data.tische))throw Error('Ungültige Antwort der Tischverwaltung.');
@@ -327,7 +362,7 @@ function reclaimPlace(){
 }
 function lobbyRender(){
   for(const n of [2,3,4])$('create'+n).disabled=manualPending||lobby.mein_tisch!==null;
-  for(const id of ['startPoints','finishRule','kiLevel'])$(id).disabled=manualPending||lobby.mein_tisch!==null;
+  paintTableOptions();
   const tables=$('tables');tables.replaceChildren();
   if(!lobby.tische.length){tables.append(el('div','panel','Noch kein Tisch geöffnet. Eröffne einen Tisch mit zwei bis vier Plätzen!'));return}
   for(const t of lobby.tische){
@@ -368,7 +403,7 @@ function paintGruesse(){
 const NUMBERS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const ring={bull:6.35/170*1000,outerBull:15.9/170*1000,tripleIn:99/170*1000,tripleOut:107/170*1000,doubleIn:162/170*1000};
 const modeLabel=m=>(m?.includes('_301_')?'301':'501')+' · '+(m?.endsWith('_mo')?'Master Out':'Double Out');
-const levelLabel=k=>({leicht:'Leicht',normal:'Normal',stark:'Stark'}[k]||'Normal');
+const levelLabel=k=>({leicht:'Leicht',normal:'Mittel',stark:'Schwer'}[k]||'Normal');
 let aimSync=null,target={x:0,y:-606},targetGame=null,frame=0,boardBase=null,dartAudio=null;
 const board=$('dartBoard');
 function targetField(v){

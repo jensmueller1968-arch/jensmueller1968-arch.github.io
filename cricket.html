@@ -234,6 +234,19 @@ main{width:min(800px,100%)}.seats{grid-template-columns:repeat(2,minmax(0,1fr))}
 #visit .visit-name{font-size:11px}
 @media(min-width:650px){main{width:min(920px,100%)}.board-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.cricket-table td.mark{height:27px}.cricket-table th:first-child{width:75px}#dartBoard{width:min(100%,415px,47svh)}}
 @media(max-width:649px){main{padding:6px 8px 12px}header{margin-bottom:5px}.meta{margin-bottom:4px;font-size:12px}.table{padding:6px;border-width:4px;gap:5px}.cricket-table td.mark{height:21px;font-size:20px;padding:0 2px}.cricket-table thead th{padding:3px 2px}.cricket-table th:first-child{width:40px;font-size:11px}.cricket-table .table-name{font-size:10px}.cricket-table .table-tag{font-size:9px}.cricket-table .points{font-size:16px}.cricket-table .gg-spiel-avatar{width:16px;height:16px}#dartBoard{width:min(100%,max(185px,36svh),300px)}.board-layout{gap:4px}#aimControls p{font-size:11px}#aimControls select{min-height:34px}#actions .primary{min-height:44px}#result p{font-size:11px}.dart-chip{padding:4px 2px}#visit .visit-name{display:none}.table #result p{margin:0}#aimHint{font-size:11px}}
+
+/* Geräteunabhängige Spieloptionen: echte Schaltflächen statt Auswahlmenüs. */
+#newTableOptions .dart-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#newTableOptions .dart-settings.single-setting{grid-template-columns:1fr}
+.choice-group{min-width:0;margin:0;padding:0;border:0}
+.choice-group legend{padding:0 0 5px;color:#ffe3a2;font-size:13px;font-weight:750}
+.choice-buttons{display:flex;gap:5px}
+.choice-btn{flex:1 1 0;min-width:0;min-height:44px;padding:8px 5px;border:1px solid #bc9960;border-radius:9px;font:700 13px/1.2 system-ui,sans-serif;background:#302219;color:#fff4d8;touch-action:manipulation;white-space:normal}
+.choice-btn[aria-pressed="true"]{background:#ffdf89;color:#2b1b10;border-color:#fff1b7;box-shadow:inset 0 0 0 1px #fff1b7}
+.choice-btn[aria-pressed="true"]::before{content:"✓ ";font-weight:850}
+.choice-btn:focus-visible{outline:3px solid white;outline-offset:2px}
+#tableOptionStatus{margin:0;color:#ffe3a2;font-size:14px;line-height:1.45}
+@media(max-width:640px){#newTableOptions .dart-settings{grid-template-columns:1fr;gap:9px}.choice-btn{min-height:46px;font-size:15px}.choice-buttons{gap:7px}}
 </style>
 <link rel="stylesheet" href="kneipenholz.css">
 <script defer src="kneipenton.js?v=1"></script>
@@ -252,8 +265,8 @@ main{width:min(800px,100%)}.seats{grid-template-columns:repeat(2,minmax(0,1fr))}
 </section>
 
 <section id="lobby" hidden><div class="lobby-top"><h2>Unsere Cricket-Tische</h2><a class="link-button" href="spielstatistik.html">🏆 Ranglisten</a></div>
-<div class="panel"><div class="dart-settings"><label>KI-Gegner<select id="kiLevel"><option value="leicht">Leicht</option><option value="normal" selected>Normal</option><option value="stark">Stark</option></select></label></div>
-<div class="open-buttons"><button id="create2" class="primary">＋ 2er-Tisch</button><button id="create3" class="primary">＋ 3er-Tisch</button><button id="create4" class="primary">＋ 4er-Tisch</button></div><p class="dart-note">Freie Plätze werden mit KI besetzt. Klassisches Cricket: 15–20 und Bull.</p></div><div id="tables"></div></section>
+<div class="panel"><p id="tableOptionStatus" role="status" hidden></p><div id="newTableOptions"><div class="dart-settings single-setting"><fieldset class="choice-group"><legend>KI-Gegner</legend><div class="choice-buttons"><button type="button" class="choice-btn" id="option-kiLevel-leicht" aria-pressed="false">Leicht</button><button type="button" class="choice-btn" id="option-kiLevel-normal" aria-pressed="true">Mittel</button><button type="button" class="choice-btn" id="option-kiLevel-stark" aria-pressed="false">Schwer</button></div></fieldset></div>
+<div class="open-buttons"><button id="create2" class="primary">＋ 2er-Tisch</button><button id="create3" class="primary">＋ 3er-Tisch</button><button id="create4" class="primary">＋ 4er-Tisch</button></div><p class="dart-note">Erst die Optionen wählen, dann einen Tisch eröffnen. Freie Plätze werden mit KI besetzt. Klassisches Cricket: 15–20 und Bull.</p></div></div><div id="tables"></div></section>
 <section id="game" hidden><div class="meta"><span id="round"></span><strong id="phase"></strong><span id="tableSize"></span></div>
 <div class="table">
 <div id="status" class="status" role="status"><span id="statusText" aria-live="polite"></span><strong id="turnSeconds" hidden></strong></div>
@@ -284,9 +297,31 @@ function showMessage(text='',warn=false,duration=7000){messageText=text;messageW
 function paintNotice(){const show=!!messageText&&Date.now()<messageUntil;$('notice').hidden=!show;$('notice').className='notice'+(messageWarn?' warn':'');$('notice').textContent=show?messageText:''}
 function checkEpoch(epoch){if(epoch!==authGeneration||!member)throw Error('SESSION_CHANGED')}
 function currentTable(){return lobby.tische.find(t=>t.id===lobby.mein_tisch)||null}
+// Spieloptionen bleiben beim regelmäßigen Lobby-Abruf erhalten.
+const draftOptions={kiLevel:'normal'};
+const optionValues={kiLevel:['leicht','normal','stark']};
+function paintTableOptions(){
+  const mine=currentTable(),occupied=lobby.mein_tisch!==null;
+  $('newTableOptions').hidden=occupied;
+  $('tableOptionStatus').hidden=!occupied;
+  if(occupied){
+    $('tableOptionStatus').textContent=mine?'Du sitzt an Tisch '+mine.id+' · '+modeLabel(mine.modus)+' · KI '+levelLabel(mine.ki_stufe)+'. Möchtest du andere Einstellungen, verlasse zuerst deinen Tisch.':'Du sitzt bereits an einem Tisch. Verlasse ihn zuerst, um neue Einstellungen zu wählen.';
+  }else $('tableOptionStatus').textContent='';
+  for(const [key,values] of Object.entries(optionValues))for(const value of values){
+    const b=$('option-'+key+'-'+value);
+    b.setAttribute('aria-pressed',String(draftOptions[key]===value));
+    b.disabled=occupied||manualPending;
+  }
+}
+for(const [key,values] of Object.entries(optionValues))for(const value of values){
+  $('option-'+key+'-'+value).onclick=()=>{
+    if(!member||manualPending||lobby.mein_tisch!==null)return;
+    draftOptions[key]=value;paintTableOptions();
+  };
+}
 async function lobbyCall(aktion='liste',tisch=null,groesse=null){
   const epoch=authGeneration,params={p_aktion:aktion};if(tisch!==null)params.p_tisch=tisch;if(groesse!==null)params.p_groesse=groesse;
-  if(aktion==='erstellen'){params.p_modus='cricket';params.p_ki_stufe=$('kiLevel').value;}
+  if(aktion==='erstellen'){params.p_modus='cricket';params.p_ki_stufe=draftOptions.kiLevel;}
   const {data,error}=await supabase.rpc('cricket_lobby',params);checkEpoch(epoch);
   if(error)throw Error(error.message||'Die Tischverwaltung ist nicht erreichbar.');
   if(!data||!Array.isArray(data.tische))throw Error('Ungültige Antwort der Tischverwaltung.');
@@ -359,7 +394,7 @@ function reclaimPlace(){
 }
 function lobbyRender(){
   for(const n of [2,3,4])$('create'+n).disabled=manualPending||lobby.mein_tisch!==null;
-  for(const id of ['kiLevel'])$(id).disabled=manualPending||lobby.mein_tisch!==null;
+  paintTableOptions();
   const tables=$('tables');tables.replaceChildren();
   if(!lobby.tische.length){tables.append(el('div','panel','Noch kein Tisch geöffnet. Eröffne einen Tisch mit zwei bis vier Plätzen!'));return}
   for(const t of lobby.tische){
@@ -402,7 +437,7 @@ const ring={bull:6.35/170*1000,outerBull:15.9/170*1000,tripleIn:99/170*1000,trip
 const modeLabel=()=> 'Cricket';
 const CRICKET_FELDER=[20,19,18,17,16,15,25];
 const MARK_SYM=['–','╱','×','⊗'];
-const levelLabel=k=>({leicht:'Leicht',normal:'Normal',stark:'Stark'}[k]||'Normal');
+const levelLabel=k=>({leicht:'Leicht',normal:'Mittel',stark:'Schwer'}[k]||'Normal');
 let aimSync=null,target={x:0,y:-606},targetGame=null,frame=0,boardBase=null,dartAudio=null;
 const board=$('dartBoard');
 function targetField(v){
