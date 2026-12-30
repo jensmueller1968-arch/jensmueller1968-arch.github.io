@@ -14,6 +14,7 @@ const games=[
   {id:"cricket",title:"🎯 Klassisches Cricket",sizes:[2,3,4],success:"Siege",loss:"Niederlagen"},
   {id:"bob27",title:"🎯 Bob’s 27",sizes:[1,2,3,4],success:"Siege / geschafft",loss:"Niederlagen",bob27:true},
   {id:"billard",title:"🎱 Billard – 8-Ball",sizes:[2],success:"Siege",loss:"Niederlagen",billard:true},
+  {id:"schafkopf",title:"🃏 Schafkopf",sizes:[4],success:"Seriensiege",loss:"Niederlagen",schafkopf:true},
   {id:"kegeln_volle",title:"🎳 Kegeln – In die Vollen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_abraeumen",title:"🎳 Kegeln – Abräumen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"}
 ];
@@ -119,6 +120,7 @@ function syncSizes(){
 function rankRule(){
   const g=game();$("dart-rank-filter").hidden=!g.dart;$("bob27-rank-filter").hidden=!g.bob27;
   if(g.bob27){$("rank-rule").textContent="Ab der ersten passenden Leistung. Getrennt nach Einzeltraining, Gegnergruppe und Tischgröße. Nur faire Partien ohne KI-Übernahme; mit KI Stufe Mittel. Höchste Punktzahl zählt nach allen 21 Aufnahmen im Plus.";return}
+  if(g.schafkopf){$("rank-rule").textContent="Mindestens 5 vergleichbare abgeschlossene Vierer-Serien ohne KI-Übernahme; bei KI nur Stufe Mittel. Gemeinsame Seriensiege bei Gleichstand. Sortiert nach Siegquote.";return}
   if(g.billard){$("rank-rule").textContent="Mindestens 5 vergleichbare, beendete Partien ohne KI-Übernahme. Getrennt nach Mensch oder KI (nur Stufe Mittel). Sortiert nach Siegquote, bei gleicher Quote nach Anzahl der Partien.";return}
   if(g.dart){$("rank-rule").textContent="Ab der ersten passenden Leistung. Nur vergleichbare Legs ohne KI-Übernahme eines echten Spielers; bei KI-Gegnern Stufe Normal. "+($("dart-rank-category").value==="short_game"?"Weniger Darts sind besser.":"Höherer Wert ist besser.");return}
   $("rank-rule").textContent="Mindestens 5 vergleichbare, beendete Partien ohne KI-Übernahme. Sortiert nach "+(g.success==="Nicht verloren"?"Nicht-verloren-Quote":"Siegquote")+", bei gleicher Quote nach Anzahl der Partien. "+(g.success==="Nicht verloren"?"Bei diesem Spiel verlieren nicht alle Mitspieler; mehrere können in derselben Partie nicht verloren haben.":"");
