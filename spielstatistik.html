@@ -108,11 +108,12 @@ input[type=checkbox]{width:21px;height:21px;accent-color:#ffe08a;flex:none;margi
 <div class="filters">
 <label>Spiel<select id="rank-game"></select></label>
 <label>Mitspieler<select id="rank-opponents">
-<option value="ki">Nur KI-Gegner</option><option value="menschen">Nur echte Spieler</option><option value="gemischt">Menschen &amp; KI</option>
+<option value="solo" hidden disabled>Einzeltraining</option><option value="ki">Nur KI-Gegner</option><option value="menschen">Nur echte Spieler</option><option value="gemischt">Menschen &amp; KI</option>
 </select></label>
 <label>Plätze am Tisch<select id="rank-size"></select></label>
 <label id="dart-rank-filter" hidden>Dart-Bestenliste<select id="dart-rank-category">
 <option value="siege">Meiste Siege</option><option value="180er">Meiste 180er</option><option value="high_finishes">Meiste High Finishes</option><option value="high_finish">Höchstes Finish</option><option value="short_games">Meiste Short Games</option><option value="short_game">Kürzestes Leg</option></select></label>
+<label id="bob27-rank-filter" hidden>27-Bestenliste<select id="bob27-rank-category"><option value="bestwert">Höchste Punktzahl</option><option value="siege">Meiste Siege / geschaffte Trainings</option></select></label>
 </div>
 <div id="rank-progress"></div>
 <p class="muted" id="rank-rule"></p>
@@ -139,6 +140,6 @@ input[type=checkbox]{width:21px;height:21px;accent-color:#ffe08a;flex:none;margi
 </div>
 <p class="foot">Gerstengruss · Geschlossener Alphatest · Keine Bier-Einsätze</p>
 </main>
-<script type="module" src="spielstatistik.js?v=5"></script>
+<script type="module" src="spielstatistik.js?v=6"></script>
 </body>
 </html>

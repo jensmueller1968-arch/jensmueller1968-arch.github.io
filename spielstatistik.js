@@ -12,11 +12,12 @@ const games=[
   {id:"dart_501_do",title:"🎯 Dart 501 · Double Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
   {id:"dart_501_mo",title:"🎯 Dart 501 · Master Out",sizes:[2,3,4],success:"Siege",loss:"Niederlagen",dart:true},
   {id:"cricket",title:"🎯 Klassisches Cricket",sizes:[2,3,4],success:"Siege",loss:"Niederlagen"},
+  {id:"bob27",title:"🎯 Bob’s 27",sizes:[1,2,3,4],success:"Siege / geschafft",loss:"Niederlagen",bob27:true},
   {id:"kegeln_volle",title:"🎳 Kegeln – In die Vollen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_abraeumen",title:"🎳 Kegeln – Abräumen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"}
 ];
 const dartCategories={siege:"Siege","180er":"180er",high_finishes:"High Finishes",high_finish:"Punkte",short_games:"Short Games",short_game:"Darts"};
-const opponents={ki:"Nur KI-Gegner",menschen:"Nur echte Spieler",gemischt:"Menschen & KI",unbekannt:"Unbekannte Besetzung"};
+const opponents={solo:"Einzeltraining",ki:"Nur KI-Gegner",menschen:"Nur echte Spieler",gemischt:"Menschen & KI",unbekannt:"Unbekannte Besetzung"};
 const num=new Intl.NumberFormat("de-DE");
 const decimal=new Intl.NumberFormat("de-DE",{maximumFractionDigits:1});
 let member=null,epoch=0,request=0,privateData=null,view="private",busy=false,loading=false,rankCounting=false,rankCounted=false,privateCounted=false;
@@ -56,15 +57,23 @@ function card(g,rows){
     const percent=100*t.erfolg/known,bar=e("div","bar"),fill=e("span");fill.style.width=percent+"%";bar.append(fill);bar.setAttribute("aria-hidden","true");article.append(bar,e("p","muted",decimal.format(percent)+" % "+scoreLabel(g.success)+" (auswertbare Partien)"));
   }
   if(t.unbekannt)article.append(e("p","muted",num.format(t.unbekannt)+" beendete Partien ohne auswertbares Ergebnis."));
-  article.append(e("p","muted",num.format(t.rang_spiele)+" rangfähige Partien"+(t.rang_spiele?" · "+num.format(t.rang_erfolg)+" "+scoreLabel(g.success):"")));
+  if(!g.bob27)article.append(e("p","muted",num.format(t.rang_spiele)+" rangfähige Partien"+(t.rang_spiele?" · "+num.format(t.rang_erfolg)+" "+scoreLabel(g.success):"")));
   if(g.dart)dartPrivate(g,article);
+  if(g.bob27){
+    if(privateData.bob27BestError)article.append(e("p","muted","27-Bestleistungen konnten nicht geladen werden."));
+    else{
+      const data=privateData.bob27Best||[],values=data.map(r=>r.bestwert).filter(v=>v!==null);
+      const grid=e("div","kpis");grid.append(recordKpi("Bester vollständiger Durchgang",values.length?Math.max(...values):null),recordKpi("Weiteste Runde / 21",data.length?Math.max(...data.map(r=>r.weiteste_runde)):null),recordKpi("Meiste Doppel-Treffer",data.length?Math.max(...data.map(r=>r.meiste_treffer)):null));
+      article.append(e("h4","","Deine persönlichen Bestleistungen"),grid,e("p","muted",num.format(data.reduce((sum,row)=>sum+n(row.rang_spiele),0))+" rangfähige 27-Partien. Ohne eigene KI-Übernahme. Eine Bestpunktzahl zählt nur nach sämtlichen 21 Aufnahmen mit positivem Endstand."));
+    }
+  }
   if(rows.length){
     const detail=e("details"),list=e("div","group-list");detail.append(e("summary","","Nach Gegnern und Tischgröße"));
     for(const r of rows){
       const gr=e("div","group");
-      gr.append(e("div","group-title",(opponents[r.gegner]||"Unbekannt")+(r.groesse?" · "+r.groesse+" Plätze":"")));
+      gr.append(e("div","group-title",(g.bob27&&r.groesse===1?"Einzeltraining":(opponents[r.gegner]||"Unbekannt")+(r.groesse?" · "+r.groesse+" Plätze":""))));
       gr.append(e("p","",num.format(r.beendet)+" beendet · "+num.format(r.erfolg)+" "+scoreLabel(g.success)+" · "+num.format(r.verlust)+" "+scoreLabel(g.loss)));
-      gr.append(e("p","",num.format(r.abbruch)+" abgebrochen · "+num.format(r.rang_spiele)+" rangfähig"+(r.unbekannt?" · "+r.unbekannt+" ohne Ergebnis":"")));
+      gr.append(e("p","",num.format(r.abbruch)+" abgebrochen"+(g.bob27?"":" · "+num.format(r.rang_spiele)+" rangfähig")+(r.unbekannt?" · "+r.unbekannt+" ohne Ergebnis":"")));
       list.append(gr);
     }
     detail.append(list);article.append(detail);
@@ -80,7 +89,7 @@ function renderPrivate(){
 function setControls(){
   $("reload").disabled=busy||loading;
   $("tab-private").disabled=busy||loading;$("tab-rank").disabled=busy||loading;
-  for(const id of ["rank-game","rank-opponents","rank-size","dart-rank-category","alias","consent-check","consent-save","consent-revoke"])$(id).disabled=busy||loading;
+  for(const id of ["rank-game","rank-opponents","rank-size","dart-rank-category","bob27-rank-category","alias","consent-check","consent-save","consent-revoke"])$(id).disabled=busy||loading;
 }
 function status(text){$("status").textContent=text}
 function consentMessage(text){$("consent-message").textContent=text}
@@ -91,17 +100,21 @@ function renderConsent(){
   $("consent-check-label").hidden=Boolean(alias);$("consent-check").required=!alias;
   $("consent-save").textContent=alias?"Ranglistennamen ändern":"Teilnahme freigeben";
   $("consent-revoke").hidden=!alias;
-  $("consent-note").textContent=g.dart?"Die Freigabe gilt für diese Dartvariante, alle sechs Bestenlisten sowie alle Gegnergruppen und Tischgrößen. Mitglieder sehen deinen gewählten Namen, deine Platzierung und das Ergebnis der gewählten Kategorie ab der ersten passenden Leistung. Auch frühere rangfähige Legs zählen. Du kannst die Teilnahme jederzeit beenden.":"Die Freigabe gilt für diese Spielart und alle Tischgrößen und Gegnergruppen. Ab fünf rangfähigen Partien in einer Gruppe können angemeldete Mitglieder deinen gewählten Namen, deine Anzahl an Partien, Erfolge und Quote sehen. Dabei zählen auch rangfähige Partien seit Einführung der Statistik, die vor deiner Freigabe gespielt wurden. Du kannst die Teilnahme jederzeit beenden.";
-  $("dart-rank-filter").hidden=!g.dart;
+  $("consent-note").textContent=g.bob27?"Die Freigabe gilt für Gewinne und Bestpunktzahlen bei 27, in allen Gegnergruppen einschließlich Einzeltraining. Dein gewählter Name und das jeweilige Ergebnis werden für Mitglieder sichtbar. Widerruf jederzeit möglich.":g.dart?"Die Freigabe gilt für diese Dartvariante, alle sechs Bestenlisten sowie alle Gegnergruppen und Tischgrößen. Mitglieder sehen deinen gewählten Namen, deine Platzierung und das Ergebnis der gewählten Kategorie ab der ersten passenden Leistung. Auch frühere rangfähige Legs zählen. Du kannst die Teilnahme jederzeit beenden.":"Die Freigabe gilt für diese Spielart und alle Tischgrößen und Gegnergruppen. Ab fünf rangfähigen Partien in einer Gruppe können angemeldete Mitglieder deinen gewählten Namen, deine Anzahl an Partien, Erfolge und Quote sehen. Dabei zählen auch rangfähige Partien seit Einführung der Statistik, die vor deiner Freigabe gespielt wurden. Du kannst die Teilnahme jederzeit beenden.";
+  $("dart-rank-filter").hidden=!g.dart;$("bob27-rank-filter").hidden=!g.bob27;
 }
 function syncSizes(){
   const g=game(),prev=Number($("rank-size").value);
-  const sizes=g.sizes.filter(size=>$("rank-opponents").value!=="gemischt"||size>=3);
-  $("rank-size").replaceChildren(...sizes.map(s=>{const el=e("option","",s+" Plätze");el.value=String(s);return el;}));
+  const op=$("rank-opponents"),solo=Array.from(op.options).find(o=>o.value==="solo");
+  solo.hidden=!g.bob27;solo.disabled=!g.bob27;
+  if(!g.bob27&&op.value==="solo")op.value="ki";
+  const sizes=g.sizes.filter(size=>g.bob27?(op.value==="solo"?size===1:size>1&&(op.value!=="gemischt"||size>=3)):(op.value!=="gemischt"||size>=3));
+  $("rank-size").replaceChildren(...sizes.map(s=>{const el=e("option","",s===1?"Einzeltraining":s+" Plätze");el.value=String(s);return el;}));
   $("rank-size").value=String(sizes.includes(prev)?prev:sizes[0]);
 }
 function rankRule(){
-  const g=game();$("dart-rank-filter").hidden=!g.dart;
+  const g=game();$("dart-rank-filter").hidden=!g.dart;$("bob27-rank-filter").hidden=!g.bob27;
+  if(g.bob27){$("rank-rule").textContent="Ab der ersten passenden Leistung. Getrennt nach Einzeltraining, Gegnergruppe und Tischgröße. Nur faire Partien ohne KI-Übernahme; mit KI Stufe Mittel. Höchste Punktzahl zählt nach allen 21 Aufnahmen im Plus.";return}
   if(g.dart){$("rank-rule").textContent="Ab der ersten passenden Leistung. Nur vergleichbare Legs ohne KI-Übernahme eines echten Spielers; bei KI-Gegnern Stufe Normal. "+($("dart-rank-category").value==="short_game"?"Weniger Darts sind besser.":"Höherer Wert ist besser.");return}
   $("rank-rule").textContent="Mindestens 5 vergleichbare, beendete Partien ohne KI-Übernahme. Sortiert nach "+(g.success==="Nicht verloren"?"Nicht-verloren-Quote":"Siegquote")+", bei gleicher Quote nach Anzahl der Partien. "+(g.success==="Nicht verloren"?"Bei diesem Spiel verlieren nicht alle Mitspieler; mehrere können in derselben Partie nicht verloren haben.":"");
 }
@@ -139,22 +152,37 @@ function renderDartRank(d,category){
   $("rank-empty").textContent="Noch keine freigegebene passende Leistung in dieser Gruppe.";
   $("rank-status").textContent=count?num.format(count)+" Teilnehmer"+(count>100?" · Top 100 (inkl. Gleichstände) und dein eigener Platz":""):"";
 }
+function renderBob27Rank(d,category){
+  if(!d||!Array.isArray(d.rangliste)||d.kategorie!==category)throw Error("Ungültige 27-Rangliste.");
+  const nodes=d.rangliste.map(r=>{
+    const rank=n(r.rang),value=n(r.wert),played=n(r.spiele),wins=n(r.siege);
+    if(typeof r.alias!=="string"||!rank||!value||wins>played)throw Error("Ungültige Platzierung.");
+    const li=e("li","rank-row"+(r.mein?" mine":"")+(rank===1?" first":"")),name=e("div");
+    name.append(e("div","rank-name",r.alias+(r.mein?" (Du)":"")),e("div","rank-meta",num.format(played)+" Partien"));
+    const val=e("div","rank-percent",num.format(value));val.append(e("span","",category==="bestwert"?"Punkte":$("rank-opponents").value==="solo"?"Geschafft":"Siege"));
+    li.append(e("div","place",rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":rank+"."),name,val);return li
+  });
+  clearRank();$("rank-list").append(...nodes);$("rank-empty").hidden=nodes.length>0;
+  $("rank-empty").textContent="Noch keine freigegebene passende Leistung in dieser Gruppe.";
+  $("rank-status").textContent=n(d.anzahl)+" Teilnehmer";
+}
 async function loadRank({count=false}={}){
   if(!member||view!=="rank")return;
   const gen=epoch, req=++request;
   const shouldCount=count&&!rankCounted&&!rankCounting;
   if(shouldCount)rankCounting=true;
   const args={p_spielart:game().id,p_gegner:$("rank-opponents").value,p_groesse:Number($("rank-size").value),p_aufruf:shouldCount};
-  const isDart=!!game().dart,category=$("dart-rank-category").value;
-  if(isDart)args.p_kategorie=category;
+  const isDart=!!game().dart,isBob=!!game().bob27,category=isBob?$("bob27-rank-category").value:$("dart-rank-category").value;
+  if(isDart||isBob)args.p_kategorie=category;
+  if(isBob)delete args.p_spielart;
   clearRank();rankRule();$("rank-status").textContent="Rangliste wird geladen …";
   try{
-    const {data,error}=await supabase.rpc(isDart?"dart_bestliste":"spielstatistik_rangliste",args);
+    const {data,error}=await supabase.rpc(isBob?"bob27_bestliste":isDart?"dart_bestliste":"spielstatistik_rangliste",args);
     if(gen!==epoch)return;
     if(error)throw error;
     if(shouldCount)rankCounted=true;
     if(req!==request||view!=="rank")return;
-    if(isDart)renderDartRank(data,category);else renderRank(data);
+    if(isBob)renderBob27Rank(data,category);else if(isDart)renderDartRank(data,category);else renderRank(data);
   }catch(err){
     if(gen===epoch&&req===request&&view==="rank")$("rank-status").textContent=err?.code==="42501"?"Bitte melde dich erneut an.":"Rangliste konnte nicht geladen werden. Bitte aktualisieren.";
   }finally{if(gen===epoch&&shouldCount)rankCounting=false;}
@@ -166,6 +194,7 @@ async function fetchPrivate(count){
   try{const r=await supabase.rpc("dart_meine_bestleistungen");if(r.error||!Array.isArray(r.data))throw Error("Dart");
     parsed.dartBest=r.data.map(row=>{for(const k of ["siege","spiele","hundertachtzig","high_finishes","short_games"])n(row[k]);for(const k of ["high_finish","short_game"])if(row[k]!==null)n(row[k]);return row;});
   }catch{parsed.dartBestError=true}
+  try{const r=await supabase.rpc("bob27_meine_bestleistungen");if(r.error||!Array.isArray(r.data))throw Error("27");parsed.bob27Best=r.data.map(row=>{for(const k of ["siege","spiele","rang_spiele","weiteste_runde","meiste_treffer"])n(row[k]);if(row.bestwert!==null)n(row.bestwert);return row})}catch{parsed.bob27BestError=true}
   return parsed;
 }
 async function refresh({count=false}={}){
@@ -244,6 +273,7 @@ $("rank-game").addEventListener("change",()=>{syncSizes();renderConsent();consen
 $("rank-opponents").addEventListener("change",()=>{syncSizes();void loadRank();});
 $("rank-size").addEventListener("change",()=>void loadRank());
 $("dart-rank-category").addEventListener("change",()=>void loadRank());
+$("bob27-rank-category").addEventListener("change",()=>void loadRank());
 $("alias-form").addEventListener("submit",event=>{event.preventDefault();void saveConsent(true);});
 $("consent-revoke").addEventListener("click",()=>void saveConsent(false));
 supabase.auth.onAuthStateChange((event,session)=>{
