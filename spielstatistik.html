@@ -60,18 +60,30 @@ input[type=checkbox]{width:21px;height:21px;accent-color:#ffe08a;flex:none;margi
 #rank-status{margin:8px 0;color:#ffe0a3}
 #rank-progress{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:8px 0 12px}
 #rank-progress strong{color:#ffe08a;font-size:25px;font-variant-numeric:tabular-nums}
-.rank-list{list-style:none;padding:0;margin:13px 0 0;display:grid;gap:8px}
-.rank-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(68px,auto);align-items:center;gap:9px;padding:11px 9px;border:1px solid #96703f;border-radius:9px;background:#3d281b}
-.rank-row.mine{border:2px solid #f3cf80;background:#533d20}
-.rank-row.first{background:linear-gradient(120deg,#5b431e,#392817);border-color:#f3cf80}
-.place{color:#f9d888;font-size:20px;font-weight:750;text-align:center;font-variant-numeric:tabular-nums}
+.own-rank{background:#392818;border:1px solid #d5af66;border-radius:10px;padding:12px 14px;display:grid;gap:6px;margin:12px 0}
+.own-rank strong{color:#ffe08a;font-size:clamp(20px,4vw,27px);overflow-wrap:anywhere}
+.own-rank p{margin:0;color:#e4cba3;font-size:14px}
+.own-rank .button{justify-self:start;margin-top:3px}
+.rank-table{width:100%;border-spacing:0 6px;table-layout:fixed;margin:8px 0}
+.rank-table th{color:#e4cba3;font-size:13px;font-weight:650;text-align:left;padding:5px 10px}
+.rank-table th:first-child{width:76px;text-align:center}
+.rank-table th:last-child{width:110px;text-align:right}
+.rank-row td{padding:10px 9px;border-top:1px solid #96703f;border-bottom:1px solid #96703f;background:#3d281b;vertical-align:middle}
+.rank-row td:first-child{border-left:1px solid #96703f;border-radius:8px 0 0 8px}
+.rank-row td:last-child{border-right:1px solid #96703f;border-radius:0 8px 8px 0}
+.rank-row.first td{background:#51401f}
+.rank-row.mine td{background:#405130;border-color:#cfe29c}
+.rank-row.mine .rank-name{color:#edffc4}
+.place{color:#f9d888;font-size:20px;font-weight:750;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.place .medal{display:block;font-size:17px;line-height:1}
 .rank-name{font-weight:750;overflow-wrap:anywhere;color:#fff1d4}
 .rank-meta{font-size:12px;color:#e3cba4;margin-top:3px;overflow-wrap:anywhere}
-.rank-percent{text-align:right;font-size:20px;color:#ffdf89;font-weight:750;font-variant-numeric:tabular-nums}
+.rank-percent{text-align:right;font-size:20px;color:#ffdf89;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .rank-percent span{display:block;font-size:11px;font-weight:500;color:#e4cba3}
+.game-card .rank-open{width:100%;margin-top:8px}
 .empty{border:1px dashed #ad8954;background:#342216;padding:18px;border-radius:9px;text-align:center;color:#e7d2b2}
 .foot{text-align:center;color:#e2cca9;font-size:12px;margin:18px 0}
-@media(max-width:620px){.cards,.filters{grid-template-columns:1fr}.actions>*{flex:1 1 140px}nav .button{flex:1 1 auto}.game-card{padding:13px}.rank-row{grid-template-columns:34px minmax(0,1fr) minmax(61px,auto);gap:7px}}
+@media(max-width:620px){.cards,.filters{grid-template-columns:1fr}.actions>*{flex:1 1 140px}nav .button{flex:1 1 auto}.game-card{padding:13px}.rank-table th:first-child{width:56px}.rank-table th:last-child{width:86px}.rank-table th,.rank-row td{padding:8px 6px}.rank-percent,.place{font-size:17px}}
 </style>
 </head>
 <body>
@@ -92,10 +104,10 @@ input[type=checkbox]{width:21px;height:21px;accent-color:#ffe08a;flex:none;margi
 </section>
 <div id="content" hidden>
 <div class="tabs" role="group" aria-label="Statistikansicht">
-<button id="tab-private" type="button" aria-pressed="true" aria-controls="private-view">📊 Meine Statistik</button>
-<button id="tab-rank" type="button" aria-pressed="false" aria-controls="rank-view">🏆 Ranglisten</button>
+<button id="tab-rank" type="button" aria-pressed="true" aria-controls="rank-view">🏆 Ranglisten</button>
+<button id="tab-private" type="button" aria-pressed="false" aria-controls="private-view">📊 Meine Statistik</button>
 </div>
-<section id="private-view">
+<section id="private-view" hidden>
 <div class="panel private-note">
 <h2>Deine Spielergebnisse</h2>
 <p class="muted">🔒 Diese Übersicht ist nur für dich sichtbar. Deine Ergebnisse sind Tischresultate – auch ältere Partien und Partien, bei denen eine KI für dich eingesprungen ist. Abgebrochene und nicht auswertbare Partien werden getrennt gezählt. Für Ranglisten zählen nur vergleichbare Partien seit Einführung der Statistik ohne KI-Übernahme eines echten Spielers.</p>
@@ -103,9 +115,10 @@ input[type=checkbox]{width:21px;height:21px;accent-color:#ffe08a;flex:none;margi
 <div class="panel"><h2>⚙️ Flipper – persönliche Bestleistung</h2><p>Deine eigenen Flipper-Ergebnisse findest du am Automaten.</p><a class="button" href="flipper.html#highscore">Flipper-Highscore öffnen</a></div>
 <div class="cards" id="private-cards"></div>
 </section>
-<section id="rank-view" hidden>
+<section id="rank-view">
 <div class="panel">
 <h2>Rangliste auswählen</h2>
+<p class="muted">Wähle ein Spiel und die Gegnergruppe. Hier erscheinen die freigegebenen Namen und Platzierungen angemeldeter Mitglieder.</p>
 <p><a class="button" href="flipper.html#highscore">⚙️ Flipper-Highscore</a></p>
 <div class="filters">
 <label>Spiel<select id="rank-game"></select></label>
@@ -117,10 +130,14 @@ input[type=checkbox]{width:21px;height:21px;accent-color:#ffe08a;flex:none;margi
 <option value="siege">Meiste Siege</option><option value="180er">Meiste 180er</option><option value="high_finishes">Meiste High Finishes</option><option value="high_finish">Höchstes Finish</option><option value="short_games">Meiste Short Games</option><option value="short_game">Kürzestes Leg</option></select></label>
 <label id="bob27-rank-filter" hidden>27-Bestenliste<select id="bob27-rank-category"><option value="bestwert">Höchste Punktzahl</option><option value="siege">Meiste Siege / geschaffte Trainings</option></select></label>
 </div>
+<div id="rank-own" class="own-rank" aria-live="polite" hidden></div>
 <div id="rank-progress"></div>
 <p class="muted" id="rank-rule"></p>
 <p id="rank-status" role="status" aria-live="polite"></p>
-<ol id="rank-list" class="rank-list" aria-label="Platzierungen"></ol>
+<table id="rank-table" class="rank-table" aria-label="Platzierungen" hidden>
+<thead><tr><th scope="col">Platz</th><th scope="col">Name / Spitzname</th><th scope="col" id="rank-value-head">Ergebnis</th></tr></thead>
+<tbody id="rank-list"></tbody>
+</table>
 <p id="rank-empty" class="empty" hidden></p>
 </div>
 <section class="panel" aria-labelledby="consent-title">
@@ -142,6 +159,6 @@ input[type=checkbox]{width:21px;height:21px;accent-color:#ffe08a;flex:none;margi
 </div>
 <p class="foot">Gerstengruss · Geschlossener Alphatest · Keine Bier-Einsätze</p>
 </main>
-<script type="module" src="spielstatistik.js?v=9"></script>
+<script type="module" src="spielstatistik.js?v=10"></script>
 </body>
 </html>

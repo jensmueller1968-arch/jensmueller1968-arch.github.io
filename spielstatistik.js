@@ -23,7 +23,7 @@ const dartCategories={siege:"Siege","180er":"180er",high_finishes:"High Finishes
 const opponents={solo:"Einzeltraining",ki:"Nur KI-Gegner",menschen:"Nur echte Spieler",gemischt:"Menschen & KI",unbekannt:"Unbekannte Besetzung"};
 const num=new Intl.NumberFormat("de-DE");
 const decimal=new Intl.NumberFormat("de-DE",{maximumFractionDigits:1});
-let member=null,epoch=0,request=0,privateData=null,view="private",busy=false,loading=false,rankCounting=false,rankCounted=false,privateCounted=false;
+let member=null,epoch=0,request=0,privateData=null,view="rank",busy=false,loading=false,rankCounting=false,rankCounted=false,privateCounted=false;
 function e(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el}
 function n(v){const x=typeof v==="string"&&/^\d+$/.test(v)?Number(v):v;if(!Number.isSafeInteger(x)||x<0)throw Error("Ungültige Statistikzahl.");return x;}
 function scoreLabel(label){return label==="Nicht verloren"||label==="Verloren"?label.toLowerCase():label;}
@@ -81,6 +81,11 @@ function card(g,rows){
     }
     detail.append(list);article.append(detail);
   }else article.append(e("p","muted","Noch keine abgeschlossenen oder abgebrochenen Partien."));
+  if(g.sizes.length){
+    const btn=e("button","rank-open","🏆 Rangliste ansehen");btn.type="button";
+    btn.addEventListener("click",()=>openGameRank(g,rows));
+    article.append(btn);
+  }
   return article;
 }
 function renderPrivate(){
@@ -128,6 +133,32 @@ function rankRule(){
 }
 function clearRank(){
   $("rank-list").replaceChildren();$("rank-empty").hidden=true;$("rank-progress").replaceChildren();
+  $("rank-table").hidden=true;$("rank-own").hidden=true;$("rank-own").replaceChildren();
+}
+function rankRow(r,name,meta,value,unit){
+  const rank=n(r.rang);if(!rank)throw Error("Ungültiger Rang.");
+  const tr=e("tr","rank-row"+(r.mein===true?" mine":"")+(rank===1?" first":""));
+  const place=e("td","place",rank+".");
+  if(rank<=3){const medal=e("span","medal",["🥇","🥈","🥉"][rank-1]);medal.setAttribute("aria-hidden","true");place.append(medal)}
+  const person=e("td");person.append(e("div","rank-name",name+(r.mein===true?" (Du)":"")),e("div","rank-meta",meta));
+  const result=e("td","rank-percent",value);result.append(e("span","",unit));
+  tr.append(place,person,result);return tr;
+}
+function showRankTable(nodes,label){
+  $("rank-list").append(...nodes);$("rank-value-head").textContent=label;
+  $("rank-table").hidden=!nodes.length;$("rank-empty").hidden=!!nodes.length;
+}
+function showOwnRank(d,progress=null){
+  const box=$("rank-own"),own=d.rangliste.find(r=>r.mein===true),alias=privateData?.freigaben[game().id];
+  box.hidden=false;
+  if(own){
+    box.append(e("strong","","Dein Platz: "+num.format(n(own.rang))+"."),e("p","",own.alias+" · Deine Zeile ist grün hervorgehoben."));
+  }else if(!alias){
+    box.append(e("strong","","Du bist noch nicht in der Rangliste"),e("p","","Deine Ergebnisse sind privat. Wenn du möchtest, kannst du deinen Namen für diese Spielart freigeben."));
+    const link=e("a","button primary","Eigenen Namen freigeben");link.href="#consent-title";box.append(link);
+  }else{
+    box.append(e("strong","","Dein Platz: noch nicht platziert"),e("p","",progress&&progress.own<progress.min?"Für diese Gruppe fehlen noch "+num.format(progress.min-progress.own)+" rangfähige Partien.":"Für diese Auswahl gibt es noch keine Platzierung für dich."));
+  }
 }
 function renderRank(d){
   if(!d||!Array.isArray(d.rangliste))throw Error("Ungültige Rangliste.");
@@ -135,14 +166,10 @@ function renderRank(d){
   const nodes=d.rangliste.map(r=>{
     const rank=n(r.rang),played=n(r.spiele),wins=n(r.erfolge),pct=Number(r.quote);
     if(typeof r.alias!=="string"||!Number.isFinite(pct)||pct<0||pct>100||wins>played||played<min)throw Error("Ungültiger Ranglisteneintrag.");
-    const li=e("li","rank-row"+(r.mein?" mine":"")+(rank===1?" first":""));
-    const name=e("div");name.append(e("div","rank-name",r.alias+(r.mein?" (Du)":"")),e("div","rank-meta",num.format(played)+" Partien · "+num.format(wins)+" "+scoreLabel(g.success)));
-    const percentage=e("div","rank-percent",decimal.format(pct)+" %");percentage.append(e("span","","Quote"));
-    li.append(e("div","place",rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":rank+"."),name,percentage);return li;
+    return rankRow(r,r.alias,num.format(played)+" Partien · "+num.format(wins)+" "+scoreLabel(g.success),decimal.format(pct)+" %","Quote");
   });
-  clearRank();$("rank-list").append(...nodes);
+  clearRank();showRankTable(nodes,"Quote");showOwnRank(d,{own,min});
   $("rank-progress").append(e("strong","",num.format(own)+" / "+min),e("span","muted",own>=min?"Du erfüllst die Mindestzahl in dieser Gruppe.":"Deine rangfähigen Partien in dieser Gruppe"));
-  $("rank-empty").hidden=nodes.length>0;
   $("rank-empty").textContent="In dieser Gruppe hat noch niemand zugestimmt und mindestens "+min+" rangfähige Partien beendet.";
   $("rank-status").textContent=count?num.format(count)+" Teilnehmer"+(count>100?" · Top 100 (inkl. Gleichstände) und dein eigener Platz":""):"";
 }
@@ -151,28 +178,23 @@ function renderDartRank(d,category){
   const count=n(d.anzahl),nodes=d.rangliste.map(r=>{
     const rank=n(r.rang),value=n(r.wert),played=n(r.spiele),wins=n(r.siege);
     if(typeof r.alias!=="string"||!rank||!value||wins>played)throw Error("Ungültiger Ranglisteneintrag.");
-    const li=e("li","rank-row"+(r.mein?" mine":"")+(rank===1?" first":"")),name=e("div");
-    name.append(e("div","rank-name",r.alias+(r.mein?" (Du)":"")),e("div","rank-meta",num.format(played)+" Legs · "+num.format(wins)+" Siege"));
-    const val=e("div","rank-percent",num.format(value));val.append(e("span","",dartCategories[category]));
-    li.append(e("div","place",rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":rank+"."),name,val);return li
+    return rankRow(r,r.alias,num.format(played)+" Legs · "+num.format(wins)+" Siege",num.format(value),dartCategories[category]);
   });
-  clearRank();$("rank-list").append(...nodes);$("rank-empty").hidden=nodes.length>0;
+  clearRank();showRankTable(nodes,dartCategories[category]);showOwnRank(d);
   $("rank-empty").textContent="Noch keine freigegebene passende Leistung in dieser Gruppe.";
   $("rank-status").textContent=count?num.format(count)+" Teilnehmer"+(count>100?" · Top 100 (inkl. Gleichstände) und dein eigener Platz":""):"";
 }
 function renderBob27Rank(d,category){
   if(!d||!Array.isArray(d.rangliste)||d.kategorie!==category)throw Error("Ungültige 27-Rangliste.");
+  const unit=category==="bestwert"?"Punkte":$("rank-opponents").value==="solo"?"Geschafft":"Siege";
   const nodes=d.rangliste.map(r=>{
     const rank=n(r.rang),value=n(r.wert),played=n(r.spiele),wins=n(r.siege);
     if(typeof r.alias!=="string"||!rank||!value||wins>played)throw Error("Ungültige Platzierung.");
-    const li=e("li","rank-row"+(r.mein?" mine":"")+(rank===1?" first":"")),name=e("div");
-    name.append(e("div","rank-name",r.alias+(r.mein?" (Du)":"")),e("div","rank-meta",num.format(played)+" Partien"));
-    const val=e("div","rank-percent",num.format(value));val.append(e("span","",category==="bestwert"?"Punkte":$("rank-opponents").value==="solo"?"Geschafft":"Siege"));
-    li.append(e("div","place",rank===1?"🥇":rank===2?"🥈":rank===3?"🥉":rank+"."),name,val);return li
+    return rankRow(r,r.alias,num.format(played)+" Partien",num.format(value),unit);
   });
-  clearRank();$("rank-list").append(...nodes);$("rank-empty").hidden=nodes.length>0;
+  clearRank();showRankTable(nodes,unit);showOwnRank(d);
   $("rank-empty").textContent="Noch keine freigegebene passende Leistung in dieser Gruppe.";
-  $("rank-status").textContent=n(d.anzahl)+" Teilnehmer";
+  const count=n(d.anzahl);$("rank-status").textContent=num.format(count)+" Teilnehmer"+(count>100?" · Top 100 und dein eigener Platz":"");
 }
 async function loadRank({count=false}={}){
   if(!member||view!=="rank")return;
@@ -214,7 +236,7 @@ async function refresh({count=false}={}){
     const d=await fetchPrivate(shouldCount);if(gen!==epoch)return;
     if(shouldCount)privateCounted=true;
     privateData=d;renderPrivate();renderConsent();$("content").hidden=false;status("");
-    if(view==="rank")await loadRank();
+    if(view==="rank")await loadRank({count:true});
   }catch(err){
     if(gen===epoch){status(err?.code==="42501"?"Bitte melde dich erneut an.":"Die Spielstatistik konnte nicht geladen werden. Bitte aktualisieren.");$("content").hidden=true;clearRank();}
   }finally{if(gen===epoch){loading=false;setControls();}}
@@ -227,6 +249,18 @@ function showView(which){
   $("private-view").hidden=which!=="private";$("rank-view").hidden=which!=="rank";
   if(which==="rank"){renderConsent();consentMessage("");void loadRank({count:true});}
   else {++request;clearRank();}
+}
+function openGameRank(g,rows){
+  if(!privateData||busy||loading)return;
+  $("rank-game").value=g.id;
+  const best=rows.filter(r=>g.sizes.includes(r.groesse)&&["ki","menschen","gemischt"].includes(r.gegner)&&!(g.billard&&r.gegner==="gemischt")&&(r.gegner!=="gemischt"||r.groesse>=3)).sort((a,b)=>b.rang_spiele-a.rang_spiele||b.beendet-a.beendet)[0];
+  $("rank-opponents").value=best?(g.bob27&&best.groesse===1?"solo":best.gegner):"ki";
+  syncSizes();
+  if(best&&Array.from($("rank-size").options).some(o=>o.value===String(best.groesse)))$("rank-size").value=String(best.groesse);
+  if(g.dart)$("dart-rank-category").value="siege";
+  showView("rank");
+  // Bring the filters and own place into view, not the previous card's scroll position.
+  $("tab-rank").scrollIntoView?.({block:"start"});
 }
 async function saveConsent(activate){
   if(busy||loading||!member||!privateData)return;
@@ -258,8 +292,8 @@ function reset(){
   ++epoch;++request;member=null;privateData=null;busy=false;loading=false;rankCounting=false;rankCounted=false;privateCounted=false;
   $("content").hidden=true;$("reload").hidden=true;$("private-cards").replaceChildren();clearRank();
   $("alias").value="";$("consent-state").textContent="";$("consent-check").checked=false;consentMessage("");
-  view="private";$("tab-private").setAttribute("aria-pressed","true");$("tab-rank").setAttribute("aria-pressed","false");
-  $("private-view").hidden=false;$("rank-view").hidden=true;setControls();
+  view="rank";$("tab-private").setAttribute("aria-pressed","false");$("tab-rank").setAttribute("aria-pressed","true");
+  $("private-view").hidden=true;$("rank-view").hidden=false;setControls();
 }
 let authRequest=0;
 async function initialize(){
