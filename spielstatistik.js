@@ -15,6 +15,7 @@ const games=[
   {id:"bob27",title:"🎯 Bob’s 27",sizes:[1,2,3,4],success:"Siege / geschafft",loss:"Niederlagen",bob27:true},
   {id:"billard",title:"🎱 Billard – 8-Ball",sizes:[2],success:"Siege",loss:"Niederlagen",billard:true},
   {id:"schafkopf",title:"🃏 Schafkopf",sizes:[4],success:"Seriensiege",loss:"Niederlagen",schafkopf:true},
+  {id:"doppelkopf",title:"🃏 Doppelkopf (Lernversion)",sizes:[4],success:"Seriensiege",loss:"Niederlagen",schafkopf:true},
   {id:"kegeln_volle",title:"🎳 Kegeln – In die Vollen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"},
   {id:"kegeln_abraeumen",title:"🎳 Kegeln – Abräumen",sizes:[2,3,4,5,6],success:"Siege",loss:"Niederlagen"}
 ];
