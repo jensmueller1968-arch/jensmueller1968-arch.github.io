@@ -52,7 +52,7 @@ a { color: #ffc857; }
 <body>
 <main>
 <h1>🍻 Gerstengruss</h1>
-<p>Willkommen am virtuellen Stammtisch!</p>
+<p>Willkommen in unserer virtuellen Kneipe!</p>
 <p>Registrierung und Anmeldung – Testseite</p>
 
 <form id="login-form">
@@ -73,7 +73,7 @@ Registrieren
 </form>
 
 <button id="profil" type="button" hidden>Mein Profil</button>
-  <button id="mitglieder" type="button" hidden>Unsere Stammtischrunde</button>
+  <button id="mitglieder" type="button" hidden>🚪 Zur Eingangstür</button>
 <button id="logout" hidden>Abmelden</button>
 <p id="status" role="status"></p>
 <a href="/">Zurück zur Bierseite</a>
@@ -104,7 +104,7 @@ document.getElementById('profil').onclick = () => {
 };
   document.getElementById('mitglieder').hidden = !session;
 document.getElementById('mitglieder').onclick = () => {
-  window.location.href = 'mitglieder-test.html';
+  window.location.href = 'kneipe.html';
 };
   if (session) {
     password.value = '';
@@ -203,6 +203,7 @@ register.addEventListener('click', () => {
 
     if (data.session) {
       anzeigen(data.session);
+      window.location.replace('kneipe.html');
     } else {
       status.textContent =
         'Bitte prüfe dein Postfach und bestätige deine Anmeldung.';
@@ -225,6 +226,9 @@ options: {
 
     if (error) throw error;
     anzeigen(data.session);
+    if (data.session) {
+      window.location.replace('kneipe.html');
+    }
   });
 });
 
